@@ -1,12 +1,11 @@
 import { I } from './icons.js';
-import { SAMPLE } from './data.js';
 import { S, resetState } from './state.js';
 import { closeSheet, go } from './core.js';
 import { playSplash } from '../screens/onboarding.js';
 import { BLOCK, mayaItems, ovr } from '../screens/plan.js';
 
 /* ---------- Demo entry points ---------- */
-export function loadMaya(){S.persona=true;S.user.first='Maya';S.user.last='';Object.assign(S.ans,SAMPLE);S.goals=['race','sleep','community'];
+export function loadMaya(){S.persona=true;S.user.first='Maya';S.user.last='';S.goals=['race','sleep','community'];
  S.base={...BLOCK.base,overall:ovr(BLOCK.base),social:80};S.scores={...BLOCK.w4,overall:ovr(BLOCK.w4),social:82};
  S.why="Training is where I reset from a demanding job. I want to toe the line in December strong instead of fried, and do it with the people who make Plait feel like home.";S.whyTags=['Perform in my sport','Be part of a community','Feel like myself again'];
  S.plan={items:mayaItems()};S.credits=14;

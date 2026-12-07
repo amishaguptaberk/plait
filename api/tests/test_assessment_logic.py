@@ -4,7 +4,7 @@ Pure-module tests. The HTTP, storage, versioning and access-control criteria wai
 """
 import pytest
 
-from plait_assessment import (
+from plait.assessment import (
     SELF_REPORT_LABEL,
     pain_flag,
     question_set,

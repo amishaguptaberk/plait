@@ -1,0 +1,18 @@
+{
+  "_note": "Diane's seeded intake (seed_source: demo_persona). PLACEHOLDER values: replace with the team persona's answers. Edit freely; no persona narrative (income, backstory) belongs here.",
+  "answers": {
+    "days": "one_two", "strength": 2, "cardio": 3, "pain": "no",
+    "wake": 2, "recov": "rarely", "mob": "some_effort", "know": 2,
+    "stress": 4, "hard": "stay_present", "practice": "occasionally", "conf": 3,
+    "sleep": "six_seven", "nutri": 3, "water": "oz_32_64", "routine": 3, "energy": 2, "social": 3
+  },
+  "pain_note": null,
+  "goals": ["strength", "sleep", "health"],
+  "goal_details": {},
+  "why": {"tags": ["Stay healthy as I age", "Feel strong and confident", "Get my energy back"], "text": null},
+  "your_week": {
+    "minutes_per_session": 45, "sessions_per_week": 3, "locations": ["club", "home"],
+    "home_equipment": ["dumbbells", "yoga_mat"], "monthly_budget": "100_300",
+    "preferred_support": "with_weaver", "cycle_tracking": false, "tell_me_more": null
+  }
+}

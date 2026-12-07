@@ -2,37 +2,6 @@ import { I } from './icons.js';
 import { S } from './state.js';
 import { weave } from './visuals.js';
 
-/* ---------- Intake ---------- */
-export const CH=(t,v,d)=>({t,v,d});
-export const INTAKE=[
- {p:'move',id:'days',q:'How many days a week do you train right now?',type:'choice',o:[CH('0 days',10),CH('1–2 days',45),CH('3–4 days',80),CH('5+ days',95)]},
- {p:'move',id:'strength',q:'How familiar are you with strength training?',hint:'Squat, press, deadlift, kettlebells',type:'scale',lo:'Beginner',hi:'Advanced'},
- {p:'move',id:'cardio',q:'How would you rate your aerobic fitness?',hint:'Could you hold a conversation during a 30-minute jog or row?',type:'scale',lo:'Low',hi:'Excellent'},
- {p:'move',id:'pain',q:'Is any pain or injury limiting how you move?',type:'choice',o:[CH('No',95),CH('Minor — I work around it',70),CH('Moderate — it changes my training',45),CH('Significant — it stops me',20)],follow:{min:95,label:'Tell us more about your limitation',ph:'Where is it, how long have you had it, what makes it worse, and is a doctor or physio treating it?'}},
- {p:'mend',id:'wake',q:'How recovered do you usually feel when you wake up?',type:'scale',lo:'Exhausted',hi:'Fully recharged'},
- {p:'mend',id:'recov',q:'How often do you use recovery practices?',hint:'Sauna, cold plunge, mobility, massage, compression',type:'choice',o:[CH('Rarely or never',15),CH('A few times a month',45),CH('Weekly',75),CH('Several times a week',95)]},
- {p:'mend',id:'mob',q:'Can you sit in a deep squat comfortably for 30 seconds?',type:'choice',o:[CH('Yes, easily',90),CH('With some effort',60),CH('Not really',30)]},
- {p:'mend',id:'know',q:'How confident are you that you know how to recover well?',type:'scale',lo:'Not at all',hi:'Very confident'},
- {p:'mind',id:'stress',q:'Over the past two weeks, how stressed have you felt?',type:'scale',lo:'Calm',hi:'Overwhelmed',rev:true},
- {p:'mind',id:'hard',q:'When a workout gets hard, what usually happens?',type:'choice',o:[CH('I back off or stop',30),CH('I push through, but my self-talk turns negative',55),CH('I stay present and adjust',85),CH('I lean in — I like the challenge',90)]},
- {p:'mind',id:'practice',q:'Do you have a breathwork, meditation or journaling practice?',type:'choice',o:[CH('No',20),CH('Occasionally',55),CH('Yes, regularly',90)]},
- {p:'mind',id:'conf',q:'How confident are you that you will reach your goals?',type:'scale',lo:'Doubtful',hi:'Certain'},
- {p:'maint',id:'sleep',q:'How many hours do you sleep on a typical night?',type:'choice',o:[CH('Under 6',20),CH('6–7',55),CH('7–8',85),CH('8+',95)]},
- {p:'maint',id:'nutri',q:'How well does your nutrition support your goals?',hint:'Protein, plants, consistency',type:'scale',lo:'Not at all',hi:'Dialed in'},
- {p:'maint',id:'water',q:'How much water do you drink a day?',type:'choice',o:[CH('Less than 32 oz',25),CH('32–64 oz',60),CH('64–100 oz',85),CH('100+ oz',95)]},
- {p:'maint',id:'routine',q:'How consistent are your daily routines?',hint:'Wake time, meals, movement, screens off',type:'scale',lo:'Chaotic',hi:'Very consistent'},
- {p:'maint',id:'energy',q:'How much energy do you have for training and daily life?',hint:'Think about how recovered you feel going into a workout, and whether you have enough left to get through your day.',type:'scale',lo:'Running on empty',hi:'Energized and ready'},
- {p:'maint',id:'social',q:'How connected do you feel to people who support your health?',hint:'At PLAIT, we weave four strands of health together—Move, Mend, Mind, and Maintain—to help you build strength, resilience, and lasting health.',type:'scale',lo:'Isolated',hi:'Very connected',social:true}
-];
-export const SAMPLE={days:80,strength:4,cardio:3,pain:70,wake:2,recov:15,mob:60,know:2,stress:4,hard:55,practice:20,conf:4,sleep:55,nutri:3,water:60,routine:2,energy:3,social:3,painNote:'Left knee — sore on deep squats and stairs since a ski fall last winter. Saw a physio in March, not currently in treatment.'};
-export const GOALS=[
- ['strength','Build strength','move'],['community','Connect with my community','maint'],['fat','Lose fat','maint'],['sleep','Better sleep','maint'],['stress','Reduce stress','mind'],
- ['nutrition','Improve nutrition','maint'],['race','Train for a race or competition','move'],['pain','Get out of pain','mend'],
- ['event','Get ready for an event (wedding, birthday…)','move'],['health','Overall health & longevity','mend'],['other','Something else','mind']
-];
-/* Objective data (DEXA + PNOE + wearables) — sample */
-export const OBJ={move:76,mend:44,mind:56,maint:50};
-
 /* ---------- Services & schedule (sample) ---------- */
 export const COACH={sam:'Coach Chad',jess:'Jess Park',marcus:'Marcus Lee',ava:'Ava Torres',dre:'Dre Collins'};
 export const CLASSTYPES={
