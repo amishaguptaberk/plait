@@ -44,6 +44,7 @@ def measurement_json(row: dict[str, Any]) -> dict[str, Any]:
         "extraction_method": row["extraction_method"],
         "model_id": row["model_id"],
         "edited": row["edited"],
+        "simulated": row["simulated"],
     }
 
 
