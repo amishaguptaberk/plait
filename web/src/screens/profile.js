@@ -5,6 +5,33 @@ import { SCR } from './registry.js';
 import { switchControl, whyCard } from './onboarding.js';
 import { GOAL_MAYA, planScore } from './plan.js';
 import { demo } from '../lib/demo.js';
+import * as api from '../api/client.js';
+import { live } from '../lib/live.js';
+
+/* --- Notes from the member's Weaver (read-only, live API) --- */
+let myNotes = { loaded: false, loading: false, notes: [], error: '', forId: null };
+export function resetMyNotes() { myNotes = { loaded: false, loading: false, notes: [], error: '', forId: null }; }
+async function loadMyNotes() {
+  const me = live.me;
+  if (!me || me.role !== 'member' || myNotes.loading || (myNotes.loaded && myNotes.forId === me.id)) return;
+  myNotes.loading = true;
+  try {
+    const { notes } = await api.get(`/members/${me.id}/notes`);
+    myNotes = { loaded: true, loading: false, notes, error: '', forId: me.id };
+  } catch (err) {
+    myNotes = { loaded: true, loading: false, notes: [], error: err.kind === 'not_found' ? '' : err.message, forId: me.id };
+  }
+  if (S.screen === 'profile') rerender();
+}
+const noteDate = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+export function weaverNotesSection() {
+  if (!live.me || live.me.role !== 'member') return '';
+  const body = !myNotes.loaded ? '<p class="sm muted" style="margin:0">Loading…</p>'
+    : myNotes.error ? `<p class="sm muted" style="margin:0">${esc(myNotes.error)}</p>`
+    : myNotes.notes.length ? myNotes.notes.map(n => `<div style="padding:10px 0"><div class="xs muted"><b>${esc(n.author_name)}</b> · ${esc(noteDate(n.created_at))}</div><p class="sm" style="margin:4px 0 0;white-space:pre-wrap">${esc(n.body)}</p></div>`).join('')
+    : '<p class="sm muted" style="margin:0">No notes from your Weaver yet.</p>';
+  return `<div class="sec" style="padding:0"><div class="lbl" style="margin-bottom:10px">From your Weaver</div><div class="card" style="padding-top:6px;padding-bottom:6px">${body}</div></div>`;
+}
 
 /* --- Profile --- */
 SCR.profile=()=>`${tbar('Profile','',`<button class="iconbtn" onclick="openQR()" aria-label="Check in">${I('qr',18)}</button>`)}
@@ -22,7 +49,9 @@ SCR.profile=()=>`${tbar('Profile','',`<button class="iconbtn" onclick="openQR()"
   ['star','Membership','Core + Mend add-on · $548 / month','membership'],
   ['link','Connected apps','Whoop · PNOE · Apple Health','integr']
  ].map(([ic,t,d,s])=>`<button class="it" style="width:100%;text-align:left" onclick="go('${s}')"><div class="ic" style="color:var(--cy)">${I(ic,19)}</div><div class="grow"><b style="font:700 15px var(--display)">${t}</b><div class="xs muted">${d}</div></div>${I('chev',16,'var(--tx3)')}</button>`).join('')}</div>
+ ${weaverNotesSection()}
  <button class="link" style="display:block;margin:20px auto 30px;color:var(--tx3)" onclick="demo('new')">Sign out (restart demo)</button></div>`;
+SCR.profile.after=loadMyNotes;
 export function memberBack(){
  const child=document.getElementById('member-frame')?.contentWindow;
  if(child?.profileBack?.())return;

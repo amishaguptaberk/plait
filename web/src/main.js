@@ -12,13 +12,15 @@ import * as plan from './screens/plan.js';
 import * as book from './screens/book.js';
 import * as train from './screens/train.js';
 import * as profile from './screens/profile.js';
+import * as weaver from './screens/weaver.js';
+import * as live from './lib/live.js';
 import * as demo from './lib/demo.js';
 import * as calendar from './lib/calendar.js';
 import './lib/demo-menu.js';
 
 // Screens render HTML strings with inline handlers (onclick="go('plan')"),
 // which run in global scope. Expose every module export on window for them.
-for (const mod of [icons, data, state, core, visuals, registry, onboarding, home, plan, book, train, profile, demo, calendar]) {
+for (const mod of [icons, data, state, core, visuals, registry, onboarding, home, plan, book, train, profile, weaver, live, demo, calendar]) {
   for (const [name, value] of Object.entries(mod)) {
     if (name !== 'S') window[name] = value;
   }
@@ -32,3 +34,5 @@ Object.defineProperty(window, 'S', {
 });
 
 core.render();
+live.renderSignin();
+live.restoreLive();
