@@ -603,3 +603,6 @@ button.card:active{transform:scale(.98)}
 .goal-grip{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(2,3px);gap:3px;opacity:.35}
 .goal-grip i{width:3px;height:3px;border-radius:50%;background:var(--tx)}
 @media(prefers-reduced-motion:reduce){.goal-card.shifting{transition:none}}
+
+/* Welcome splash: the whole page is a skip target while it plays */
+.welcome-page.launching{cursor:pointer;user-select:none;-webkit-user-select:none}

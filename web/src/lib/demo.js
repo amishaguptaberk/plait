@@ -2,6 +2,7 @@ import { I } from './icons.js';
 import { SAMPLE } from './data.js';
 import { S, resetState } from './state.js';
 import { closeSheet, go } from './core.js';
+import { playSplash } from '../screens/onboarding.js';
 import { BLOCK, mayaItems, ovr } from '../screens/plan.js';
 
 /* ---------- Demo entry points ---------- */
@@ -12,7 +13,7 @@ export function loadMaya(){S.persona=true;S.user.first='Maya';S.user.last='';Obj
  S.charges=[['Nov 10','Recovery shake + guest smoothie',22,'fuel'],['Nov 4','20-credit pack',190,'credit'],['Nov 3','Cold brew',6,'fuel'],['Nov 1','Plait Run Club hat',28,'shop']];S.onboarded=true}
 export function seedMember(){if(!S.persona)loadMaya()}
 export function demo(where){closeSheet();
- if(where==='new'){resetState();go('welcome');return}
+ if(where==='new'){resetState();go('welcome');playSplash();return}
  seedMember();
  if(where==='results'){go('results');return}
  if(where==='member'){go('home');return}

@@ -34,5 +34,6 @@ Object.defineProperty(window, 'S', {
 });
 
 core.render();
+if (state.S.screen === 'welcome') onboarding.playSplash();
 live.renderSignin();
 live.restoreLive();
