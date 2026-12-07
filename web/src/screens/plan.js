@@ -1,6 +1,6 @@
 import { I, PIL, PK, ptag } from '../lib/icons.js';
 
-import { S, target } from '../lib/state.js';
+import { S } from '../lib/state.js';
 import { closeSheet, go, openSheet, rerender, tbar, toast, view } from '../lib/core.js';
 import { ring, strandMeter } from '../lib/visuals.js';
 import { SCR } from './registry.js';

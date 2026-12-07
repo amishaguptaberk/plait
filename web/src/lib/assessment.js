@@ -152,8 +152,120 @@ export async function submitAssessment() {
   }
   S.selfScores = { ...res.data.scores, submitted_at: res.data.submitted_at, kind: res.data.kind };
   if (res.data.kind === 'check_in') S.checkinDone = true;
+  // B2: "Here's what we heard" follows whenever she wrote anything in her own words.
+  S.heard = res.data.heard;
+  S.heardEditing = null;
+  if (Object.keys(res.data.heard?.free_text || {}).length) {
+    await loadHeard();
+    go('heard');
+  } else afterHeard();
+}
+
+/** After the heard step: the intake goes on to diagnostics, a check-in straight to results. */
+export function afterHeard() {
+  if (S.selfScores?.kind === 'check_in') seeResults();
+  else go('connect');
+}
+
+export function seeResults() {
   go('analyzing');
   setTimeout(() => { if (S.screen === 'analyzing') go('results'); }, 1200);
+}
+
+/* ---------- B2: "Here's what we heard" ---------- */
+export const HEARD_CATEGORY = {
+  schedule_preference: 'Schedule', activity_like: 'Likes', activity_dislike: 'Dislikes',
+  limitation_note: 'Limitation', motivation: 'Motivation', support_preference: 'Support', other: 'Other',
+};
+export const HEARD_FIELD = {
+  tell_me_more: 'Tell me more', pain_description: 'Pain description',
+  other_goal: 'Your goal', in_your_own_words: 'In your own words',
+};
+
+export async function loadHeard() {
+  const id = memberId();
+  if (!id) return;
+  try { S.heardItems = (await api.get(`/members/${id}/heard`)).items; } catch (err) { failed(err); }
+}
+
+async function heardAction(prefId, run) {
+  const id = memberId();
+  if (!id) return;
+  try {
+    const res = await run(`/members/${id}/heard/${prefId}`);
+    if (res.status === 422) { S.formErr = res.data.errors[0]; rerender(); return; }
+    S.formErr = null;
+    S.heardEditing = null;
+    await loadHeard();
+    rerender();
+  } catch (err) { failed(err); }
+}
+
+export const heardConfirm = prefId => heardAction(prefId, url => api.post(`${url}/confirm`));
+export const heardRemove = prefId => heardAction(prefId, url => api.post(`${url}/remove`));
+export const heardSave = (prefId, statement) =>
+  heardAction(prefId, url => api.request('PATCH', url, { statement }, { allow: [422] }));
+export function heardEdit(prefId) { S.heardEditing = prefId; S.formErr = null; rerender(); }
+
+/* ---------- B2: suggested focus and strand priorities ---------- */
+const STRANDS = ['move', 'mend', 'mind', 'maint'];
+
+/** Load the API's suggested focus, then open Confirm goals. */
+export async function openConfirmGoals() {
+  await ensureSignedIn();
+  const id = memberId();
+  if (id) {
+    try {
+      const f = await api.get(`/members/${id}/focus`);
+      const suggested = f.suggested.map(r => r.strand);
+      S.focus = {
+        suggested: f.suggested,
+        confirmed: f.confirmed.focus,
+        pick: [...(f.confirmed.focus || suggested)],
+        priorities: f.confirmed.priorities
+          || [...(f.confirmed.focus || suggested), ...STRANDS.filter(k => !(f.confirmed.focus || suggested).includes(k))],
+      };
+    } catch (err) { failed(err); return; }
+  }
+  go('confirmGoals');
+}
+
+export function focusToggle(k) {
+  const p = S.focus.pick, i = p.indexOf(k);
+  if (i > -1) p.splice(i, 1); else p.push(k);
+  rerender();
+}
+
+export async function confirmFocus(strands) {
+  const id = memberId();
+  if (!id || !strands.length) return;
+  try {
+    const res = await api.request('PUT', `/members/${id}/focus`, { focus: strands }, { allow: [422] });
+    if (res.status === 422) { toast(res.data.errors[0].message); return; }
+    S.focus.confirmed = res.data.focus;
+    S.focus.pick = [...res.data.focus];
+    toast('Focus confirmed');
+    rerender();
+  } catch (err) { failed(err); }
+}
+
+export function movePriority(i, d) {
+  const p = S.focus.priorities, j = i + d;
+  if (j < 0 || j >= p.length) return;
+  [p[i], p[j]] = [p[j], p[i]];
+  rerender();
+}
+
+/** Save her ordering of all four strands, then build the plan. */
+export async function buildPlan() {
+  const id = memberId();
+  if (id && S.focus) {
+    try {
+      const res = await api.request('PUT', `/members/${id}/priorities`, { priorities: S.focus.priorities }, { allow: [422] });
+      if (res.status === 422) { toast(res.data.errors[0].message); return; }
+    } catch (err) { failed(err); return; }
+  }
+  go('planBuilt');
 }
 
 /** Inline error for a field, when the last submit named it. */

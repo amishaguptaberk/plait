@@ -1,5 +1,5 @@
 import { PMARK, I, PIL, PK } from './icons.js';
-import { S, target } from './state.js';
+import { S } from './state.js';
 import { go, rerender, view } from './core.js';
 
 /* ---------- Visuals ---------- */
@@ -57,9 +57,11 @@ export function strandMeter(key,value,{label=`${value}%`,target}={}){
     <span class="strand-meter-value">${label}</span>
   </span>`;
 }
-export function strandBars(sc,showTarget=true){
+/** Strand bars; pass targets ({move, mend, …}) to draw a target marker on each. */
+export function strandBars(sc,targets=null){
+  let showTarget=!!targets;
   return PK.map(k=>{
-    const goal=target(k), gap=goal-sc[k];
+    const goal=targets?.[k], gap=goal-sc[k];
     if(goal==null)showTarget=false;
     return `<div class="strand-score">
       ${strandMeter(k,sc[k],{label:`${sc[k]} / 100`,target:showTarget?goal:undefined})}

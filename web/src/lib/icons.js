@@ -3,7 +3,6 @@ import WORD from '../assets/plait-wordmark.png';
 
 export { PMARK, WORD };
 
-import { target } from './state.js';
 
 /* ---------- Icons ---------- */
 export const IP={
