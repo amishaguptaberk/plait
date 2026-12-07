@@ -22,8 +22,10 @@ export function loadQuestionSet() {
 /** Signed-in member id, or null (Weavers and signed-out visitors can't submit). */
 const memberId = () => (live.me && live.me.role === 'member' ? live.me.id : null);
 
+const SIGN_IN_MSG = 'Sign in first: choose Diane under "Signed in as" in the side panel, then try again.';
+
 function failed(err) {
-  if (handleAuthError(err)) return;
+  if (handleAuthError(err)) { S.assessMsg = SIGN_IN_MSG; rerender(); return; }
   S.assessMsg = err?.kind === 'unreachable' ? 'Live demo data needs the API running' : 'Could not load the assessment. Try again.';
   rerender();
 }
@@ -31,6 +33,7 @@ function failed(err) {
 /** Open the first question, loading the question set first. */
 export async function startAssessment(kind = 'intake') {
   S.assessKind = kind;
+  if (!live.me) { S.assessMsg = SIGN_IN_MSG; rerender(); return; }
   S.assessMsg = '';
   S.formErr = null;
   try { await loadQuestionSet(); } catch (err) { failed(err); return; }
@@ -54,6 +57,7 @@ function applySubmission(sub) {
 
 /** Demo: fill the form from Diane's persona fixture, served by the API. */
 export async function fillSample() {
+  if (!live.me) { S.assessMsg = SIGN_IN_MSG; rerender(); return; }
   try {
     const [sample] = await Promise.all([api.get('/assessment/sample'), loadQuestionSet()]);
     applySubmission(sample);

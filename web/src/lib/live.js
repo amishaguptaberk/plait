@@ -51,6 +51,7 @@ export async function signInAs(account) {
     live.me = await api.get('/me');
     live.account = account;
     live.message = '';
+    if (S.assessMsg) { S.assessMsg = ''; rerender(); }
   } catch (err) {
     api.setToken(null);
     live.me = null;
