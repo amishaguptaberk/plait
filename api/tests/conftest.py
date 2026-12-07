@@ -192,6 +192,7 @@ def diane_as_seeded(database_url):
 
     def reset():
         with psycopg.connect(database_url) as conn:
+            conn.execute("delete from plan_items where member_id = %s", (DIANE_ID,))
             conn.execute("delete from preferences where member_id = %s and source = 'heard'", (DIANE_ID,))
             conn.execute("delete from ai_suggestions where member_id = %s and kind = 'heard_extraction'", (DIANE_ID,))
             conn.execute("delete from strand_choices where member_id = %s", (DIANE_ID,))

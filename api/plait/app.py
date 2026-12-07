@@ -133,6 +133,7 @@ def dev_token(
 # Feature routers register on member_data; import them before it is included.
 import plait.assessment.routes  # noqa: E402,F401
 import plait.catalog.routes  # noqa: E402,F401
+import plait.week.routes  # noqa: E402,F401
 
 app.include_router(member_data)
 
