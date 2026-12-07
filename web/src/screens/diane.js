@@ -14,8 +14,8 @@ import { openArticle, teamArticles } from './home.js';
 import { metricStrip } from './train.js';
 import { S, resetState } from '../lib/state.js';
 import { MAIN, closeSheet, esc, go, openSheet, render, rerender, tbar, toast, brandTop, view } from '../lib/core.js';
-import { MAYA_TODAY, setToday } from '../lib/data.js';
-import { loadMaya } from '../lib/demo.js';
+import { DIANE_TODAY, setToday } from '../lib/data.js';
+import { loadDiane } from '../lib/demo.js';
 import { SCR } from './registry.js';
 import { normalize, storyStep } from '../lib/story.js';
 
@@ -61,7 +61,7 @@ const at = (d, h, mi = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate()
 const weekEnd = w => at(addDays(monday(w), 6), 18); // Sunday 6 PM: the weekly check-in closes the week
 const REMIND_HOUR = { '5:00 PM': 17, '6:00 PM': 18, '7:00 PM': 19 };
 const clock = () => (S.dd.phase === 'r27' && S.dd.r27At ? new Date(S.dd.r27At) : S.dd.phase === 'sun' ? D(10, 25, REMIND_HOUR[S.dd.remindAt] || 18, 0) : CLOCK[S.dd.phase]);
-function syncToday() { const c = S.dd ? clock() : null; setToday(c ? new Date(c.getFullYear(), c.getMonth(), c.getDate()) : MAYA_TODAY); if (S.dd && S.dd.phase !== 'onb') window.dnDeliverDue?.(); }
+function syncToday() { const c = S.dd ? clock() : null; setToday(c ? new Date(c.getFullYear(), c.getMonth(), c.getDate()) : DIANE_TODAY); if (S.dd && S.dd.phase !== 'onb') window.dnDeliverDue?.(); }
 
 const M = SEED.member, CARE = SEED.care_context, COACH = CARE.coach, REPORT = CARE.report;
 const HERO = { id: 'strength-w4-2', from: D(10, 22, 14, 0), accepted: D(10, 21, 18, 46) };
@@ -1421,7 +1421,7 @@ export function dnSleepDetail() {
 }
 
 /* ---------- Home ----------
- * Maya's Home, component for component: greeting (Call / Text where her race countdown
+ * Diane's Home, component for component: greeting (Call / Text where her race countdown
  * sat), the seven-day strip, the Plan score card with four strand meters, the check-in
  * card, Up next, and From the Plait team. Numbers come from Diane's records; a strand
  * with nothing tracked keeps its color and label and says No data yet.
@@ -1751,7 +1751,7 @@ function change() {
 }
 
 /* ---------- Plan ----------
- * Maya's My Plan, section for section: header card, My goals fold, This week with the
+ * Diane's My Plan, section for section: header card, My goals fold, This week with the
  * By strand / By day toggle, the colored strand folds, the weekly bars, Plan updates.
  * Same classes and inline styles as plan.js; every number comes from Diane's records.
  */
@@ -2468,7 +2468,7 @@ function strandsScreen() {
    <div style="height:28px"></div></div>`;
 }
 
-/* ---------- Diane-only versions of screens that used to carry Maya's data ---------- */
+/* ---------- Diane-only versions of screens that used to carry Diane's data ---------- */
 /* ---------- Profile: Hi, Diane, the Plait Memo, then her destinations ---------- */
 // Woven cover: four strand-coloured bands crossing over and under. Pure geometry.
 function memoCover() {
@@ -2797,7 +2797,7 @@ export function startDiane(opts = {}) {
   install();
   closeSheet();
   resetState();
-  loadMaya(); // seeds the shared club data (schedule, plan items) that Diane's screens build on; her identity replaces it below
+  loadDiane(); // seeds the shared club data (schedule, plan items) that Diane's screens build on; her identity replaces it below
   S.user = { ...S.user, first: M.name, last: '', email: 'diane@example.com', sex: 'Female' };
   S.why = M.quote; S.whyTags = []; S.charges = []; S.credits = 0; S.booked = []; S.logged = {};
   S.pview = 'day';
@@ -2823,7 +2823,7 @@ export function dnApplyIntake() {
 }
 export function dnAfterIntake() { syncToday(); d_resetView(); go('home'); view().scrollTop = 0; renderControls(); save(); }
 function d_resetView() { const d = S.dd; d.hsel = null; d.pw = null; d.pday = null; }
-export function leaveDiane() { timers.forEach(clearTimeout); timers = []; forget(); setToday(MAYA_TODAY); renderControls(); }
+export function leaveDiane() { timers.forEach(clearTimeout); timers = []; forget(); setToday(DIANE_TODAY); renderControls(); }
 // On page load: put Diane's demo back exactly where it was. Anything mid-reply finishes
 // at once (complete() is once-only), so a reload never loses or repeats a message.
 export function restoreDiane() {
@@ -2832,7 +2832,7 @@ export function restoreDiane() {
   if (!saved?.dd) return false;
   install();
   resetState();
-  loadMaya();
+  loadDiane();
   S.user = { ...S.user, first: M.name, last: '', email: 'diane@example.com', sex: 'Female' };
   S.why = M.quote; S.whyTags = []; S.charges = []; S.credits = 0; S.booked = [];
   S.dd = { ...fresh(), ...saved.dd, include: { ...fresh().include, ...(saved.dd.include || {}) }, call: null, rec: false, busy: false, moving: false, justMoved: false };

@@ -41,7 +41,7 @@ export const teamArticles=[
 export var readingTrigger;
 export function restoreReadingFocus(){if(readingTrigger){readingTrigger.focus({preventScroll:true});readingTrigger=null}}
 export function readArticle(index,trigger){openArticle(teamArticles[index],trigger)}
-// Opens any article in the reading sheet (Maya's team cards, Diane's featured card).
+// Opens any article in the reading sheet (Diane's team cards, Diane's featured card).
 export function openArticle(article,trigger){
  const {key,topic,title,time,body}=article;
  readingTrigger=trigger;

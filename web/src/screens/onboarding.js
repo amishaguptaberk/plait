@@ -4,7 +4,7 @@ import { S, computeScores, focusPillars, fresh } from '../lib/state.js';
 import { esc, go, rerender, tbar, toast, view } from '../lib/core.js';
 import { profileTop, ring, strandBars } from '../lib/visuals.js';
 import { SCR } from './registry.js';
-import { demo, loadMaya } from '../lib/demo.js';
+import { demo, loadDiane } from '../lib/demo.js';
 import { dateField } from '../lib/calendar.js';
 
 SCR.welcome=()=>`<div class="fill welcome-page" style="display:flex;flex-direction:column;padding:0 24px 34px;background:radial-gradient(90% 60% at 80% 0%,rgba(23,23,23,.22),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 2px,transparent 2px 16px)">
@@ -176,8 +176,8 @@ SCR.planBuilt=()=>`${tbar('Your plan is ready',"go('confirmGoals')")}<div class=
  <div style="margin:0 auto">${ring(100,120,'var(--progress-ink)',I('check',44,'var(--cy)',2.4))}</div>
  <p class="muted" style="margin:20px 0 6px">Approved by your Weaver, Coach Chad</p>
  <p class="sm dim" style="margin:0 0 30px">A 12-week plan: weekly sessions at Plait, habits on your own, monthly services and a check-in every 4 weeks.</p>
- <div class="card" style="text-align:left;margin-bottom:22px"><div class="row">${I('clock',18,'var(--cy)')}<span class="sm muted"><b style="color:var(--tx)">Demo:</b> next we jump to Maya, a member in week 7 of her 12-week HYROX block, so you can see a plan with real history.</span></div></div>
- <button class="btn" onclick="S=fresh();loadMaya();go('home')">See Maya's plan</button></div>`;
+ <div class="card" style="text-align:left;margin-bottom:22px"><div class="row">${I('clock',18,'var(--cy)')}<span class="sm muted"><b style="color:var(--tx)">Demo:</b> next we jump to Diane, a member in week 7 of her 12-week HYROX block, so you can see a plan with real history.</span></div></div>
+ <button class="btn" onclick="S=fresh();loadDiane();go('home')">See Diane's plan</button></div>`;
 
 // Splash: the welcome lockup animates itself into place, so there is never a second logo.
 // The mark wipes up from the screen's center, the wordmark wipes in, the pair settles,

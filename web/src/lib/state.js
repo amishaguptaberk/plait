@@ -4,7 +4,7 @@ import { BLOCK } from '../screens/plan.js';
 
 /* ---------- State ---------- */
 export function fresh(){
- return {screen:'welcome',user:{first:'Maya',last:'Brooks',email:'maya@email.com',phone:'(214) 555-0182',dob:'1992-04-18',sex:'Female'},
+ return {screen:'welcome',user:{first:'Diane',last:'Brooks',email:'diane@email.com',phone:'(214) 555-0182',dob:'1992-04-18',sex:'Female'},
   ans:{},qi:0,goals:[],goalOther:'',eventDate:'',wear:{whoop:true,garmin:false,apple:false},diag:{dexa:false,pnoe:false,labs:false},
   why:'',whyTags:[],persona:false,openStrand:'move',pview:'strand',rw:6,raceDate:'',raceUnknown:false,profView:'map',scores:null,base:null,plan:null,tab:'home',bookTab:'move',day:0,cf:'all',track:'strength',lbg:'all',lba:'all',
   logged:{},bumps:{},credits:14,allow:2,imLeft:2,booked:[],charges:[],reward:false,checkinDone:false,weekHist:[61,72,82]};

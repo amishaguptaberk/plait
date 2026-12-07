@@ -234,7 +234,7 @@
 .dn-more p{margin:6px 0 0;line-height:1.45}
 .dn-more summary:focus-visible{outline:2px solid var(--tx);outline-offset:2px;border-radius:4px}
 
-/* Home: Call / Text where Maya's countdown sat, tappable strip, expandable events */
+/* Home: Call / Text where Diane's countdown sat, tappable strip, expandable events */
 .dn-ct{display:flex;gap:8px;flex:none}
 .dn-ctb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;background:var(--s2);font:600 13px var(--body);color:var(--tx);transition:transform .16s ease-out}
 .dn-ctb:active{transform:scale(.97)}
