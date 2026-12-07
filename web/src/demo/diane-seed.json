@@ -382,7 +382,7 @@
       "timezone": "America/Chicago",
       "service_id": "svc-coached-strength",
       "status": "completed",
-      "completion_source": "club_check_in",
+      "completion_source": "coach_code",
       "duration_minutes": 30,
       "cost_additional_usd": 0,
       "plan_version": 2,
@@ -594,11 +594,14 @@
       "follow_up": {
         "due": "2026-10-25T18:00:00-05:00",
         "trigger": "weekly_planning",
-        "text": "You made it to strength with Elena on Friday. Want to plan next week around Pilates?",
+        "text": "How did Friday at 2:30 work for you?",
         "member_reply": "Friday felt good. I'm still waking up sweaty some nights, though. Can you put that on my list for my next appointment?",
         "plait_reply": "Added to your visit notes.",
         "reply_source": "member",
-        "outcome_source": "club_check_in"
+        "outcome_source": "coach_code",
+        "setup_reply": "The time was great. I still wasn't sure how to set up the equipment.",
+        "setup_action": "Ask Elena to walk me through setup next time",
+        "self_report_prompt": "Were you able to make it Friday?"
       }
     },
     {
@@ -636,7 +639,7 @@
     {
       "id": "follow-1",
       "trigger": "weekly_planning",
-      "text": "You made it to strength with Elena on Friday. Want to plan next week around Pilates?",
+      "text": "How did Friday at 2:30 work for you?",
       "actions": [
         "Call Plait",
         "Review week",
@@ -832,8 +835,8 @@
     },
     "follow_up": {
       "at": "2026-10-25T18:00:00-05:00",
-      "body": "You made it to strength with Elena on Friday. Want to plan next week around Pilates?",
-      "attendance_confirmed_by": "club_check_in"
+      "body": "How did Friday at 2:30 work for you?",
+      "attendance_confirmed_by": "coach_code"
     },
     "outside_gym": {
       "booking_mode": "self_schedule",
@@ -842,6 +845,22 @@
         "Add to my plan",
         "Mark attended",
         "Preview summary"
+      ]
+    },
+    "coach_code": {
+      "issued_by": "Elena",
+      "member": "member-diane",
+      "booking": "strength-w4-2",
+      "digits": 6,
+      "valid_until": "2026-10-23T18:00:00-05:00",
+      "invalidated_by": [
+        "use",
+        "expiry",
+        "reschedule"
+      ],
+      "fallbacks": [
+        "coach marks attendance",
+        "member self-reports on Sunday"
       ]
     }
   }

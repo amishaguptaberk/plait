@@ -17,11 +17,13 @@ import * as weaver from './screens/weaver.js';
 import * as live from './lib/live.js';
 import * as demo from './lib/demo.js';
 import * as calendar from './lib/calendar.js';
+import * as diane from './screens/diane.js';
+import * as dianeQr from './screens/diane-qr.js';
 import './lib/demo-menu.js';
 
 // Screens render HTML strings with inline handlers (onclick="go('plan')"),
 // which run in global scope. Expose every module export on window for them.
-for (const mod of [icons, data, state, core, visuals, registry, onboarding, home, plan, book, train, profile, memberProfile, weaver, live, demo, calendar]) {
+for (const mod of [icons, data, state, core, visuals, registry, onboarding, home, plan, book, train, profile, memberProfile, weaver, live, demo, calendar, diane, dianeQr]) {
   for (const [name, value] of Object.entries(mod)) {
     if (name !== 'S') window[name] = value;
   }
@@ -34,7 +36,8 @@ Object.defineProperty(window, 'S', {
   configurable: true,
 });
 
-core.render();
-if (state.S.screen === 'welcome') onboarding.playSplash();
+// Diane's stage demo survives a reload; otherwise start as before.
+// Diane is the only member in this demo: restore her saved state, or start her fresh on Home.
+if (!diane.restoreDiane()) diane.startDiane();
 live.renderSignin();
 live.restoreLive();
