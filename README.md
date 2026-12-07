@@ -1,0 +1,19 @@
+
+## Run the backend
+
+Needs Python 3.12+, [uv](https://docs.astral.sh/uv/) and a local Postgres.
+
+```sh
+cp .env.example .env.local        # then set PLAIT_DEV_TOKEN_SECRET and DATABASE_URL
+createdb plait_dev
+cd api
+uv sync
+uv run python -m plait.migrate    # apply migrations (safe to repeat)
+uv run python -m plait.seed       # Diane, Amisha, Jordan (safe to repeat)
+uv run uvicorn plait.app:app --port 8000
+curl localhost:8000/api/health    # {"status":"ok","database":"reachable"}
+```
+
+Settings come from the environment, and from `.env.local` at the repo root when present.
+Tests: `cd api && uv run pytest -q` (creates and drops its own `plait_test_*` database;
+never calls the model gateway).
