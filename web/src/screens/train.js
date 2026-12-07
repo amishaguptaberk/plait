@@ -28,17 +28,22 @@ export function bump(id,button){
  if(on&&at)kudosHearts(at);
 }
 // A small burst of hearts rising from a kudos button. Drawn on the screen layer so a re-render can't cut it off.
-export function kudosHearts(at){
+const HEART='<svg width="100%" height="100%" viewBox="0 0 24 24" style="display:block" fill="currentColor"><path d="M12 22C9 19 1 14 1 7.8A5.96 5.96 0 0 1 12 4.6a5.96 5.96 0 0 1 11 3.2C23 14 15 19 12 22Z"/></svg>';
+export function kudosHearts(at){floatBurst(at,(h,i)=>{h.style.color=['#f17bac','#ed518d','#ff9dc6'][i%3];h.innerHTML=HEART})}
+// Money signs float up from a Fuel Bar order, like the kudos hearts.
+export function moneyBurst(at){floatBurst(at,(h,i,size)=>{h.textContent=['💸','💵','💰','💲','💵'][i%5];h.style.fontSize=`${Math.round(size*1.25)}px`;h.style.lineHeight='1'},1.3)}
+function floatBurst(at,draw,grow=1){
  if(at instanceof Element)at=at.getBoundingClientRect();
  const screen=document.getElementById('scr');if(!screen||!at)return;
  const box=screen.getBoundingClientRect(),x=at.left+at.width/2-box.left,y=at.top-box.top;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const hearts=reduced?[[0,18,14,0]]:[[-31,45,11,-20],[-12,69,15,-12],[6,49,12,9],[22,62,13,17],[32,34,9,22]];
  hearts.forEach(([dx,dy,size,angle],i)=>{
+  size=Math.round(size*grow);
   const h=document.createElement('span');
   h.className='kudos-heart';h.setAttribute('aria-hidden','true');
-  h.style.cssText=`position:absolute;pointer-events:none;z-index:18;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;color:${['#f17bac','#ed518d','#ff9dc6'][i%3]};opacity:0`;
-  h.innerHTML='<svg width="100%" height="100%" viewBox="0 0 24 24" style="display:block" fill="currentColor"><path d="M12 22C9 19 1 14 1 7.8A5.96 5.96 0 0 1 12 4.6a5.96 5.96 0 0 1 11 3.2C23 14 15 19 12 22Z"/></svg>';
+  h.style.cssText=`position:absolute;pointer-events:none;z-index:18;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;opacity:0`;
+  draw(h,i,size);
   screen.append(h);
   const pose=(t,sc)=>`translate(${dx*t}px,${-dy*t}px) rotate(${angle*t}deg) scale(${sc})`;
   const frames=reduced?[{opacity:1,transform:pose(1,1)},{opacity:0,transform:pose(1,1)}]:[

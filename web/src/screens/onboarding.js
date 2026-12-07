@@ -7,7 +7,7 @@ import { SCR } from './registry.js';
 import { demo, loadMaya } from '../lib/demo.js';
 import { dateField } from '../lib/calendar.js';
 
-SCR.welcome=()=>`<div class="fill" style="display:flex;flex-direction:column;padding:0 24px 34px;background:radial-gradient(90% 60% at 80% 0%,rgba(23,23,23,.22),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 2px,transparent 2px 16px)">
+SCR.welcome=()=>`<div class="fill welcome-page" style="display:flex;flex-direction:column;padding:0 24px 34px;background:radial-gradient(90% 60% at 80% 0%,rgba(23,23,23,.22),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 2px,transparent 2px 16px)">
  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;padding:30px 0 24px">
   <img class="brand-ink" src="${PMARK}" style="height:92px" alt=""><img class="brand-ink" src="${WORD}" style="height:24px" alt="PLAIT">
  </div>
@@ -178,3 +178,36 @@ SCR.planBuilt=()=>`${tbar('Your plan is ready',"go('confirmGoals')")}<div class=
  <p class="sm dim" style="margin:0 0 30px">A 12-week plan: weekly sessions at Plait, habits on your own, monthly services and a check-in every 4 weeks.</p>
  <div class="card" style="text-align:left;margin-bottom:22px"><div class="row">${I('clock',18,'var(--cy)')}<span class="sm muted"><b style="color:var(--tx)">Demo:</b> next we jump to Maya, a member in week 7 of her 12-week HYROX block, so you can see a plan with real history.</span></div></div>
  <button class="btn" onclick="S=fresh();loadMaya();go('home')">See Maya's plan</button></div>`;
+
+// Splash: the welcome lockup animates itself into place, so there is never a second logo.
+// The mark wipes up from the screen's center, the wordmark wipes in, the pair settles,
+// then the copy and buttons rise in. Tap, Enter, Escape or Tab skips it.
+export function playSplash(){
+ const page=view().querySelector('.welcome-page');
+ if(!page||matchMedia('(prefers-reduced-motion: reduce)').matches||!page.animate)return;
+ const lock=page.firstElementChild,[mark,word]=lock.children;
+ const rest=[...page.children].slice(1),animations=[];
+ const run=(el,frames,duration,delay=0,easing='cubic-bezier(.22,.8,.24,1)')=>{const a=el.animate(frames,{duration,delay,easing,fill:'both'});animations.push(a);return a};
+ let finished=false;
+ function finish(){
+  if(finished)return;finished=true;
+  animations.forEach(a=>a.cancel());
+  page.classList.remove('launching');
+  rest.forEach(el=>el.inert=false);
+  page.removeEventListener('click',finish);
+  document.removeEventListener('keydown',skip);
+ }
+ function skip(e){if(e.key==='Escape'||e.key==='Enter'||e.key==='Tab')finish()}
+ page.classList.add('launching');
+ rest.forEach(el=>el.inert=true);
+ page.addEventListener('click',finish);
+ document.addEventListener('keydown',skip);
+ const box=document.getElementById('scr').getBoundingClientRect(),a=mark.getBoundingClientRect(),b=word.getBoundingClientRect();
+ const y=box.top+box.height/2-(a.top+b.bottom)/2,gap=(b.bottom-a.bottom)/2;
+ run(lock,[{transform:`translateY(${y}px)`},{transform:'translateY(0)'}],570,840);
+ run(mark,[{clipPath:'inset(100% 0 0 0)',transform:`translateY(${gap+12}px) scale(.88)`},{clipPath:'inset(0 0 0 0)',transform:`translateY(${gap}px) scale(1)`}],510);
+ run(mark,[{translate:'0 0'},{translate:`0 ${-gap}px`}],360,360);
+ run(word,[{opacity:0,clipPath:'inset(0 100% 0 0)',transform:'translateY(8px)'},{opacity:1,clipPath:'inset(0 0 0 0)',transform:'translateY(0)'}],410,390);
+ rest.forEach((el,i)=>run(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],340,950+i*45));
+ animations.at(-1).onfinish=finish;
+}
