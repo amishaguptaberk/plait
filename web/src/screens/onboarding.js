@@ -133,11 +133,44 @@ SCR.results=()=>{const s=S.scores,f=focusPillars();return `${tbar('Your PLAIT pr
  <button class="btn" style="margin-top:18px" onclick="go('confirmGoals')">Confirm my goals</button><div style="height:28px"></div></div>`};
 SCR.confirmGoals=()=>{const f=focusPillars();return `${tbar('Confirm goals',"go('results')")}<div class="pad">
  <p class="h1" style="margin:8px 0 8px">Lock in your focus.</p><p class="muted" style="margin:0 0 18px">Here's how your goals line up with your results. Reorder or swap anything before we build your plan.</p>
- ${S.goals.map((g,i)=>{const G=GOALS.find(x=>x[0]===g);const label=g==='other'&&S.goalOther?S.goalOther:G[1];return `<div class="card row" style="margin-bottom:10px"><div class="av" style="background:var(--cyd);color:var(--cy)">${i+1}</div><div class="grow"><b style="font:700 15px var(--display)">${esc(label)}</b><div class="row" style="gap:6px;margin-top:4px">${ptag(G[2])}${f.includes(G[2])?'<span class="xs cy">Matches your focus</span>':''}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},-1)" aria-label="Move up">${I('back',14).replace('<svg','<svg style="transform:rotate(90deg)"')}</button><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},1)" aria-label="Move down">${I('back',14).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button></div></div>`}).join('')}
+ <div class="goal-list" role="list" aria-label="Your goals in priority order. Drag to reorder.">${S.goals.map((g,i)=>{const G=GOALS.find(x=>x[0]===g);const label=g==='other'&&S.goalOther?S.goalOther:G[1];return `<div class="card row goal-card" role="listitem" data-i="${i}" onpointerdown="goalDragStart(event,this)"><span class="goal-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><div class="av" style="background:var(--cyd);color:var(--cy)">${i+1}</div><div class="grow"><b style="font:700 15px var(--display)">${esc(label)}</b><div class="row" style="gap:6px;margin-top:4px">${ptag(G[2])}${f.includes(G[2])?'<span class="xs cy">Matches your focus</span>':''}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},-1)" aria-label="Move ${esc(label)} up">${I('back',14).replace('<svg','<svg style="transform:rotate(90deg)"')}</button><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},1)" aria-label="Move ${esc(label)} down">${I('back',14).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button></div></div>`}).join('')}</div>
  <button class="link" style="margin:6px 0 0" onclick="go('goals')">+ Change goals</button>
  ${whyCard(true)}
  <div class="card" style="margin-top:18px"><div class="row">${I('info',18,'var(--cy)')}<span class="sm muted">Your plan is drafted from these goals, your scores and PNOE's recommendations, then reviewed by your Weaver, Coach Chad.</span></div></div>
  <button class="btn" style="margin-top:18px" onclick="go('planBuilt')">Build my plan</button><div style="height:28px"></div></div>`};
+/* Drag to reorder goals: pointer events so it works with touch, pen and mouse. The arrow buttons stay for keyboards. */
+let goalDrag=null;
+export function goalDragStart(e,card){
+ if(e.button>0||e.target.closest('button'))return;
+ const list=card.parentElement,cards=[...list.children],from=cards.indexOf(card);
+ const rects=cards.map(c=>c.getBoundingClientRect());
+ const step=rects.length>1?rects[1].top-rects[0].top:rects[0].height+10;
+ goalDrag={card,cards,from,to:from,startY:e.clientY,step,moved:false,id:e.pointerId};
+ card.setPointerCapture(e.pointerId);
+ card.addEventListener('pointermove',goalDragMove);
+ card.addEventListener('pointerup',goalDragEnd);
+ card.addEventListener('pointercancel',goalDragEnd);
+}
+function goalDragMove(e){
+ const d=goalDrag;if(!d||e.pointerId!==d.id)return;
+ const dy=e.clientY-d.startY;
+ if(!d.moved){if(Math.abs(dy)<4)return;d.moved=true;d.card.classList.add('dragging');d.cards.forEach(c=>c!==d.card&&c.classList.add('shifting'))}
+ const max=d.cards.length-1,lo=-d.from*d.step,hi=(max-d.from)*d.step;
+ const y=Math.max(lo-12,Math.min(hi+12,dy));
+ d.card.style.transform=`translateY(${y}px) scale(1.02)`;
+ d.to=Math.max(0,Math.min(max,d.from+Math.round(y/d.step)));
+ d.cards.forEach((c,i)=>{if(c===d.card)return;
+  const shift=(i>d.from&&i<=d.to)?-d.step:(i<d.from&&i>=d.to)?d.step:0;
+  c.style.transform=shift?`translateY(${shift}px)`:''});
+}
+function goalDragEnd(e){
+ const d=goalDrag;if(!d||e.pointerId!==d.id)return;
+ goalDrag=null;
+ d.card.removeEventListener('pointermove',goalDragMove);d.card.removeEventListener('pointerup',goalDragEnd);d.card.removeEventListener('pointercancel',goalDragEnd);
+ if(!d.moved)return;
+ if(d.to!==d.from&&e.type!=='pointercancel'){const [g]=S.goals.splice(d.from,1);S.goals.splice(d.to,0,g)}
+ rerender();
+}
 export function mvGoal(i,d){const j=i+d;if(j<0||j>=S.goals.length)return;[S.goals[i],S.goals[j]]=[S.goals[j],S.goals[i]];rerender()}
 SCR.planBuilt=()=>`${tbar('Your plan is ready',"go('confirmGoals')")}<div class="fill" style="display:flex;flex-direction:column;justify-content:center;padding:30px 24px;text-align:center">
  <div style="margin:0 auto">${ring(100,120,'var(--progress-ink)',I('check',44,'var(--cy)',2.4))}</div>
