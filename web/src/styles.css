@@ -515,3 +515,14 @@ button.card:active{transform:scale(.98)}
  button.card{transition:none}
  button.card:active{transform:none}
 }
+
+/* iPhone: the app is the whole screen. No prototype bar, content clears the notch and home indicator. */
+@media(max-width:760px){
+  html,body{background:var(--bg);overscroll-behavior:none}
+  .mobile-demo{display:none}
+  .phone{height:100vh;height:100dvh}
+  .tabbar{bottom:max(12px,env(safe-area-inset-bottom))}
+  #view.tabs{bottom:calc(74px + max(12px,env(safe-area-inset-bottom)))}
+  .sheet{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+}
