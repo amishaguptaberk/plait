@@ -41,8 +41,12 @@ def items(conn: psycopg.Connection, member_id: UUID, start: date, statuses=LIVE)
 
 def summary(conn: psycopg.Connection, member_id: UUID, start: date) -> dict:
     rows = items(conn, member_id, start)
-    names = {a["id"]: a["name"] for a in catalog.load(conn)}
-    out = lambda r: item_json(r) | {"activity_name": names.get(r["activity_id"])}  # noqa: E731
+    acts = {a["id"]: a for a in catalog.load(conn)}
+
+    def out(r):
+        a = acts[r["activity_id"]]
+        return item_json(r) | {"activity_name": a["name"], "strand": a["strand"]}
+
     return {
         "week_start": start.isoformat(), "week_end": (start + timedelta(days=6)).isoformat(),
         "proposed": [out(r) for r in rows if r["status"] == "proposed"],

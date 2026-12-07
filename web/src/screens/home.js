@@ -4,7 +4,6 @@ import { S, fresh } from '../lib/state.js';
 import { brandTop, closeSheet, esc, go, openSheet, toast } from '../lib/core.js';
 import { ring, strandMeter } from '../lib/visuals.js';
 import { SCR } from './registry.js';
-import { planPace, planScore, strandPct } from './plan.js';
 
 /* --- Home --- */
 export const teamArticles=[
@@ -57,13 +56,11 @@ document.addEventListener('keydown',e=>{
   (document.activeElement===first?last:first).focus();
  }
 });
-SCR.home=()=>{const ps=planScore(),s=S.scores;const next=S.booked[0];
+SCR.home=()=>{const s=S.scores;const next=S.booked[0];const wk=S.weekPlan;
  return `${brandTop()}
- <div class="pad between" style="padding-top:12px;padding-bottom:18px"><div><div class="lbl">Thursday, Nov 12</div><p class="h1" style="font-size:21px;margin-top:4px">Let's go, ${esc(S.user.first)}</p></div><div style="text-align:right"><div class="num" style="color:var(--cy);font-size:20px">37 days</div><div class="xs dim">to HYROX</div></div></div>
+ <div class="pad between" style="padding-top:12px;padding-bottom:18px"><div><div class="lbl">Thursday, Nov 12</div><p class="h1" style="font-size:21px;margin-top:4px">Let's go, ${esc(S.user.first)}</p></div></div>
  <div class="week">${[-4,-3,-2,-1,0,1,2].map(o=>{const d=dayDate(o);return `<div class="d ${o===0?'on':''}">${DAYN[d.getDay()]}<b>${d.getDate()}</b><i class="${o<0&&o!==-2?'y':''}"></i></div>`}).join('')}</div>
- <div class="sec"><button class="card glow" style="width:100%;text-align:left" onclick="go('plan')"><div class="row" style="gap:18px">${ring(ps,96,'var(--progress-ink)',`<div><div style="font:700 24px/1 var(--display)">${ps}%</div><div class="lbl" style="font-size:8px;margin-top:3px">This week</div></div>`)}
-  <div class="grow"><div class="lbl cy">Plan score</div><p class="h3" style="margin:4px 0 6px">Week 7 of 12 · on pace for ${planPace()}%</p>
-  </div></div><div class="strand-meter-list home-strand-meters">${PK.map(k=>strandMeter(k,strandPct(k))).join('')}</div></button></div>
+ <div class="sec"><button class="card glow" style="width:100%;text-align:left" onclick="go('plan')"><div class="lbl cy">Your week</div><p class="h3" style="margin:6px 0 4px">${wk?`${wk.accepted.length} commitment${wk.accepted.length===1?'':'s'} · ${wk.proposed.length} suggested`:'See your week'}</p><div class="xs muted">${wk&&(wk.accepted.length||wk.proposed.length)?'Accept, swap or edit anything in My plan':'Get three suggestions built from your answers'}</div></button></div>
  ${!S.checkinDone?`<div class="sec" style="margin-top:12px"><button class="card row" style="width:100%;text-align:left" onclick="go('checkin')"><div class="ic" style="color:var(--cy)">${I('target',20)}</div><div class="grow"><b style="font:700 15px var(--display)">Week 8 check-in · Thu, Nov 19</b><div class="xs muted">3 minutes · updates your PLAIT score</div></div>${I('chev',18,'var(--tx3)')}</button></div>`:''}
  <div class="sec"><div class="between" style="margin-bottom:10px"><span class="lbl">Up next</span><button class="link" onclick="go('book')">Book</button></div>
  ${next?upRow(next):`<div class="card row"><div class="ic" style="background:var(--move)">${I('move',20,PIL.move.c)}</div><div class="grow"><b style="font:700 15px var(--display)">Engine · 12:00 PM</b><div class="xs muted">Today · Jess Park · then compression at 1:00 PM</div></div><span class="pill" style="color:var(--good)">Booked</span></div>`}</div>
