@@ -99,10 +99,10 @@ SCR.goals=()=>{const n=S.goals.length;return `${tbar('Your goals',"go('intake')"
  <div class="between" style="margin-top:20px"><span class="sm ${n>=2&&n<=4?'cy':'dim'}">${n} selected</span><span class="xs dim">${n>4?'Choose up to 4':''}</span></div>
  <button class="btn" style="margin-top:12px" ${n<2||n>4?'disabled':''} onclick="go('why')">Next</button><div style="height:24px"></div></div>`};
 export function toggleGoal(id){const i=S.goals.indexOf(id);if(i>-1)S.goals.splice(i,1);else if(S.goals.length<4)S.goals.push(id);else toast('Choose up to 4 goals');rerender()}
-export const WHYS=['Be part of a community','Keep up with my kids','Feel strong and confident','Stay healthy as I age','Perform in my sport','Feel like myself again','Prove something to myself','Set an example for my family','Get my energy back'];
+export const WHYS=['Keep up with my kids','Feel strong and confident','Stay healthy as I age','Perform in my sport','Feel like myself again','Prove something to myself','Set an example for my family','Get my energy back','Be part of a community'];
 SCR.why=()=>`${tbar("What's your why?","go('goals')")}<div class="pad">
  <p class="muted" style="margin:0 0 18px">Goals are what you want. Your why is the reason it matters. It keeps you going on hard days, and it helps your Weaver coach you.</p>
- <div class="lbl" style="margin-bottom:10px">Pick any that fit</div>
+ <div class="lbl" style="margin-bottom:10px">Optional · pick any that fit</div>
  <div class="chips">${WHYS.map(w=>`<button class="chip ${S.whyTags.includes(w)?'on':''}" onclick="toggleWhy('${w.replace(/'/g,"\\'")}')">${S.whyTags.includes(w)?I('check',14,'currentColor',2.6):''}${w}</button>`).join('')}</div>
  <label class="field" style="margin-top:20px"><span>In your own words</span><textarea rows="5" style="height:auto;padding:12px 14px;line-height:1.45;resize:none" placeholder="Why does this matter to you right now? What will be different when you get there?" oninput="S.why=this.value">${esc(S.why)}</textarea></label>
  <p class="xs dim" style="margin:-4px 0 0">Only you and your Weaver see this. You can change it any time.</p>

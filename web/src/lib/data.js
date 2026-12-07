@@ -28,7 +28,7 @@ export const SAMPLE={days:80,strength:4,cardio:3,pain:70,wake:2,recov:15,mob:60,
 export const GOALS=[
  ['strength','Build strength','move'],['community','Connect with my community','maint'],['fat','Lose fat','maint'],['sleep','Better sleep','maint'],['stress','Reduce stress','mind'],
  ['nutrition','Improve nutrition','maint'],['race','Train for a race or competition','move'],['pain','Get out of pain','mend'],
- ['event','Get ready for an event','move'],['health','Overall health & longevity','mend'],['other','Something else','mind']
+ ['event','Get ready for an event (wedding, birthday…)','move'],['health','Overall health & longevity','mend'],['other','Something else','mind']
 ];
 /* Objective data (DEXA + PNOE + wearables) — sample */
 export const OBJ={move:76,mend:44,mind:56,maint:50};
