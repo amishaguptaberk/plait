@@ -19,16 +19,39 @@ SCR.train=()=>{const w=WOD[S.track],me=S.logged[S.track];
  <div class="workout-score" style="margin:16px 0 0;padding-top:14px">${me?`<div class="between"><div><div class="lbl">Your score</div><div style="font:700 24px var(--display);margin-top:2px">${me.v}${w.unit?' '+w.unit:''} <span class="pill">${me.rx?'Rx':'Scaled'}</span></div></div><button class="btn sm ghost" onclick="openLog()">Edit</button></div>`:`<button class="btn" onclick="openLog()">${I('plus',18,'#FFFFFF',2.4)} Log my score</button>`}</div></div></div>
  <div class="sec"><div class="between" style="margin-bottom:10px"><span class="lbl">Today's leaderboard</span><span class="xs dim">${lb.length} athletes</span></div>
  <div class="chips" style="margin-bottom:8px">${[['all','All'],['F','Women'],['M','Men']].map(([id,t])=>`<button data-choice="gender" class="chip ${S.lbg===id?'on':''}" style="padding:6px 12px;font-size:13px" onclick="S.lbg='${id}';rerender()">${t}</button>`).join('')}${[['all','All ages'],['u35','<35'],['35','35–44'],['45','45+']].map(([id,t])=>`<button data-choice="age" class="chip ${S.lba===id?'on':''}" style="padding:6px 12px;font-size:13px" onclick="S.lba='${id}';rerender()">${t}</button>`).join('')}</div>
- ${lb.map((r,i)=>{const on=S.bumps[r.id];return `<div class="lb-row ${r.me?'me':''}"><span class="rank">${i+1}</span><div class="av" style="${r.me?'background:var(--cy);color:#FFFFFF':''}">${esc(r.n.split(' ').map(x=>x[0]).join(''))}</div><div class="grow"><b style="font:700 14px var(--display)">${esc(r.n)}${r.me?' (you)':''}</b><div class="xs dim">${r.g==='F'?'W':'M'} · ${r.a} · ${r.rx?'Rx':'Scaled'}</div></div><span class="num" style="width:62px;text-align:right">${r.v}${w.unit?' '+w.unit:''}</span>${r.me?`<span class="bump">${I('fist',14)} ${r.b}</span>`:`<button class="bump ${on?'on':''}" onclick="bump('${r.id}',this)" aria-label="Kudos for ${esc(r.n)}" aria-pressed="${on?'true':'false'}">${I('fist',14)} ${r.b+(on?1:0)}</button>`}</div>`}).join('')}</div>
- <div class="sec"><span class="lbl">Community</span><div class="list no-dividers" style="margin-top:4px">${[['CH','Coach Chad','gave Kara M. kudos for a 10 lb squat PR','2h','var(--cy)'],['JW','Jordan W.','hit 100 classes 🎉','5h',''],['PS','Priya S.','completed 4 weeks on plan','Yesterday','']].map(([a,n,t,tm,c])=>`<div class="it"><div class="av" style="${c?'background:var(--cyd);color:var(--cy)':''}">${a}</div><div class="grow sm"><b>${n}</b> <span class="muted">${t}</span><div class="xs dim">${tm}</div></div><button class="bump" aria-pressed="false" aria-label="Kudos for ${n}" onclick="feedBump(this)">${I('fist',14)}</button></div>`).join('')}</div><div style="height:26px"></div></div>`};
-// One like per person: the first tap counts it, every tap after that just sends more hearts.
+ ${lb.map((r,i)=>{const on=S.bumps[r.id];return `<div class="lb-row ${r.me?'me':''}"><span class="rank">${i+1}</span><div class="av" style="${r.me?'background:var(--cy);color:#FFFFFF':''}">${esc(r.n.split(' ').map(x=>x[0]).join(''))}</div><div class="grow"><b style="font:700 14px var(--display)">${esc(r.n)}${r.me?' (you)':''}</b><div class="xs dim">${r.g==='F'?'W':'M'} · ${r.a} · ${r.rx?'Rx':'Scaled'}</div></div><span class="num" style="width:62px;text-align:right">${r.v}${w.unit?' '+w.unit:''}</span>${r.me?`<span class="bump">${I('fist',14)} ${r.b}</span>`:`<button class="bump ${on?'on':''}" data-kudos="${r.id}" onclick="bump('${r.id}',this)" onpointerdown="kudosDown(event,this)" onpointerup="kudosCancel()" onpointerleave="kudosCancel()" onkeydown="kudosKey(event,this)" oncontextmenu="return false" aria-label="Kudos for ${esc(r.n)}${on?'. Hold or press Delete to remove':''}" aria-pressed="${on?'true':'false'}">${I('fist',14)} ${r.b+(on?1:0)}</button>`}</div>`}).join('')}</div>
+ <div class="sec"><span class="lbl">Community</span><div class="list no-dividers" style="margin-top:4px">${[['CH','Coach Chad','gave Kara M. kudos for a 10 lb squat PR','2h','var(--cy)'],['JW','Jordan W.','hit 100 classes 🎉','5h',''],['PS','Priya S.','completed 4 weeks on plan','Yesterday','']].map(([a,n,t,tm,c])=>`<div class="it"><div class="av" style="${c?'background:var(--cyd);color:var(--cy)':''}">${a}</div><div class="grow sm"><b>${n}</b> <span class="muted">${t}</span><div class="xs dim">${tm}</div></div><button class="bump" aria-pressed="false" aria-label="Kudos for ${n}" onclick="feedBump(this)" onpointerdown="kudosDown(event,this)" onpointerup="kudosCancel()" onpointerleave="kudosCancel()" onkeydown="kudosKey(event,this)" oncontextmenu="return false">${I('fist',14)}</button></div>`).join('')}</div><div style="height:26px"></div></div>`};
+// One like per person. The first tap counts it, every tap after that just sends more hearts.
+// Press and hold (or Delete / Backspace) removes the like, quietly, with no hearts.
+const HOLD_MS=450;
+let holdTimer=null,held=false,hintShown=false;
+function hintOnce(){if(!hintShown){hintShown=true;toast('Hold to remove your like')}}
+export function kudosDown(e,button){
+ if(e.button>0||button.getAttribute('aria-pressed')!=='true')return;
+ held=false;clearTimeout(holdTimer);
+ holdTimer=setTimeout(()=>{held=true;unlike(button)},HOLD_MS);
+}
+export function kudosCancel(){clearTimeout(holdTimer)}
+export function kudosKey(e,button){
+ if((e.key==='Delete'||e.key==='Backspace')&&button.getAttribute('aria-pressed')==='true'){e.preventDefault();unlike(button)}
+}
+function unlike(button){
+ const id=button.dataset.kudos;
+ if(id){S.bumps[id]=false;rerender();document.querySelector(`[data-kudos="${id}"]`)?.focus({preventScroll:true})}
+ else{button.classList.remove('on');button.setAttribute('aria-pressed','false')}
+ toast('Like removed');
+}
 export function bump(id,button){
+ clearTimeout(holdTimer);
+ if(held){held=false;return}
  const at=button?.getBoundingClientRect();
- if(!S.bumps[id]){S.bumps[id]=true;rerender()}
+ if(!S.bumps[id]){S.bumps[id]=true;rerender();hintOnce();document.querySelector(`[data-kudos="${id}"]`)?.focus({preventScroll:true})}
  if(at)kudosHearts(at);
 }
 export function feedBump(button){
- if(!button.classList.contains('on')){button.classList.add('on');button.setAttribute('aria-pressed','true')}
+ clearTimeout(holdTimer);
+ if(held){held=false;return}
+ if(!button.classList.contains('on')){button.classList.add('on');button.setAttribute('aria-pressed','true');hintOnce()}
  kudosHearts(button);
 }
 // A small burst of hearts rising from a kudos button. Drawn on the screen layer so a re-render can't cut it off.
