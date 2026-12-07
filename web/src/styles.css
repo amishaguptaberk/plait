@@ -588,3 +588,9 @@ button.card:active{transform:scale(.98)}
 @keyframes buddy-flare{0%{opacity:.55}25%{opacity:1;transform:scale(1.25)}100%{opacity:.6;transform:scale(1)}}
 .buddy-glow{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){.buddy-eyes,.buddy-calm,.buddy-mouth,.buddy-smile,.buddy-arcs path,.buddy-motes circle,.buddy.cheer .buddy-glow{animation:none}.buddy-arcs path{opacity:.5}}
+/* Plait buddy: 3D stage */
+.buddy-stage{perspective:640px;display:inline-block}
+.buddy-stage .buddy{transition:transform 240ms cubic-bezier(.22,.8,.28,1);transform-style:preserve-3d;will-change:transform}
+.buddy-spill{animation:buddy-pulse 3.2s ease-in-out infinite}
+.buddy-arcs path{stroke-dasharray:none}
+.buddy-arcs .b0{animation-delay:0s}.buddy-arcs .b1{animation-delay:.6s}.buddy-arcs .b2{animation-delay:1.2s}.buddy-arcs .b3{animation-delay:1.8s}
