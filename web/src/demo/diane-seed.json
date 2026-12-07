@@ -1,0 +1,848 @@
+{
+  "meta": {
+    "schema_version": "1.1",
+    "synthetic": true,
+    "display_banner": "Illustrative demo · all people, clinical documents, conversations, prices and outcomes are fictional",
+    "snapshot_at": "2026-11-22T18:00:00-06:00",
+    "timezone": "America/Chicago",
+    "window": "2026-09-28/2026-11-22",
+    "not_evidence_of": "Product efficacy, clinical benefit, actual traction or actual Plait service availability",
+    "revision_note": "Hero reschedule is Thursday Oct 22 2:00 PM -> Friday Oct 23 2:30 PM everywhere (conversation, booking, attendance, reminder, chart annotation, report)."
+  },
+  "member": {
+    "id": "member-diane",
+    "name": "Diane",
+    "age": 52,
+    "occupation": "Founder and owner, interior design firm",
+    "location_label": "Preston Hollow, Dallas",
+    "household": "Married; one child in college, one a high-school senior",
+    "household_income_usd_approx": 250000,
+    "life_context": [
+      "Client deadlines",
+      "Supporting aging parents",
+      "College tuition commitments"
+    ],
+    "goals": [
+      "Feel confident starting strength training",
+      "Follow through on clinician advice",
+      "Keep the Pilates and walks I enjoy"
+    ],
+    "quote": "My doctor told me to start lifting weights. I have no idea where to start, and no time to figure it out alone.",
+    "menopause": {
+      "stage": "self_reported_menopause",
+      "source": "member",
+      "confirmed_clinical_stage": null,
+      "tracking_opt_in": true
+    },
+    "medication_context": {
+      "class": "GLP-1",
+      "source": "member",
+      "drug": null,
+      "dose": null,
+      "prescriber_managed": true
+    },
+    "symptom_context": {
+      "sleep_disruption": "member_reported",
+      "night_sweats": "member_reported_added_for_demo",
+      "appetite_concern": "member_reported_added_for_demo",
+      "no_causal_attribution": true
+    },
+    "existing_routine": [
+      {
+        "activity": "Reformer Pilates",
+        "days": [
+          "Monday",
+          "Wednesday"
+        ],
+        "time": "08:00",
+        "minutes": 50,
+        "keep": true
+      },
+      {
+        "activity": "Walk with friends",
+        "days": [
+          "Saturday"
+        ],
+        "time": "09:00",
+        "minutes": 40,
+        "keep": true
+      }
+    ],
+    "availability": [
+      {
+        "days": [
+          "Tuesday",
+          "Thursday",
+          "Friday"
+        ],
+        "from": "13:00",
+        "to": "16:00"
+      }
+    ],
+    "budget": {
+      "existing_monthly_health_spend_usd": 720,
+      "maximum_additional_monthly_usd": 120,
+      "demo_bundle_monthly_usd": 120,
+      "demo_bundle_includes": "Up to 8 coached 30-minute strength sessions plus in-app follow-through support; fictional bundle, not verified pricing",
+      "show_before_booking": true
+    },
+    "preferences": {
+      "voice_or_text": "voice_preferred_text_always_available",
+      "tone": "Warm, direct, adult; no guilt or weight-loss praise",
+      "coach_gender_preference": "Ask; not assumed",
+      "notifications": {
+        "enabled": true,
+        "channel": "in_app",
+        "weekly_planning": "Sunday 18:00",
+        "pre_session_minutes": 120,
+        "post_session_minutes": 120,
+        "no_response_retry_after_hours": 24,
+        "max_check_in_reminders_per_day": 1,
+        "max_no_response_retries": 1,
+        "quiet_hours": [
+          "20:00",
+          "08:00"
+        ],
+        "outbound_phone_calls": false,
+        "outbound_sms": false,
+        "lock_screen_sensitive_details": false
+      }
+    }
+  },
+  "care_context": {
+    "report": {
+      "id": "report-dexa-1",
+      "kind": "DXA bone-density report",
+      "date": "2026-09-18",
+      "synthetic": true,
+      "printed_values": [
+        {
+          "site": "Femoral neck",
+          "metric": "T-score",
+          "value": -1.7,
+          "unit": "SD"
+        },
+        {
+          "site": "Lumbar spine",
+          "metric": "T-score",
+          "value": -1.3,
+          "unit": "SD"
+        }
+      ],
+      "printed_impression": "Low bone mass",
+      "extraction_status": "member_confirmed",
+      "review_status": "fictional_clinician_guidance_received",
+      "body_composition_available": false,
+      "repeat_scan": null
+    },
+    "clinical_note": {
+      "id": "clinical-guidance-1",
+      "synthetic": true,
+      "date": "2026-09-24",
+      "text": "Discussed beginning supervised resistance training with an appropriately qualified professional. Individual exercise selection and progression to be agreed after assessment. Return for ongoing bone-health review as advised.",
+      "not_an_actual_clearance": true
+    },
+    "coach": {
+      "id": "coach-elena",
+      "name": "Elena",
+      "role": "Strength coach",
+      "fictional": true,
+      "credentials_verified": false,
+      "clinical_scope": false,
+      "response_expectation": "Within one club business day; demo assumption"
+    },
+    "clinical_questions": [
+      {
+        "id": "q-sleep",
+        "text": "I've been waking up sweaty some nights. Could we talk about what might be contributing and what options I have?",
+        "status": "private_visit_note",
+        "recipient": "Member-chosen clinician",
+        "added_on": "2026-10-25"
+      },
+      {
+        "id": "q-appetite",
+        "text": "My appetite has been lower on my medication. Can we review whether I am getting enough nutrition?",
+        "status": "private_visit_note",
+        "recipient": "GLP-1 prescriber",
+        "added_on": "2026-10-14"
+      }
+    ],
+    "sharing": {
+      "coach_summary_consent": true,
+      "clinical_summary_external_send_consent": false,
+      "public_health_data": false,
+      "voice_recording_retained": false,
+      "transcript_saved_with_member_consent": true
+    }
+  },
+  "services": [
+    {
+      "id": "svc-coached-strength",
+      "title": "Coached strength introduction / follow-up",
+      "minutes": 30,
+      "provider": "Elena",
+      "location": "Plait strength room",
+      "beginner_friendly": true,
+      "fictional_service": true,
+      "included_in_demo_bundle": true,
+      "cost_additional_usd": 0,
+      "exercise_prescription": null
+    },
+    {
+      "id": "svc-nutrition-consult",
+      "title": "Nutrition consultation",
+      "provider": "Qualified nutrition professional",
+      "fictional_service": true,
+      "price_usd": null,
+      "status": "request_information_only",
+      "auto_book": false
+    }
+  ],
+  "weeks": [
+    {
+      "week": 1,
+      "starts_on": "2026-09-28",
+      "planned_strength_sessions": 1,
+      "completed_strength_sessions": 1,
+      "confidence_0_to_10": 2,
+      "confidence_source": "member_weekly_check_in",
+      "session_ids": [
+        "strength-w1-1"
+      ]
+    },
+    {
+      "week": 2,
+      "starts_on": "2026-10-05",
+      "planned_strength_sessions": 2,
+      "completed_strength_sessions": 2,
+      "confidence_0_to_10": 3,
+      "confidence_source": "member_weekly_check_in",
+      "session_ids": [
+        "strength-w2-1",
+        "strength-w2-2"
+      ]
+    },
+    {
+      "week": 3,
+      "starts_on": "2026-10-12",
+      "planned_strength_sessions": 2,
+      "completed_strength_sessions": 1,
+      "confidence_0_to_10": 3,
+      "confidence_source": "member_weekly_check_in",
+      "session_ids": [
+        "strength-w3-1",
+        "strength-w3-2"
+      ]
+    },
+    {
+      "week": 4,
+      "starts_on": "2026-10-19",
+      "planned_strength_sessions": 2,
+      "completed_strength_sessions": 2,
+      "confidence_0_to_10": 4,
+      "confidence_source": "member_weekly_check_in",
+      "session_ids": [
+        "strength-w4-1",
+        "strength-w4-2"
+      ]
+    },
+    {
+      "week": 5,
+      "starts_on": "2026-10-26",
+      "planned_strength_sessions": 2,
+      "completed_strength_sessions": 1,
+      "confidence_0_to_10": 4,
+      "confidence_source": "member_weekly_check_in",
+      "session_ids": [
+        "strength-w5-1",
+        "strength-w5-2"
+      ]
+    },
+    {
+      "week": 6,
+      "starts_on": "2026-11-02",
+      "planned_strength_sessions": 2,
+      "completed_strength_sessions": 2,
+      "confidence_0_to_10": 5,
+      "confidence_source": "member_weekly_check_in",
+      "session_ids": [
+        "strength-w6-1",
+        "strength-w6-2"
+      ]
+    },
+    {
+      "week": 7,
+      "starts_on": "2026-11-09",
+      "planned_strength_sessions": 2,
+      "completed_strength_sessions": 1,
+      "confidence_0_to_10": 6,
+      "confidence_source": "member_weekly_check_in",
+      "session_ids": [
+        "strength-w7-1",
+        "strength-w7-2"
+      ]
+    },
+    {
+      "week": 8,
+      "starts_on": "2026-11-16",
+      "planned_strength_sessions": 2,
+      "completed_strength_sessions": 2,
+      "confidence_0_to_10": 7,
+      "confidence_source": "member_weekly_check_in",
+      "session_ids": [
+        "strength-w8-1",
+        "strength-w8-2"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "id": "strength-w1-1",
+      "week": 1,
+      "date": "2026-09-29",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 1
+    },
+    {
+      "id": "strength-w2-1",
+      "week": 2,
+      "date": "2026-10-06",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w2-2",
+      "week": 2,
+      "date": "2026-10-09",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w3-1",
+      "week": 3,
+      "date": "2026-10-13",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w3-2",
+      "week": 3,
+      "date": "2026-10-16",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "missed",
+      "completion_source": null,
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w4-1",
+      "week": 4,
+      "date": "2026-10-20",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w4-2",
+      "week": 4,
+      "date": "2026-10-23",
+      "time": "14:30",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2,
+      "original_date": "2026-10-22",
+      "adaptation_id": "adapt-1",
+      "original_time": "14:00",
+      "completed_at": "2026-10-23T14:31:00-05:00"
+    },
+    {
+      "id": "strength-w5-1",
+      "week": 5,
+      "date": "2026-10-27",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w5-2",
+      "week": 5,
+      "date": "2026-10-30",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "missed",
+      "completion_source": null,
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w6-1",
+      "week": 6,
+      "date": "2026-11-03",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w6-2",
+      "week": 6,
+      "date": "2026-11-05",
+      "time": "15:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2,
+      "original_date": "2026-11-06",
+      "adaptation_id": "adapt-2"
+    },
+    {
+      "id": "strength-w7-1",
+      "week": 7,
+      "date": "2026-11-10",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w7-2",
+      "week": 7,
+      "date": "2026-11-12",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "cancelled",
+      "completion_source": null,
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2,
+      "original_date": "2026-11-13",
+      "adaptation_id": "adapt-3"
+    },
+    {
+      "id": "strength-w8-1",
+      "week": 8,
+      "date": "2026-11-17",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    },
+    {
+      "id": "strength-w8-2",
+      "week": 8,
+      "date": "2026-11-20",
+      "time": "14:00",
+      "timezone": "America/Chicago",
+      "service_id": "svc-coached-strength",
+      "status": "completed",
+      "completion_source": "club_check_in",
+      "duration_minutes": 30,
+      "cost_additional_usd": 0,
+      "plan_version": 2
+    }
+  ],
+  "plan_versions": [
+    {
+      "id": "plan-1",
+      "status": "superseded",
+      "accepted_at": "2026-09-27T18:15:00-05:00",
+      "content": "One coached introduction in week 1; preserve Pilates and Saturday walk."
+    },
+    {
+      "id": "plan-2",
+      "status": "accepted",
+      "accepted_at": "2026-10-04T18:10:00-05:00",
+      "content": "From week 2, two 30-minute coached strength appointments per week at member-selected times, following fictional professional assessment. Existing routine remains visible."
+    }
+  ],
+  "adaptations": [
+    {
+      "id": "adapt-1",
+      "session_id": "strength-w4-2",
+      "reason": "Mom's appointment conflicts with Thursday session",
+      "from": "2026-10-22T14:00:00-05:00",
+      "proposed_to": "2026-10-23T14:30:00-05:00",
+      "status": "accepted",
+      "member_accepted_at": "2026-10-21T18:46:00-05:00",
+      "result": "completed",
+      "additional_cost_usd": 0
+    },
+    {
+      "id": "adapt-2",
+      "session_id": "strength-w6-2",
+      "reason": "Client presentation moved into Friday training slot",
+      "from": "2026-11-06T14:00:00-06:00",
+      "proposed_to": "2026-11-05T15:00:00-06:00",
+      "status": "accepted",
+      "member_accepted_at": "2026-11-04T12:00:00-06:00",
+      "result": "completed",
+      "additional_cost_usd": 0
+    },
+    {
+      "id": "adapt-3",
+      "session_id": "strength-w7-2",
+      "reason": "Family commitment",
+      "from": "2026-11-13T14:00:00-06:00",
+      "proposed_to": "2026-11-12T14:00:00-06:00",
+      "status": "accepted",
+      "member_accepted_at": "2026-11-10T18:00:00-06:00",
+      "result": "cancelled_by_member",
+      "additional_cost_usd": 0
+    }
+  ],
+  "calls": [
+    {
+      "id": "call-1",
+      "date": "2026-10-21",
+      "mode": "in_app_voice_note",
+      "title": "Make this week work",
+      "synthetic": true,
+      "turns": [
+        {
+          "speaker": "Diane",
+          "kind": "voice_note",
+          "text": "I can't make Thursday. My mom needs me at her appointment. Does Elena have anything Friday?"
+        },
+        {
+          "speaker": "Plait",
+          "text": "Elena has Friday at 2:30."
+        },
+        {
+          "speaker": "Diane",
+          "text": "Can you text me Sunday evening so I can plan my week?"
+        },
+        {
+          "speaker": "Plait",
+          "text": "Of course. I'll text you Sunday at six."
+        }
+      ],
+      "proposed_action_ids": [
+        "adapt-1"
+      ],
+      "plan_changes_before_acceptance": 0,
+      "after_call_card": {
+        "title": "Strength with Elena",
+        "before": "Thursday, 2:00 PM",
+        "after": "Friday, 2:30 PM",
+        "coach": "Elena",
+        "duration_minutes": 30,
+        "additional_cost_usd": 0,
+        "buttons": [
+          "Move session"
+        ],
+        "accepted_label": "Moved to Friday at 2:30"
+      },
+      "follow_up": {
+        "due": "2026-10-25T18:00:00-05:00",
+        "trigger": "weekly_planning",
+        "text": "You made it to strength with Elena on Friday. Want to plan next week around Pilates?",
+        "member_reply": "Friday felt good. I'm still waking up sweaty some nights, though. Can you put that on my list for my next appointment?",
+        "plait_reply": "Added to your visit notes.",
+        "reply_source": "member",
+        "outcome_source": "club_check_in"
+      }
+    },
+    {
+      "id": "call-2",
+      "date": "2026-11-15",
+      "mode": "in_app_ai_voice",
+      "title": "Prepare my next appointment",
+      "synthetic": true,
+      "turns": [
+        {
+          "speaker": "Diane",
+          "text": "I am getting more comfortable with training, but I still wake up sweaty some nights. Is my sleep score telling me I should stop?"
+        },
+        {
+          "speaker": "Plait",
+          "text": "The score alone cannot tell us why you are waking or what treatment you need. We can save what you have noticed for your clinician. Would you also like Elena to review how you are feeling before your next session?"
+        },
+        {
+          "speaker": "Diane",
+          "text": "Yes. And I am not hungry much lately. I want to ask my prescriber about that too."
+        },
+        {
+          "speaker": "Plait",
+          "text": "I have drafted both questions. Review them before saving. I will not change your medication or training plan from this call."
+        }
+      ],
+      "proposed_action_ids": [
+        "coach-review-1",
+        "clinical-summary-draft"
+      ],
+      "plan_changes_before_acceptance": 0
+    }
+  ],
+  "follow_ups": [
+    {
+      "id": "follow-1",
+      "trigger": "weekly_planning",
+      "text": "You made it to strength with Elena on Friday. Want to plan next week around Pilates?",
+      "actions": [
+        "Call Plait",
+        "Review week",
+        "Later"
+      ],
+      "state": "responded",
+      "first_due": "2026-10-25T18:00:00-05:00"
+    },
+    {
+      "id": "follow-2",
+      "trigger": "post_session",
+      "text": "How did the session feel? You can tell me in your own words.",
+      "actions": [
+        "Talk",
+        "Type",
+        "Skip"
+      ],
+      "state": "responded"
+    },
+    {
+      "id": "follow-3",
+      "trigger": "no_reply_after_24h",
+      "text": "Still want help with your week? You can pick this up whenever it works.",
+      "actions": [
+        "Call Plait",
+        "Pause check-ins"
+      ],
+      "state": "no_reply_then_paused",
+      "further_retry_count": 0
+    },
+    {
+      "id": "follow-4",
+      "trigger": "member_requested_appointment_prep",
+      "text": "Your appointment questions are ready to review.",
+      "actions": [
+        "Review summary",
+        "Remind me later"
+      ],
+      "state": "ready",
+      "external_send": false
+    }
+  ],
+  "charts": {
+    "primary": {
+      "title": "Making strength part of your week",
+      "type": "weekly_bars",
+      "data_source": "weeks",
+      "planned_total": 15,
+      "completed_total": 12,
+      "completion_percent": 80,
+      "denominator_policy": "15 originally agreed strength appointments; cancellations remain in denominator; reschedules count once",
+      "not_causal_efficacy": true
+    },
+    "confidence": {
+      "title": "More confident starting strength",
+      "scale": "Member-reported 0–10; nonvalidated single item",
+      "baseline": 2,
+      "latest": 7,
+      "not_clinical_outcome": true
+    },
+    "peer_comparison": {
+      "enabled": false,
+      "reason": "No real comparable cohort or validated benchmark. Never fabricate a percentile."
+    },
+    "bone_density": {
+      "title": "Baseline report",
+      "repeat_available": false,
+      "message": "No repeat measurement. No change claimed."
+    },
+    "sleep": {
+      "wearable_provider": "Oura",
+      "integration": "mock_not_connected",
+      "show": false,
+      "reason": "No consented imported observations in this seed; avoid invented synchronization or causal improvements."
+    }
+  },
+  "report": {
+    "id": "progress-summary-1",
+    "title": "Your eight-week follow-through summary",
+    "period": "2026-09-28/2026-11-22",
+    "synthetic": true,
+    "audience": "Member first; preview before any sharing",
+    "facts": [
+      {
+        "text": "12 of 15 agreed coached strength sessions completed",
+        "source": "club_check_in and accepted plan",
+        "clinical": false
+      },
+      {
+        "text": "Two rescheduled appointments were subsequently attended, including the Thursday-to-Friday move on Oct 23; one rescheduled appointment was cancelled",
+        "source": "adaptation log plus club_check_in",
+        "clinical": false
+      },
+      {
+        "text": "Confidence increased from 2/10 to 7/10",
+        "source": "member weekly check-ins; nonvalidated",
+        "clinical": false
+      },
+      {
+        "text": "Sleep disruption and reduced appetite remain questions for her clinician/prescriber",
+        "source": "member reports",
+        "clinical": false
+      },
+      {
+        "text": "Low bone mass was printed on the baseline fictional DXA report; no repeat measurement available",
+        "source": "synthetic report-dexa-1",
+        "clinical": true
+      }
+    ],
+    "not_claimed": [
+      "Improved bone density",
+      "Preserved lean mass",
+      "Reduced fracture risk",
+      "Resolved menopause symptoms",
+      "Plait caused attendance changes"
+    ],
+    "buttons": [
+      "Review",
+      "Edit my notes",
+      "Download",
+      "Choose who to share with"
+    ],
+    "sent": false
+  },
+  "demo_script": [
+    {
+      "step": 1,
+      "screen": "Home",
+      "show": "Diane's week: Pilates Mon/Wed, strength Thursday with Elena, Saturday walk; Talk to Plait"
+    },
+    {
+      "step": 2,
+      "screen": "Conversation",
+      "show": "Voice note, Looking for a time with Elena, one proposal card, Move session; booking and week update together"
+    },
+    {
+      "step": 3,
+      "screen": "Conversation",
+      "show": "Ask for a Sunday text; quiet line Weekly check-in · Sundays at 6 PM"
+    },
+    {
+      "step": 4,
+      "screen": "Presenter: Jump to Sunday",
+      "show": "Plait's Sunday message reflects Friday attendance; Home shows Strength moved to Friday · Attended"
+    },
+    {
+      "step": 5,
+      "screen": "Visit notes",
+      "show": "Sweats note added in her words; seeded appetite question for her prescriber; private until she shares"
+    },
+    {
+      "step": 6,
+      "screen": "Progress",
+      "show": "12 of 15 agreed sessions attended; two attended reschedules, one cancellation; confidence 2 to 7; Prepare for my next visit"
+    }
+  ],
+  "interactive_replay": {
+    "mode": "scripted demo, isolated from historical snapshot",
+    "starts_at": "2026-10-21T18:40:00-05:00",
+    "home": {
+      "headline": "Good evening, Diane",
+      "prompt": "Your next strength session is Thursday with Elena.",
+      "actions": [
+        "Talk to Plait"
+      ]
+    },
+    "voice_note": "I can't make Thursday. My mom needs me at her appointment. Does Elena have anything Friday?",
+    "proposal": {
+      "before": "Thu Oct 22 at 2:00 PM",
+      "after": "Fri Oct 23 at 2:30 PM",
+      "coach": "Elena",
+      "additional_cost_usd": 0,
+      "session_id": "strength-w4-2",
+      "initial_status": "pending",
+      "actions": [
+        "Move session"
+      ]
+    },
+    "next_day_pending": {
+      "at": "2026-10-23T14:30:00-05:00",
+      "headline": "This opening has passed",
+      "body": "Friday's 2:30 with Elena has passed. Want me to look for another time?",
+      "action": "Find another time"
+    },
+    "next_day_accepted": {
+      "at": "2026-10-25T18:00:00-05:00",
+      "headline": "What changed",
+      "body": "Strength moved to Friday · Attended",
+      "actions": [
+        "See change details",
+        "Revise next week"
+      ]
+    },
+    "follow_up": {
+      "at": "2026-10-25T18:00:00-05:00",
+      "body": "You made it to strength with Elena on Friday. Want to plan next week around Pilates?",
+      "attendance_confirmed_by": "club_check_in"
+    },
+    "outside_gym": {
+      "booking_mode": "self_schedule",
+      "attendance_source": "member_confirmed",
+      "actions": [
+        "Add to my plan",
+        "Mark attended",
+        "Preview summary"
+      ]
+    }
+  }
+}

@@ -2,6 +2,8 @@ import { I, PIL, PK } from '../lib/icons.js';
 import { S } from '../lib/state.js';
 import { esc, go, openSheet, rerender, tbar, toast } from '../lib/core.js';
 import { ring } from '../lib/visuals.js';
+import { CLASSTYPES, sched } from '../lib/data.js';
+import { openClass } from './book.js';
 import { SCR } from './registry.js';
 
 /* ---------- PLAIT profile: who she is, how each strand is going, this week, and her support ----------
@@ -24,7 +26,11 @@ const DEMO = {
     days: [['Sat', { move: 18 }], ['Sun', {}], ['Mon', { move: 25, mind: 8, maint: 10 }], ['Tue', { mend: 10 }],
       ['Wed', { maint: 20, mend: 10 }], ['Thu', null], ['Fri', { maint: 10, mind: 8, move: 2 }]],
   },
-  suggestion: { title: 'Strength basics, small group', meta: ['30 min', 'Dumbbells', 'Gym', '$12'] },
+  suggestions: [
+    { title: 'Strength basics, small group', meta: ['60 min', 'Dumbbells', 'Strength Room', 'Included'], why: 'Builds toward your Move target of 3 sessions with a coach on hand for new lifts.', classType: 'strength' },
+    { title: 'Flow · Mobility', meta: ['45 min', 'Stillness Room', 'Included'], why: 'A lighter Mend session for a long week, and it counts toward your routine.', classType: 'mobility' },
+    { title: 'Flow · Breathwork', meta: ['30 min', 'Stillness Room', 'Included'], why: 'Supports your Mind focus: short, guided and easy to fit in.', classType: 'breath' },
+  ],
   support: ['Individual guidance for unfamiliar strength exercises.', 'Explain it clearly, then cheer me on.'],
   weaver: { name: 'Maya Okafor', note: 'Keep Saturday light if interviews run long.', reviewed: '2 Dec' },
   sources: { connected: 1, total: 3 },
@@ -46,7 +52,9 @@ const WORST = {
     range: 'Sat 28 Nov – Fri 4 Dec',
     days: [['Sat', { move: 245, mend: 60 }], ['Sun', null], ['Mon', null], ['Tue', { mind: 1 }], ['Wed', null], ['Thu', { maint: 180 }], ['Fri', null]],
   },
-  suggestion: { title: 'Return-to-run progression with a physiotherapist, small group (knee-friendly)', meta: ['75 min', 'Treadmill + resistance bands', 'Recovery studio, level 2', '$1,250'] },
+  suggestions: [
+    { title: 'Return-to-run progression with a physiotherapist, small group (knee-friendly)', meta: ['75 min', 'Treadmill + resistance bands', 'Recovery studio, level 2', '$1,250'], why: 'Your Weaver flagged a knee history, so this starts below your old training load and builds back over six weeks with a physiotherapist present at every session.', classType: 'mobility' },
+  ],
   support: [],
   weaver: null,
   sources: { connected: 0, total: 3 },
@@ -57,7 +65,7 @@ const EMPTY = {
   name: 'Jo', meta: {}, goal: '', focus: [],
   strands: Object.fromEntries(PK.map(k => [k, { value: null, of: k === 'move' ? 3 : 5, unit: k === 'move' ? 'session' : k === 'maint' ? 'day' : k === 'mend' ? 'rested' : 'manageable', scale: k === 'mend' || k === 'mind', window: 'This week' }])),
   week: { range: 'This week', days: [] },
-  suggestion: null, support: [], weaver: null, sources: { connected: 0, total: 3 },
+  suggestions: [], support: [], weaver: null, sources: { connected: 0, total: 3 },
 };
 
 const FIXTURES = { demo: DEMO, worst: WORST, empty: EMPTY };
@@ -127,13 +135,41 @@ function week(p) {
   </div></div>`;
 }
 
+let sugIndex = 0;
+const currentSuggestion = p => (p.suggestions?.length ? p.suggestions[sugIndex % p.suggestions.length] : null);
 function suggestion(p) {
-  if (!p.suggestion) return '';
-  const s = p.suggestion;
+  const s = currentSuggestion(p);
+  if (!s) return '';
+  const more = p.suggestions.length > 1;
   return `<div class="sec"><div class="lbl">Suggested next</div><div class="card" style="margin-top:10px">
     <b class="mp-sug">${esc(s.title)}</b><p class="xs muted" style="margin:4px 0 12px">${s.meta.map(esc).join(' · ')}</p>
-    <div class="row" style="gap:8px"><button class="btn sm" onclick="go('book')">Preview</button><button class="btn sm ghost" onclick="toast('Showing another option')">Choose another</button></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="previewSuggestion()">Preview</button>${more ? `<button class="btn sm ghost" onclick="nextSuggestion()">Choose another</button>` : ''}</div>
   </div></div>`;
+}
+// Preview stays on the profile: a sheet with the session, why it fits, and a way to book the real class.
+export function previewSuggestion() {
+  const s = currentSuggestion(dataset());
+  if (!s) return;
+  const ct = CLASSTYPES[s.classType];
+  openSheet(`${ct ? `<div class="row" style="gap:8px"><span class="dot" style="background:${PIL[ct.p].c}"></span><span class="xs muted">${PIL[ct.p].name}</span></div>` : ''}
+    <p class="h1 mp-sheet-title" style="margin:10px 0 4px">${esc(s.title)}</p><p class="sm muted" style="margin:0 0 16px">${s.meta.map(esc).join(' · ')}</p>
+    <div class="card"><div class="lbl" style="margin-bottom:6px">Why it's suggested</div><p class="sm" style="margin:0">${esc(s.why)}</p></div>
+    <button class="btn" style="margin-top:18px" onclick="bookSuggestion()">${ct ? `Book a ${esc(ct.name)} class` : 'See the schedule'}</button>
+    <p class="xs dim" style="text-align:center;margin-top:10px">You confirm the time before anything is booked.</p>`);
+}
+// Opens the next class of that type that still has room; falls back to the schedule on that strand.
+export function bookSuggestion() {
+  const s = currentSuggestion(dataset()), ct = s && CLASSTYPES[s.classType];
+  for (let off = 0; ct && off < 7; off++) {
+    const c = sched(off).find(x => x.k === s.classType && x.cap - x.taken > 0);
+    if (c) { openClass(c.id); return; }
+  }
+  if (ct) S.bookTab = ct.p;
+  go('book');
+}
+export function nextSuggestion() {
+  sugIndex += 1;
+  rerender();
 }
 
 function support(p) {
