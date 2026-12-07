@@ -32,6 +32,21 @@ each point. After Friday, the Plait thread suggests a question about Diane's rec
 step can use a live model (one try per visitor per day) and otherwise falls back to a scripted
 answer.
 
+## AI features
+
+- **Texting.** Diane talks to Plait in one thread under **Talk to Plait**. She can type, send a
+  voice note, or tap a suggested reply, and answers that rely on a record or booking link to it.
+- **Calling.** **Call** opens a voice call with live captions, **Mute** and **Type instead**.
+  The call writes into the same thread, so hanging up mid-task finishes it there. In the demo the
+  dialogue is scripted and spoken with the browser's built-in speech synthesis; the presenter
+  supplies Diane's replies.
+- **One assistant, two roles.** Members and coaches each get their own Plait. Diane's sees her
+  plan, bookings and health records. Elena's (**Ask Plait** in Weaver view) sees only bookings
+  and the messages Diane sends her.
+- **Tools, not free text.** For records, the model can only call three tools:
+  `find_health_records`, `read_record` and `propose_action`. The key, model and prompt stay on
+  the server (`web/api/agent.js`), and the app validates each call before running it.
+
 ## Agentic features
 
 Plait's assistant acts on a member's behalf in one consistent loop: it reads the relevant
