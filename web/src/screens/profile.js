@@ -3,7 +3,7 @@ import { S, target } from '../lib/state.js';
 import { closeSheet, esc, go, openSheet, rerender, tbar, toast } from '../lib/core.js';
 import { SCR } from './registry.js';
 import { switchControl, whyCard } from './onboarding.js';
-import { GOAL_MAYA, planScore } from './plan.js';
+import { GOAL_DIANE, planScore } from './plan.js';
 import { moneyBurst } from './train.js';
 import { demo } from '../lib/demo.js';
 import * as api from '../api/client.js';
@@ -62,7 +62,7 @@ export function memberBack(){
  if(child?.profileBack?.())return;
  go('profile');
 }
-SCR.goalsP=()=>`${tbar('Goals',"go('profile')")}<div class="pad">${GOAL_MAYA.map(g=>`<div class="card strand-surface" style="--accent:${PIL[g.p].c};margin-bottom:10px"><div class="between"><b style="font:700 15px var(--display)">${g.t}</b>${ptag(g.p)}</div><div class="xs muted" style="margin-top:4px">${g.sub}</div><div class="bar" style="margin:12px 0 6px"><i style="width:${g.pct}%;background:${PIL[g.p].c}"></i></div><div class="between xs"><span class="muted">${g.note}</span><span class="num">${g.pct}%</span></div></div>`).join('')}${whyCard(true)}<p class="xs dim" style="margin-top:12px">Goals are set for your 12-week block. You'll reset them with your Weaver at your Dec 21 reassessment.</p></div>`;
+SCR.goalsP=()=>`${tbar('Goals',"go('profile')")}<div class="pad">${GOAL_DIANE.map(g=>`<div class="card strand-surface" style="--accent:${PIL[g.p].c};margin-bottom:10px"><div class="between"><b style="font:700 15px var(--display)">${g.t}</b>${ptag(g.p)}</div><div class="xs muted" style="margin-top:4px">${g.sub}</div><div class="bar" style="margin:12px 0 6px"><i style="width:${g.pct}%;background:${PIL[g.p].c}"></i></div><div class="between xs"><span class="muted">${g.note}</span><span class="num">${g.pct}%</span></div></div>`).join('')}${whyCard(true)}<p class="xs dim" style="margin-top:12px">Goals are set for your 12-week block. You'll reset them with your Weaver at your Dec 21 reassessment.</p></div>`;
 export function goalNote(g){return {strength:'Squat 1RM 185 → 205 lb',fat:'Body fat 27% → 23% (DEXA)',sleep:'7+ h on 5 nights / week',stress:'HRV 58 → 65 ms',nutrition:'Protein 130 g, 5 days / week',race:'Half marathon · Apr 17',pain:'Pain-free squat & hinge',event:'Event day · Apr 17',health:'PLAIT score 80+',other:'Coach to set milestone'}[g]}
 SCR.diag=()=>`${tbar('Diagnostics',"go('profile')")}<div class="pad">
  <div class="lbl" style="margin:6px 0 10px">DEXA body composition · Sep 26, 2026</div>

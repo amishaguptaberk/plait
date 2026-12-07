@@ -32,7 +32,7 @@ const DEMO = {
     { title: 'Flow · Breathwork', meta: ['30 min', 'Stillness Room', 'Included'], why: 'Supports your Mind focus: short, guided and easy to fit in.', classType: 'breath' },
   ],
   support: ['Individual guidance for unfamiliar strength exercises.', 'Explain it clearly, then cheer me on.'],
-  weaver: { name: 'Maya Okafor', note: 'Keep Saturday light if interviews run long.', reviewed: '2 Dec' },
+  weaver: { name: 'Diane Okafor', note: 'Keep Saturday light if interviews run long.', reviewed: '2 Dec' },
   sources: { connected: 1, total: 3 },
 };
 

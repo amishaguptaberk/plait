@@ -6,7 +6,7 @@ import { ring, strandMeter } from '../lib/visuals.js';
 import { SCR } from './registry.js';
 import { flipCheck, whyCard } from './onboarding.js';
 
-/* --- Plan: Maya's 12-week HYROX block --- */
+/* --- Plan: Diane's 12-week HYROX block --- */
 export const BLOCK={name:'12-week HYROX block',start:'Sep 28',end:'Dec 20',cur:7,today:3,
  weeks:['Sep 28','Oct 5','Oct 12','Oct 19','Oct 26','Nov 2','Nov 9','Nov 16','Nov 23','Nov 30','Dec 7','Dec 14'],
  hist:[
@@ -18,14 +18,14 @@ export const BLOCK={name:'12-week HYROX block',start:'Sep 28',end:'Dec 20',cur:7
   {s:85,r:{move:96,mend:84,mind:76,maint:82},note:'Your best week yet. Red light 3× and both contrast sessions — and your Whoop HRV is trending up.'}],
  base:{move:74,mend:46,mind:58,maint:54},w4:{move:76,mend:53,mind:61,maint:58},w8:{move:78,mend:59,mind:63,maint:61},target:{move:82,mend:68,mind:68,maint:68}};
 export const ovr=s=>Math.round((s.move+s.mend+s.mind+s.maint)/4);
-export const GOAL_MAYA=[
+export const GOAL_DIANE=[
  {id:'race',t:'Race my second HYROX',p:'move',sub:'Women’s Open · goal: finish under 1:25',tag:'HYROX',pct:68,note:'Race day Sat, Dec 19 · 37 days'},
  {id:'recover',t:'Recover like an athlete',p:'mend',sub:'7+ hours on work nights · Whoop recovery above 60%',tag:'Recovery',pct:55,note:'Recovery avg 58% → 64% this block'},
  {id:'crew',t:'Build my Plait crew',p:'maint',sub:'Run Club every week · bring 6 friends to Plait this block',tag:'Crew',pct:60,note:'6 Run Club runs · 4 friends brought'}];
-export const goalById=id=>GOAL_MAYA.find(g=>g.id===id);
+export const goalById=id=>GOAL_DIANE.find(g=>g.id===id);
 export const DAYS7=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 export const ALT={strength:['5:30 AM','6:45 AM','5:15 PM','6:30 PM'],engine:['8:00 AM','9:15 AM','12:00 PM'],run:['7:00 AM'],mobility:['8:15 AM'],breath:['7:00 AM','6:00 PM'],contrast:['6:00 AM','12:00 PM','7:30 PM'],compress:['8:30 AM','1:00 PM','7:00 PM'],redbed:['6:00 AM','9:15 AM','7:45 PM'],crewwalk:['9:00 AM','2:00 PM']};
-export function mayaItems(){return [
+export function dianeItems(){return [
  {id:'strength',p:'move',n:'Strength class',w:'plait',t:2,days:['Mon','Wed'],time:'6:30 PM',g:['race'],k:'strength',d:2,b:0,why:'Lifting that supports your running. Coach Chad’s Strength track is in its build phase.'},
  {id:'engine',p:'move',n:'Engine class',w:'plait',t:2,days:['Tue','Thu'],time:'12:00 PM',g:['race'],k:'engine',d:1,b:1,why:'HYROX-style conditioning: sleds, wall balls, row and ski.'},
  {id:'run',p:'move',n:'Run Club',w:'plait',t:1,days:['Sat'],time:'7:00 AM',g:['race','crew'],k:'run',d:0,b:1,why:'Katy Trail long run with the crew. Leaves from Plait.'},
@@ -132,8 +132,8 @@ SCR.plan=()=>{const ps=planScore(),pace=planPace();const it=S.plan.items;const p
   <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
    <button style="text-align:left;background:var(--s2);border-radius:12px;padding:10px 12px" onclick="go('checkin')"><div class="lbl" style="font-size:9px">Next check-in</div><div class="sm" style="font-weight:700;margin-top:2px">Thu, Nov 19</div><div class="xs dim">Week 8 · 3 minutes</div></button>
    <div style="background:var(--s2);border-radius:12px;padding:10px 12px"><div class="lbl" style="font-size:9px">Reassessment</div><div class="sm" style="font-weight:700;margin-top:2px">Mon, Dec 21</div><div class="xs dim">After race day</div></div></div></div>
- <div class="card" style="margin-top:14px;padding:0;overflow:hidden"><button class="row" style="width:100%;text-align:left;padding:14px 16px;gap:12px" aria-controls="fold-goals" onclick="togglePlanFold(this,'goals')" aria-expanded="${!!S.goalsOpen}"><div class="grow"><div class="lbl">My goals</div><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${GOAL_MAYA.map(g=>`<span class="pill goal-chip" style="font-size:10px;--accent:${PIL[g.p].c}">${g.tag}</span>`).join('')}</div></div><span class="fold-arrow">${I('chev',16,'var(--tx3)')}</span></button>
- <div id="fold-goals" class="fold ${S.goalsOpen?'open':''}" ${S.goalsOpen?'':'inert'}><div class="fold-clip"><div style="padding:6px 16px 14px">${GOAL_MAYA.map((g,i)=>`<div class="row" style="padding:12px 0 0;align-items:flex-start;gap:12px"><div class="av" style="width:26px;height:26px;font-size:12px;background:var(--cyd);color:var(--cy)">${i+1}</div><div class="grow"><b style="font:700 15px var(--display)">${g.t}</b><div class="xs muted" style="margin-top:2px">${g.sub}</div></div>${ptag(g.p)}</div>`).join('')}${whyCard(false)}</div></div></div></div></div>
+ <div class="card" style="margin-top:14px;padding:0;overflow:hidden"><button class="row" style="width:100%;text-align:left;padding:14px 16px;gap:12px" aria-controls="fold-goals" onclick="togglePlanFold(this,'goals')" aria-expanded="${!!S.goalsOpen}"><div class="grow"><div class="lbl">My goals</div><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${GOAL_DIANE.map(g=>`<span class="pill goal-chip" style="font-size:10px;--accent:${PIL[g.p].c}">${g.tag}</span>`).join('')}</div></div><span class="fold-arrow">${I('chev',16,'var(--tx3)')}</span></button>
+ <div id="fold-goals" class="fold ${S.goalsOpen?'open':''}" ${S.goalsOpen?'':'inert'}><div class="fold-clip"><div style="padding:6px 16px 14px">${GOAL_DIANE.map((g,i)=>`<div class="row" style="padding:12px 0 0;align-items:flex-start;gap:12px"><div class="av" style="width:26px;height:26px;font-size:12px;background:var(--cyd);color:var(--cy)">${i+1}</div><div class="grow"><b style="font:700 15px var(--display)">${g.t}</b><div class="xs muted" style="margin-top:2px">${g.sub}</div></div>${ptag(g.p)}</div>`).join('')}${whyCard(false)}</div></div></div></div></div>
  <div class="sec"><div class="between plan-week-heading"><span class="lbl">This week · Nov 9–15</span><div class="seg plan-view-toggle" role="group" aria-label="Plan view">${[['strand','By strand'],['day','By day']].map(([id,t])=>`<button class="${S.pview===id?'on':''}" aria-pressed="${S.pview===id}" onclick="S.pview='${id}';rerender()">${t}</button>`).join('')}</div></div>
   <div class="card" style="margin-bottom:12px"><div class="row" style="gap:16px">${ring(ps,84,'var(--progress-ink)',`<div><b style="font:700 21px var(--display)">${ps}%</b></div>`)}<div class="grow"><p class="h3" style="margin:0 0 4px">On pace for ${pace}%</p><p class="xs muted" style="margin:0 0 8px">4 days left this week</p>
    <div class="row xs" style="gap:14px"><span><b class="num" style="font-size:13px">${sum(pl)}/${tot(pl)}</b> <span class="muted">at Plait</span></span><span><b class="num" style="font-size:13px">${sum(own)}/${tot(own)}</b> <span class="muted">on your own</span></span></div></div></div>

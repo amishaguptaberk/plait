@@ -74,8 +74,8 @@ export function svBadge(s){const p=svPay(s);return p.c?`${s.cr} credits`:p.usd?`
 export function slots(off){const dow=dayDate(off).getDay();return dow===6?['7:30 AM','8:45 AM','10:00 AM','11:15 AM','12:15 PM']:dow===0?['1:00 PM','2:00 PM','3:00 PM','4:00 PM','4:45 PM']:['6:00 AM','7:30 AM','9:00 AM','10:30 AM','12:00 PM','1:30 PM','3:00 PM','4:30 PM','6:00 PM','7:15 PM']}
 export const HOURS=[['Monday – Friday','5:30 AM – 8:00 PM'],['Saturday','7:30 AM – 1:00 PM'],['Sunday','1:00 PM – 5:30 PM']];
 export const DAYN=['SUN','MON','TUE','WED','THU','FRI','SAT'];
-export const MAYA_TODAY=new Date(2026,10,12); // Thu Nov 12 2026
-export let TODAY=MAYA_TODAY;
+export const DIANE_TODAY=new Date(2026,10,12); // Thu Nov 12 2026
+export let TODAY=DIANE_TODAY;
 // The Diane demo runs in October; the schedule and day strips follow whichever member is shown.
 export function setToday(date){TODAY=date}
 export function dayDate(off){const d=new Date(TODAY);d.setDate(d.getDate()+off);return d}
