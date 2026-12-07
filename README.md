@@ -22,6 +22,10 @@ uv run python -m plait.worker --once    # drain the queue once and exit
 uv run python -m plait.synthetic.generate   # regenerate api/fixtures/synthetic (deterministic)
 ```
 
+Images and PDFs without a text layer are read visually: with a model credential a vision model
+reads each page into a validated schema (`vision_llm`); without one a fixture adapter serves
+only the known synthetic files, labeled `simulated` (`fixture`), and fails any other image.
+
 Settings come from the environment, and from `.env.local` at the repo root when present.
 Tests: `cd api && uv run pytest -q` (creates and drops its own `plait_test_*` database;
 never calls the model gateway).

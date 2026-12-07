@@ -19,6 +19,8 @@ from plait.settings import Settings
 TRANSIENT_STATUSES = {429, 424, 503, 504}
 MAX_ATTEMPTS = 3
 BACKOFF_BASE_SECONDS = 0.5
+# Per-request HTTP timeout, well below the worker lease (10 minutes).
+REQUEST_TIMEOUT_SECONDS = 90.0
 
 
 class ModelUnavailable(Exception):
@@ -35,6 +37,11 @@ class ModelCreditsError(Exception):
 
 class ModelTransientError(Exception):
     """Transient gateway failure persisted through all retries."""
+
+
+class ModelBadResponse(Exception):
+    """The model refused, ran out of tokens, or returned text that is not JSON. Callers treat
+    it as transient."""
 
 
 class ScriptedQueueEmpty(Exception):
@@ -96,6 +103,7 @@ class GatewayModelClient:
                 base_url=settings.llm_base_url,
                 auth_token=settings.llm_auth_token,
                 max_retries=0,
+                timeout=REQUEST_TIMEOUT_SECONDS,
                 http_client=http_client,
             )
 
@@ -126,8 +134,15 @@ class GatewayModelClient:
             max_tokens=max_tokens,
             extra_body={"output_config": {"format": {"type": "json_schema", "schema": schema}}},
         )
-        text = next(b.text for b in response.content if b.type == "text")
-        return json.loads(text)
+        if response.stop_reason in ("refusal", "max_tokens"):
+            raise ModelBadResponse(f"model stopped with {response.stop_reason}")
+        text = next((b.text for b in response.content if b.type == "text"), None)
+        if text is None:
+            raise ModelBadResponse("model returned no text")
+        try:
+            return json.loads(text)
+        except ValueError as exc:
+            raise ModelBadResponse("model returned text that is not JSON") from exc
 
     def tool_turn(self, *, system: str, messages: list[dict], tools: list[dict], max_tokens: int) -> Any:
         # No forced tool_choice: it is rejected together with adaptive thinking.
@@ -149,7 +164,10 @@ class ScriptedModelClient:
             raise ScriptedQueueEmpty(
                 f"ScriptedModelClient has no queued response for request #{len(self.requests)} ({kind})"
             )
-        return self._queue.pop(0)
+        item = self._queue.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
 
     def structured(self, *, system: str, messages: list[dict], schema: dict, max_tokens: int) -> dict:
         return self._next(

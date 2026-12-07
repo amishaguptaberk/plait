@@ -14,11 +14,10 @@ from plait.extraction.pdf_text import count_pages
 from plait.storage import LocalFileStore
 
 MAX_BYTES = 15 * 1024 * 1024
-IMAGE_NOTE = "Image support arrives with A4"
 
 _DOC_COLUMNS = (
     "id, owner_id, original_filename, media_type, size_bytes, sha256, page_count, uploaded_at, "
-    "state, failure_reason, attempts, notes"
+    "state, failure_reason, attempts, notes, simulated"
 )
 
 
@@ -46,10 +45,8 @@ def document_json(row: dict[str, Any]) -> dict[str, Any]:
         "failure_reason": row["failure_reason"],
         "attempts": row["attempts"],
         "notes": row["notes"],
+        "simulated": row["simulated"],
     }
-    if row["state"] == "failed" and row["failure_reason"] == "unsupported_format":
-        if row["media_type"].startswith("image/"):
-            out["message"] = IMAGE_NOTE
     return out
 
 
@@ -72,6 +69,7 @@ def candidate_json(row: dict[str, Any]) -> dict[str, Any]:
         "model_id": row["model_id"],
         "review_status": row["review_status"],
         "flags": row["flags"],
+        "simulated": row["simulated"],
     }
 
 

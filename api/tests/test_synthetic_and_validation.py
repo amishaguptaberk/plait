@@ -44,7 +44,7 @@ def test_panels_have_the_same_twelve_analytes_and_expected_dates():
 
 
 def test_catalog_lists_allowed_units_for_each_metric():
-    assert set(METRICS) == ANALYTES
+    assert set(METRICS) == ANALYTES | {"body_fat_percent", "lean_mass", "bmd_t_score"}
     assert METRICS["ferritin"] == ("ng/mL",) and "K/uL" in METRICS["wbc"]
     assert metric_for_label("Vitamin D, 25-OH") == "vitamin_d_25oh"
     assert metric_for_label("Mystery  Marker") is None
@@ -75,6 +75,9 @@ def test_unknown_metric_is_rejected_with_a_document_note():
     ("<0.5", Decimal("0.5"), "<", []),
     (">=100", Decimal("100"), ">=", []),
     ("1,5", None, None, ["unreadable_value"]),
+    ("-", None, None, ["unreadable_value"]),
+    ("--", None, None, ["unreadable_value"]),
+    ("-1.1", Decimal("-1.1"), None, []),
 ])
 def test_value_parsing(text, value, comparator, flags):
     c, _ = validate_candidate(raw(value_text=text))
