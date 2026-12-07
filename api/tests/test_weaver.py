@@ -56,13 +56,36 @@ def stored_suggestions(database_url):
         return conn.execute("select count(*) from ai_suggestions").fetchone()[0]
 
 
+@pytest.fixture
+def foreign_observation(store, database_url, make_member):
+    """A confirmed observation that belongs to another member. Returns its id."""
+    member_id, client = make_member("member", "Other Member")
+    r = upload(client, member_id=member_id, name="other.pdf", source="lab_panel_2.pdf")
+    assert r.status_code == 201
+    assert process_pending_jobs(database_url, store=store) == 1
+    cand = client.get(f"/api/documents/{r.json()['id']}/candidates").json()["candidates"][0]
+    r = client.post(f"/api/candidates/{cand['id']}/accept")
+    assert r.status_code == 201
+    yield r.json()["id"]
+    with psycopg.connect(database_url) as conn:  # confirmed_by has no cascade
+        conn.execute("delete from observations where member_id = %s", (member_id,))
+
+
 # 1
-def test_jordan_lists_only_assigned_members(jordan_client, make_member):
+def test_jordan_lists_only_assigned_members(jordan_client, make_member, database_url):
     make_member("member", "Unassigned Person")
+    other_weaver, other_weaver_client = make_member("weaver", "Other Weaver")
+    other_member, _ = make_member("member", "Their Member")
+    with psycopg.connect(database_url) as conn:
+        conn.execute(
+            "insert into weaver_assignments (weaver_id, member_id) values (%s, %s)", (other_weaver, other_member)
+        )
     r = jordan_client.get("/api/weaver/members")
     assert r.status_code == 200
     assert r.json() == {"members": [{"id": str(DIANE_ID), "display_name": "Diane"}]}
     assert r.headers["X-Plait-Demo-Data"] == "synthetic"
+    theirs = other_weaver_client.get("/api/weaver/members").json()["members"]
+    assert theirs == [{"id": str(other_member), "display_name": "Their Member"}]
 
 
 def test_member_cannot_list_weaver_members(diane_client):
@@ -169,9 +192,8 @@ def test_brief_is_stored_as_labeled_suggestion_not_a_note(jordan_client, confirm
     assert s["created_at"] and s["id"]
     assert note_count(database_url) == notes_before
     assert stored_suggestions(database_url) == 1
-    for client in (jordan_client,):
-        briefs = client.get(f"/api/members/{DIANE_ID}/briefs").json()["briefs"]
-        assert [b["id"] for b in briefs] == [s["id"]]
+    briefs = jordan_client.get(f"/api/members/{DIANE_ID}/briefs").json()["briefs"]
+    assert [b["id"] for b in briefs] == [s["id"]]
     assert jordan_client.get(f"/api/members/{DIANE_ID}/notes").json()["notes"] == []
 
 
@@ -192,6 +214,49 @@ def test_unknown_citation_is_regenerated_once_then_fails_unstored(jordan_client,
     assert r.json() == {"detail": CITATION_FAILURE}
     assert len(fake_model.requests) == 2
     assert stored_suggestions(database_url) == 0
+
+
+def test_citing_another_members_observation_or_a_pending_candidate_is_regenerated(
+    jordan_client, confirmed, foreign_observation, fake_model, database_url
+):
+    obs, pending = confirmed
+    fake_model._queue.extend([points_for(foreign_observation, pending["id"]), points_for(obs["id"])])
+    r = jordan_client.post(f"/api/members/{DIANE_ID}/brief")
+    assert r.status_code == 201
+    assert len(fake_model.requests) == 2
+    assert r.json()["suggestion"]["cited_observation_ids"] == [obs["id"]]
+
+
+@pytest.mark.parametrize("which", ["another_member", "pending_candidate"])
+def test_only_foreign_or_unconfirmed_citations_fail_unstored(
+    jordan_client, confirmed, foreign_observation, fake_model, database_url, which
+):
+    _, pending = confirmed
+    bad = foreign_observation if which == "another_member" else pending["id"]
+    fake_model._queue.extend([points_for(bad), points_for(bad)])
+    r = jordan_client.post(f"/api/members/{DIANE_ID}/brief")
+    assert r.status_code == 502
+    assert r.json() == {"detail": CITATION_FAILURE}
+    assert len(fake_model.requests) == 2
+    assert stored_suggestions(database_url) == 0
+
+
+@pytest.mark.parametrize("draft", [
+    {"summary": "Nothing cited.", "points": []},
+    {"summary": "Uncited point.", "points": [{"text": "A claim with no source.", "observation_ids": []}]},
+])
+def test_uncited_points_count_as_a_citation_failure(jordan_client, confirmed, fake_model, database_url, draft):
+    fake_model._queue.extend([draft, draft])
+    assert jordan_client.post(f"/api/members/{DIANE_ID}/brief").status_code == 502
+    assert stored_suggestions(database_url) == 0
+
+
+def test_stored_points_use_the_normalised_ids(jordan_client, confirmed, fake_model):
+    obs, _ = confirmed
+    fake_model._queue.append(points_for(obs["id"].replace("-", "").upper()))
+    s = jordan_client.post(f"/api/members/{DIANE_ID}/brief").json()["suggestion"]
+    assert s["points"][0]["observation_ids"] == [obs["id"]]
+    assert s["cited_observation_ids"] == [obs["id"]]
 
 
 def test_second_attempt_with_valid_citations_is_stored(jordan_client, confirmed, fake_model, database_url):

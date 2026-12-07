@@ -3,8 +3,10 @@
     uv run python -m plait.demo_data
 
 Safe to run repeatedly: uploads are de-duplicated by SHA-256, only pending candidates are
-accepted, and the note is inserted once. Extraction uses the labeled fixture adapter (no model
-credential is used), so every value comes from the synthetic fixtures and is marked simulated.
+accepted, and the note is inserted once. No model credential is used: the two lab panels are read
+by the PDF text extractor from synthetic fixture PDFs (not marked simulated), and only the body
+composition image goes through the labeled fixture adapter, so its values are marked simulated.
+Candidates with blocking flags are left pending for the member. Refuses to run in production.
 """
 
 import hashlib
@@ -89,8 +91,14 @@ def load_demo_data(database_url: str, store: FileStore) -> None:
         )
 
 
-if __name__ == "__main__":
+def main() -> None:
     load_env_file()
     settings = Settings.from_env()
+    if settings.env == "production":
+        raise SystemExit("demo data is for development only; PLAIT_ENV is production")
     load_demo_data(settings.database_url, LocalFileStore(settings.storage_dir))
     print("demo data loaded")
+
+
+if __name__ == "__main__":
+    main()

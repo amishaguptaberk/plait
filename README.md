@@ -38,5 +38,7 @@ uv run python -m plait.demo_data
 ```
 
 Migrates and seeds, then gives Diane three synthetic documents (two lab panels and a body
-composition report) with their clean observations confirmed, and adds one note from Jordan. Values
-come from the labeled fixture adapter and are marked simulated. Safe to run repeatedly.
+composition report) with their clean observations confirmed, and adds one note from Jordan. The lab
+panel values are read by the PDF text extractor from synthetic PDFs; only the body composition image
+uses the labeled fixture adapter, so those three values are marked simulated. Candidates that need a
+value from the member stay pending. Safe to run repeatedly; refuses to run when PLAIT_ENV is production.

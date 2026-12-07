@@ -119,10 +119,17 @@ def _model_input(rows: list[dict[str, Any]]) -> str:
 
 
 def _valid_citations(draft: Any, allowed: set[str]) -> list[str] | None:
-    """The distinct cited ids if every citation resolves to a confirmed observation, else None."""
+    """The distinct cited ids if every point cites at least one of the member's confirmed
+    observations and every citation resolves to one, else None. Rewrites the ids in the draft's
+    points to their normalised form so stored points and cited ids agree."""
     try:
         cited: list[str] = []
+        if not draft["points"]:
+            return None
         for point in draft["points"]:
+            if not point["observation_ids"]:
+                return None
+            normalised = []
             for raw in point["observation_ids"]:
                 try:
                     obs_id = str(UUID(raw))
@@ -130,8 +137,10 @@ def _valid_citations(draft: Any, allowed: set[str]) -> list[str] | None:
                     return None
                 if obs_id not in allowed:
                     return None
+                normalised.append(obs_id)
                 if obs_id not in cited:
                     cited.append(obs_id)
+            point["observation_ids"] = normalised
         if not isinstance(draft["summary"], str):
             return None
         return cited
