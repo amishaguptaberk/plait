@@ -296,3 +296,15 @@ def test_resubmitting_keeps_confirmed_preferences_and_adds_new_candidates(diane_
     statuses = {i["category"]: i["status"] for i in diane_client.get(heard_url(DIANE_ID)).json()["items"]}
     assert statuses == {"activity_dislike": "confirmed", "schedule_preference": "candidate",
                         "support_preference": "candidate"}
+
+
+def test_tell_me_more_never_changes_the_scores(make_member, fake_model):
+    member_id, client = make_member("member")
+    fake_model._queue.extend([TWO, {"candidates": []}])
+    empty = submit(client, member_id, your_week=week(None)).json()["scores"]
+    some = submit(client, member_id, kind="check_in", your_week=week(TEXT)).json()["scores"]
+    other = submit(client, member_id, kind="check_in",
+                   your_week=week("I love running and want to train hard every day")).json()["scores"]
+    for s in (some, other):
+        assert s["strands"] == empty["strands"]
+        assert (s["overall"], s["connection"]) == (empty["overall"], empty["connection"])
