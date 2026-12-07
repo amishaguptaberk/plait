@@ -534,11 +534,9 @@ button.card:active{transform:scale(.98)}
 .live-acct:hover{background:var(--s3)}
 .live-acct.on{background:var(--tx);color:var(--bg)}
 .live-msg{min-height:18px;margin-top:6px;font-size:12px;color:var(--tx2)}
-.synth-badge{position:absolute;top:52px;right:12px;z-index:40;pointer-events:none}
+.synth-badge{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;z-index:40;pointer-events:none}
 .synth-badge[hidden]{display:none}
-.synth-badge .pill{background:var(--s2);color:var(--tx2);text-transform:none;letter-spacing:.02em;font-size:11px}
-.obs-grid{display:grid;gap:10px}
-.obs .v{font-size:20px}
+.synth-badge .pill{background:var(--s2);color:var(--tx2);text-transform:none;letter-spacing:.02em;font-size:10px;padding:2px 8px}
 .obs-chip{padding:5px 10px;font-size:12px;transition:background-color 160ms ease-out}
 .obs-chip:hover{background:var(--s3)}
 .note-list{display:grid;gap:10px;margin-top:14px}
@@ -556,5 +554,3 @@ button.card:active{transform:scale(.98)}
 .obs-row{align-items:flex-start;gap:12px;padding:14px 0}
 .obs-val{text-align:right;white-space:nowrap;font:650 17px var(--body);padding-top:1px}
 .obs-chip.tag{background:var(--s2);color:var(--tx2)}
-.synth-badge{top:auto;bottom:2px;left:0;right:0;display:flex;justify-content:center}
-.synth-badge .pill{font-size:10px;padding:2px 8px}

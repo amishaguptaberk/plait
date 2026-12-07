@@ -6,7 +6,7 @@ import { switchControl, whyCard } from './onboarding.js';
 import { GOAL_MAYA, planScore } from './plan.js';
 import { demo } from '../lib/demo.js';
 import * as api from '../api/client.js';
-import { live } from '../lib/live.js';
+import { handleAuthError, live } from '../lib/live.js';
 
 /* --- Notes from the member's Weaver (read-only, live API) --- */
 let myNotes = { loaded: false, loading: false, notes: [], error: '', forId: null };
@@ -17,8 +17,11 @@ async function loadMyNotes() {
   myNotes.loading = true;
   try {
     const { notes } = await api.get(`/members/${me.id}/notes`);
+    if (live.me?.id !== me.id) return; // signed in as someone else meanwhile
     myNotes = { loaded: true, loading: false, notes, error: '', forId: me.id };
   } catch (err) {
+    if (live.me?.id !== me.id) return;
+    if (err.kind === 'signed_out') { myNotes.loading = false; handleAuthError(err); return; }
     myNotes = { loaded: true, loading: false, notes: [], error: err.kind === 'not_found' ? '' : err.message, forId: me.id };
   }
   if (S.screen === 'profile') rerender();
@@ -26,7 +29,7 @@ async function loadMyNotes() {
 const noteDate = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 export function weaverNotesSection() {
   if (!live.me || live.me.role !== 'member') return '';
-  const body = !myNotes.loaded ? '<p class="sm muted" style="margin:0">Loading…</p>'
+  const body = !myNotes.loaded || myNotes.forId !== live.me.id ? '<p class="sm muted" style="margin:0">Loading…</p>'
     : myNotes.error ? `<p class="sm muted" style="margin:0">${esc(myNotes.error)}</p>`
     : myNotes.notes.length ? myNotes.notes.map(n => `<div style="padding:10px 0"><div class="xs muted"><b>${esc(n.author_name)}</b> · ${esc(noteDate(n.created_at))}</div><p class="sm" style="margin:4px 0 0;white-space:pre-wrap">${esc(n.body)}</p></div>`).join('')
     : '<p class="sm muted" style="margin:0">No notes from your Weaver yet.</p>';
@@ -35,7 +38,7 @@ export function weaverNotesSection() {
 
 /* --- Profile --- */
 SCR.profile=()=>`${tbar('Profile','',`<button class="iconbtn" onclick="openQR()" aria-label="Check in">${I('qr',18)}</button>`)}
- <div class="pad" style="text-align:center;margin-top:4px"><div class="av" style="width:76px;height:76px;margin:0 auto;font-size:24px;background:var(--cyd);color:var(--cy);box-shadow:0 0 0 2px var(--cy)">${S.user.first[0]}${S.user.last?S.user.last[0]:''}</div>
+ <div class="pad" style="text-align:center;margin-top:4px"><div class="av" style="width:76px;height:76px;margin:0 auto;font-size:24px;background:var(--cyd);color:var(--cy);box-shadow:0 0 0 2px var(--cy)">${esc((S.user.first||'')[0]||'')}${S.user.last?esc(S.user.last[0]):''}</div>
  <p class="h2" style="margin:12px 0 4px">${esc(S.user.first)}</p><div class="row" style="justify-content:center;gap:8px"><span class="pill" style="color:var(--cy)">Core + Mend</span><span class="pill">Founding</span><span class="xs dim">Since Sep 26, 2026</span></div></div>
  <div class="sec row" style="gap:10px"><div class="kpi"><div class="lbl">Credits</div><div class="v">${S.credits}</div><button class="link" onclick="buyPack()">Buy pack</button></div><div class="kpi"><div class="lbl">Plan score</div><div class="v">${planScore()}%</div><span class="xs dim">This week</span></div><div class="kpi"><div class="lbl">Block</div><div class="v">7<span class="dim" style="font-size:14px">/12</span></div><span class="xs dim">weeks</span></div></div>
  <div class="sec"><div class="card list" style="padding:2px 16px">${[
