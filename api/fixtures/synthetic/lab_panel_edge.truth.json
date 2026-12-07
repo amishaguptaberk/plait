@@ -1,0 +1,235 @@
+{
+  "candidates": [
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "Hemoglobin",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 5,
+      "measurement_date": null,
+      "metric_id": "hemoglobin",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "Hemoglobin 13.1 g/dL (ref 12.0-15.5)",
+      "unit": "g/dL",
+      "value": "13.1"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "Hematocrit",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date",
+        "unreadable_value"
+      ],
+      "line_position": 6,
+      "measurement_date": null,
+      "metric_id": "hematocrit",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "Hematocrit ##.# % (ref 36.0-46.0)",
+      "unit": "%",
+      "value": null
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "WBC",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 7,
+      "measurement_date": null,
+      "metric_id": "wbc",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "WBC 7.2 10^3/uL (ref 4.0-11.0)",
+      "unit": "10^3/uL",
+      "value": "7.2"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "Platelets",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 8,
+      "measurement_date": null,
+      "metric_id": "platelets",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "Platelets 233 10^3/uL (ref 150-400)",
+      "unit": "10^3/uL",
+      "value": "233"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "Ferritin",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date",
+        "missing_unit"
+      ],
+      "line_position": 9,
+      "measurement_date": null,
+      "metric_id": "ferritin",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "Ferritin 42 (ref 15-150)",
+      "unit": null,
+      "value": "42"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "Vitamin D, 25-OH",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 10,
+      "measurement_date": null,
+      "metric_id": "vitamin_d_25oh",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "Vitamin D, 25-OH 24 ng/mL (ref 30-100)",
+      "unit": "ng/mL",
+      "value": "24"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "Total Cholesterol",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 5,
+      "measurement_date": null,
+      "metric_id": "total_cholesterol",
+      "model_id": null,
+      "page": 2,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "Total Cholesterol 201 mg/dL (ref 0-200)",
+      "unit": "mg/dL",
+      "value": "201"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "LDL Cholesterol",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 6,
+      "measurement_date": null,
+      "metric_id": "ldl",
+      "model_id": null,
+      "page": 2,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "LDL Cholesterol 122 mg/dL (ref 0-100)",
+      "unit": "mg/dL",
+      "value": "122"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "HDL Cholesterol",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 7,
+      "measurement_date": null,
+      "metric_id": "hdl",
+      "model_id": null,
+      "page": 2,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "HDL Cholesterol 49 mg/dL (ref 50-100)",
+      "unit": "mg/dL",
+      "value": "49"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "Triglycerides",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 8,
+      "measurement_date": null,
+      "metric_id": "triglycerides",
+      "model_id": null,
+      "page": 2,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "Triglycerides 133 mg/dL (ref 0-150)",
+      "unit": "mg/dL",
+      "value": "133"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": null,
+      "document_label": "HbA1c",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 9,
+      "measurement_date": null,
+      "metric_id": "hba1c",
+      "model_id": null,
+      "page": 2,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "HbA1c 5.6 % (ref 4.0-5.6)",
+      "unit": "%",
+      "value": "5.6"
+    },
+    {
+      "aggregation": "single_value",
+      "comparator": "<",
+      "document_label": "TSH",
+      "extraction_method": "pdf_text",
+      "flags": [
+        "ambiguous_date"
+      ],
+      "line_position": 10,
+      "measurement_date": null,
+      "metric_id": "tsh",
+      "model_id": null,
+      "page": 2,
+      "raw_date_text": "03/04/2026",
+      "review_status": "pending",
+      "source_text": "TSH <0.5 mIU/L (ref 0.4-4.0)",
+      "unit": "mIU/L",
+      "value": "0.5"
+    }
+  ],
+  "page_count": 2
+}

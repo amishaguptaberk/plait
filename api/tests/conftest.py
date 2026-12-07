@@ -145,3 +145,21 @@ def make_member(database_url):
     with psycopg.connect(database_url) as conn:
         for member_id in created:
             conn.execute("delete from members where id = %s", (member_id,))
+
+
+@pytest.fixture
+def clean_documents(database_url):
+    """Documents persist in the shared session database; start each test without any."""
+    with psycopg.connect(database_url) as conn:
+        conn.execute("delete from documents")
+    yield
+    with psycopg.connect(database_url) as conn:
+        conn.execute("delete from documents")
+
+
+@pytest.fixture
+def store(tmp_path):
+    """The same private store the API uses (PLAIT_STORAGE_DIR is tmp_path/storage)."""
+    from plait.storage import LocalFileStore
+
+    return LocalFileStore(tmp_path / "storage")
