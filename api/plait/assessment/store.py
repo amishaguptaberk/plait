@@ -107,14 +107,14 @@ def history(conn: psycopg.Connection, member_id: UUID) -> list[dict]:
 def confirmed_preferences(conn: psycopg.Connection, member_id: UUID) -> list[dict]:
     """Confirmed assessment preferences from the latest submission."""
     rows = conn.execute(
-        "select p.key, p.value, p.status, p.source from preferences p"
+        "select p.key, p.value, p.status, p.source, p.id from preferences p"
         " join assessment_responses r on r.id = p.response_id"
         " where p.member_id = %s and p.status = 'confirmed' and p.source = 'assessment'"
         " and r.version = (select max(version) from assessment_responses where member_id = %s)"
         " order by p.created_at, p.key",
         (member_id, member_id),
     ).fetchall()
-    return [{"key": k, "value": v, "status": s, "source": src} for k, v, s, src in rows]
+    return [{"key": k, "value": v, "status": s, "source": src, "id": str(i)} for k, v, s, src, i in rows]
 
 
 def seed_diane(conn: psycopg.Connection, diane_id: UUID) -> None:

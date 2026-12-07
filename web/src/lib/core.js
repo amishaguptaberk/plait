@@ -2,7 +2,6 @@ import { WORD, I } from './icons.js';
 import { S } from './state.js';
 import { SCR } from '../screens/registry.js';
 import { restoreReadingFocus } from '../screens/home.js';
-import { openService } from '../screens/book.js';
 import { openInbox, openQR } from '../screens/profile.js';
 import { demo } from './demo.js';
 
@@ -157,7 +156,7 @@ export function render(){
  const v=view(), fn=SCR[S.screen];
  const entered=S.screen!==renderedScreen;
  const choices=entered?{}:choiceBounds(v);
- const replay=entered||(S.screen==='review'&&renderedWeek!==S.rw);
+ const replay=entered||(S.screen==='review'&&renderedWeek!==S.weekReview?.week_start);
  const previousBars=[v.querySelectorAll('.strand-meter-fill').length,v.querySelectorAll('.bar:not(.booking-list .bar) > i').length];
  const previous=entered?[]:segmentBounds([...v.querySelectorAll('.seg,.scale')]);
  const focused=document.activeElement?.closest('.seg > button,.scale > button');
@@ -168,7 +167,7 @@ export function render(){
  if(!entered && focusIndex>=0) v.querySelectorAll('.seg > button,.scale > button')[focusIndex]?.focus({preventScroll:true});
  animateProgress(v,replay,previousBars);
  observeCharts(v);
- renderedWeek=S.rw;
+ renderedWeek=S.weekReview?.week_start;
  renderedScreen=S.screen;
  const tb=document.getElementById('tabbar'), on=!!MAIN[S.screen];
  tb.classList.toggle('on',on);v.classList.toggle('tabs',on);

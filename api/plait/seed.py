@@ -5,6 +5,7 @@ from uuid import UUID
 import psycopg
 
 from plait.assessment.store import seed_diane
+from plait.catalog import catalog as activity_catalog
 from plait.migrate import migrate
 from plait.settings import Settings, load_env_file
 
@@ -38,6 +39,10 @@ def seed(database_url: str) -> None:
             (JORDAN_ID, DIANE_ID),
         )
         seed_diane(conn, DIANE_ID)
+        activity_catalog.seed(conn)
+        # Diane's membership add-ons (editable): seeded once, never reset.
+        conn.execute("insert into member_add_ons (member_id, add_on) select %s, 'mend'"
+                     " where not exists (select 1 from member_add_ons where member_id = %s)", (DIANE_ID, DIANE_ID))
 
 
 if __name__ == "__main__":

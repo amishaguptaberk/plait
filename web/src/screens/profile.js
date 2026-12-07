@@ -3,7 +3,7 @@ import { S } from '../lib/state.js';
 import { closeSheet, esc, go, openSheet, rerender, tbar, toast } from '../lib/core.js';
 import { SCR } from './registry.js';
 import { switchControl, whyCard } from './onboarding.js';
-import { GOAL_MAYA, planScore } from './plan.js';
+import { goalOption } from '../lib/assessment.js';
 import { moneyBurst } from './train.js';
 import { demo } from '../lib/demo.js';
 import * as api from '../api/client.js';
@@ -41,7 +41,7 @@ export function weaverNotesSection() {
 SCR.profile=()=>`${tbar('Profile','',`<button class="iconbtn" onclick="openQR()" aria-label="Check in">${I('qr',18)}</button>`)}
  <div class="pad" style="text-align:center;margin-top:4px"><div class="av" style="width:76px;height:76px;margin:0 auto;font-size:24px;background:var(--cyd);color:var(--cy);box-shadow:0 0 0 2px var(--cy)">${esc((S.user.first||'')[0]||'')}${S.user.last?esc(S.user.last[0]):''}</div>
  <p class="h2" style="margin:12px 0 4px">${esc(S.user.first)}</p><div class="row" style="justify-content:center;gap:8px"><span class="pill" style="color:var(--cy)">Core + Mend</span><span class="pill">Founding</span><span class="xs dim">Since Sep 26, 2026</span></div></div>
- <div class="sec row" style="gap:10px"><div class="kpi"><div class="lbl">Credits</div><div class="v">${S.credits}</div><button class="link" onclick="buyPack()">Buy pack</button></div><div class="kpi"><div class="lbl">Plan score</div><div class="v">${planScore()}%</div><span class="xs dim">This week</span></div><div class="kpi"><div class="lbl">Block</div><div class="v">7<span class="dim" style="font-size:14px">/12</span></div><span class="xs dim">weeks</span></div></div>
+ <div class="sec row" style="gap:10px"><div class="kpi"><div class="lbl">Credits</div><div class="v">${S.credits}</div><button class="link" onclick="buyPack()">Buy pack</button></div><div class="kpi"><div class="lbl">Commitments</div><div class="v">${S.weekPlan?S.weekPlan.accepted.length:'—'}</div><span class="xs dim">This week</span></div></div>
  <div class="sec"><div class="card list" style="padding:2px 16px">${[
   ['chart','My PLAIT profile & progress','Strands, recorded activity, preferences','progress'],
   ['target','Goals','Strength · sleep · stress','goalsP'],
@@ -63,7 +63,7 @@ export function memberBack(){
  go('profile');
 }
 SCR.progress=()=>`${tbar('PLAIT profile','memberBack()')}<iframe id="member-frame" title="PLAIT member profile" src="./member/index.html"></iframe>`;
-SCR.goalsP=()=>`${tbar('Goals',"go('profile')")}<div class="pad">${GOAL_MAYA.map(g=>`<div class="card strand-surface" style="--accent:${PIL[g.p].c};margin-bottom:10px"><div class="between"><b style="font:700 15px var(--display)">${g.t}</b>${ptag(g.p)}</div><div class="xs muted" style="margin-top:4px">${g.sub}</div><div class="bar" style="margin:12px 0 6px"><i style="width:${g.pct}%;background:${PIL[g.p].c}"></i></div><div class="between xs"><span class="muted">${g.note}</span><span class="num">${g.pct}%</span></div></div>`).join('')}${whyCard(true)}<p class="xs dim" style="margin-top:12px">Goals are set for your 12-week block. You'll reset them with your Weaver at your Dec 21 reassessment.</p></div>`;
+SCR.goalsP=()=>`${tbar('Goals',"go('profile')")}<div class="pad">${S.goals.length?S.goals.map(id=>{const g=goalOption(id);const label=id==='other'&&S.goalOther?S.goalOther:(g?.label||id);return `<div class="card strand-surface" style="--accent:${PIL[g?.strand||'move'].c};margin-bottom:10px"><div class="between"><b style="font:700 15px var(--display)">${esc(label)}</b>${g?.strand?ptag(g.strand):''}</div></div>`}).join(''):'<p class="muted sm">No goals yet. Take the assessment to set them.</p>'}${whyCard(true)}</div>`;
 export function goalNote(g){return {strength:'Squat 1RM 185 → 205 lb',fat:'Body fat 27% → 23% (DEXA)',sleep:'7+ h on 5 nights / week',stress:'HRV 58 → 65 ms',nutrition:'Protein 130 g, 5 days / week',race:'Half marathon · Apr 17',pain:'Pain-free squat & hinge',event:'Event day · Apr 17',health:'PLAIT score 80+',other:'Coach to set milestone'}[g]}
 SCR.diag=()=>`${tbar('Diagnostics',"go('profile')")}<div class="pad">
  <div class="lbl" style="margin:6px 0 10px">DEXA body composition · Sep 26, 2026</div>
