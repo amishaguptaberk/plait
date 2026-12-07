@@ -1,8 +1,8 @@
 import { PMARK, WORD, I, PIL, PK, ptag } from '../lib/icons.js';
-import { GOALS, INTAKE, SAMPLE } from '../lib/data.js';
-import { S, computeScores, focusPillars, fresh } from '../lib/state.js';
+import { S, fresh } from '../lib/state.js';
 import { esc, go, rerender, tbar, toast, view } from '../lib/core.js';
-import { profileTop, ring, strandBars } from '../lib/visuals.js';
+import { ring, strandMeter } from '../lib/visuals.js';
+import { assessmentQuestions, questionSet, goalOptions, goalOption, emptyWeek, fieldError, submitAssessment } from '../lib/assessment.js';
 import { SCR } from './registry.js';
 import { demo, loadMaya } from '../lib/demo.js';
 import { dateField } from '../lib/calendar.js';
@@ -32,18 +32,20 @@ SCR.profileSetup=()=>`${tbar('Profile setup',"go('signup')")}<div class="pad">
  <button class="btn" style="margin-top:14px" onclick="go('intakeIntro')">Next</button></div>`;
 SCR.intakeIntro=()=>`${tbar('PLAIT assessment',"go('profileSetup')")}<div class="pad">
  <p class="h1" style="margin:8px 0 8px">Four strands.<br>One you.</p>
- <p class="muted" style="margin:0 0 20px">We'll ask about how you move, recover, think and live. It takes about 10 minutes. Your answers, your DEXA and your PNOE results build your PLAIT profile.</p>
+ <p class="muted" style="margin:0 0 20px">We'll ask about how you move, recover, think and live. It takes about 10 minutes. Your answers give you a self-reported starting score for each strand.</p>
  <div class="stack">${PK.map(k=>`<div class="card row"><div class="ic" style="background:${PIL[k].c};color:var(--tx)">${I(k,20)}</div><div class="grow"><b class="h3" style="font-size:15px">${PIL[k].name}</b><div class="xs muted">${PIL[k].sub} · ${PIL[k].line}</div></div></div>`).join('')}
  <div class="card row" style="border-style:dashed"><div class="ic">${I('social',20,'var(--tx2)')}</div><div class="grow"><b class="h3" style="font-size:15px">Connection</b><div class="xs muted">Community is woven through all four strands.</div></div></div></div>
- <button class="btn" style="margin-top:20px" onclick="S.qi=0;go('intake')">Start assessment</button>
- <button class="link" style="display:block;margin:14px auto 24px" onclick="Object.assign(S.ans,SAMPLE);S.qi=INTAKE.length-1;go('intake')">Demo: fill sample answers →</button></div>`;
+ ${S.assessMsg?`<p class="sm" role="status" style="margin:16px 0 0">${esc(S.assessMsg)}</p>`:''}
+ <button class="btn" style="margin-top:20px" onclick="startAssessment()">Start assessment</button>
+ <button class="link" style="display:block;margin:14px auto 24px" onclick="fillSample()">Demo: fill sample answers →</button></div>`;
 export function selectAnswer(index){
- const q=INTAKE[S.qi], old=S.ans[q.id], value=q.o[index].v;
+ const q=assessmentQuestions()[S.qi], old=S.ans[q.id], value=q.options[index].id;
  if(old===value)return;
  S.ans[q.id]=value;
+ if(S.formErr?.field==='answers.'+q.id)S.formErr=null;
  rerender();
  const choices=view().querySelectorAll('.opt');
- choices.forEach((el,i)=>{if(i===index||q.o[i].v===old)el.classList.add('changed')});
+ choices.forEach((el,i)=>{if(i===index||q.options[i].id===old)el.classList.add('changed')});
  choices[index].focus({preventScroll:true});
 }
 export function flipCheck(button,key){
@@ -76,42 +78,64 @@ export function flipSwitch(el,key){
  else S.wear[key]=on;
 }
 SCR.intake=()=>{
- const q=INTAKE[S.qi],k=q.p,pi=PK.indexOf(k),inP=INTAKE.filter(x=>x.p===k),idx=inP.indexOf(q),a=S.ans[q.id];
- const opts=q.type==='choice'?`<div role="radiogroup" aria-label="${esc(q.q)}">${q.o.map((o,i)=>`<button style="--accent:${PIL[k].c}" class="opt strand-surface ${a===o.v?'on':''}" role="radio" aria-checked="${a===o.v}" tabindex="${a===o.v||(a==null&&!i)?0:-1}" onkeydown="if(/^Arrow(Up|Down|Left|Right)$/.test(event.key)){event.preventDefault();selectAnswer((${i+q.o.length}+(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1))%${q.o.length})}" onclick="selectAnswer(${i})"><b>${o.t}</b><span class="radio-mark" aria-hidden="true"></span></button>`).join('')}</div>`
- :`<div class="scale">${[1,2,3,4,5].map(n=>`<button class="${a===n?'on':''}" onclick="S.ans['${q.id}']=${n};rerender()">${n}</button>`).join('')}</div><div class="between xs dim" style="margin-top:8px"><span>${q.lo}</span><span>${q.hi}</span></div>`;
+ const QS=assessmentQuestions();
+ if(!QS.length)return `${tbar('PLAIT assessment',"go('intakeIntro')")}<div class="pad"><p class="muted">${esc(S.assessMsg||'Loading the assessment…')}</p><button class="btn" onclick="startAssessment(S.assessKind)">Try again</button></div>`;
+ const q=QS[S.qi],k=q.strand,pi=PK.indexOf(k),inP=QS.filter(x=>x.strand===k),idx=inP.indexOf(q),a=S.ans[q.id];
+ const last=S.qi===QS.length-1,checkin=S.assessKind==='check_in';
+ const opts=q.type==='choice'?`<div role="radiogroup" aria-label="${esc(q.prompt)}">${q.options.map((o,i)=>`<button style="--accent:${PIL[k].c}" class="opt strand-surface ${a===o.id?'on':''}" role="radio" aria-checked="${a===o.id}" tabindex="${a===o.id||(a==null&&!i)?0:-1}" onkeydown="if(/^Arrow(Up|Down|Left|Right)$/.test(event.key)){event.preventDefault();selectAnswer((${i+q.options.length}+(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1))%${q.options.length})}" onclick="selectAnswer(${i})"><b>${esc(o.label)}</b><span class="radio-mark" aria-hidden="true"></span></button>`).join('')}</div>`
+ :`<div class="scale">${[1,2,3,4,5].map(n=>`<button class="${a===n?'on':''}" onclick="S.ans['${q.id}']=${n};if(S.formErr?.field==='answers.${q.id}')S.formErr=null;rerender()">${n}</button>`).join('')}</div><div class="between xs dim" style="margin-top:8px"><span>${esc(q.scale.low_label)}</span><span>${esc(q.scale.high_label)}</span></div>`;
+ const follow=q.follow_up&&q.follow_up.shown_when.includes(a)?`<label class="field" style="margin-top:8px"><span>${esc(q.follow_up.label)}</span><textarea rows="4" style="height:auto;padding:12px 14px;line-height:1.45;resize:none" placeholder="${esc(q.follow_up.placeholder)}" oninput="S.painNote=this.value">${esc(S.painNote||'')}</textarea></label>`:'';
  return `${tbar(`${PIL[k].name} · ${idx+1} of ${inP.length}`,"intakeBack()")}<div class="pad">
- <div style="display:flex;gap:6px;margin:4px 0 26px">${PK.map((p,j)=>{const n=INTAKE.filter(x=>x.p===p).length,done=j<pi?n:j>pi?0:idx;return `<div style="flex:1"><div class="prog"><i style="width:${done/n*100}%;background:${PIL[p].c}"></i></div><div style="font:700 9px var(--display);letter-spacing:.12em;margin-top:6px;color:${j===pi?'var(--tx)':'var(--tx2)'};text-transform:uppercase">${PIL[p].name}</div></div>`}).join('')}</div>
- ${q.social?`<span class="pill" style="margin-bottom:12px">${I('social',12)} Connection</span>`:ptag(k)}
- <p class="h3" style="font-size:22px;line-height:1.25;margin:12px 0 6px">${q.q}</p>${q.hint?`<p class="muted sm" style="margin:0 0 18px">${q.hint}</p>`:'<div style="height:14px"></div>'}
+ <div style="display:flex;gap:6px;margin:4px 0 26px">${PK.map((p,j)=>{const n=QS.filter(x=>x.strand===p).length,done=j<pi?n:j>pi?0:idx;return `<div style="flex:1"><div class="prog"><i style="width:${done/n*100}%;background:${PIL[p].c}"></i></div><div style="font:700 9px var(--display);letter-spacing:.12em;margin-top:6px;color:${j===pi?'var(--tx)':'var(--tx2)'};text-transform:uppercase">${PIL[p].name}</div></div>`}).join('')}</div>
+ ${q.connection?`<span class="pill" style="margin-bottom:12px">${I('social',12)} Connection</span>`:ptag(k)}
+ <p class="h3" style="font-size:22px;line-height:1.25;margin:12px 0 6px">${esc(q.prompt)}</p>${q.helper?`<p class="muted sm" style="margin:0 0 18px">${esc(q.helper)}</p>`:'<div style="height:14px"></div>'}
  ${opts}
- ${q.follow&&a!=null&&a<q.follow.min?`<label class="field" style="margin-top:8px"><span>${q.follow.label}</span><textarea rows="4" style="height:auto;padding:12px 14px;line-height:1.45;resize:none" placeholder="${q.follow.ph}" oninput="S.ans['${q.id}Note']=this.value">${esc(S.ans[q.id+'Note']||'')}</textarea></label>`:''}
- <button class="btn" style="margin-top:22px" ${a==null?'disabled':''} onclick="intakeNext()">${S.qi===INTAKE.length-1?'Finish assessment':'Next'}</button>
- <p class="xs dim" style="text-align:center;margin:14px 0 24px">Question ${S.qi+1} of ${INTAKE.length} · starter question set for coach review</p></div>`;
+ ${follow}
+ ${fieldError('answers.'+q.id)}
+ ${S.assessMsg&&last?`<p class="sm" role="status" style="margin:12px 0 0">${esc(S.assessMsg)}</p>`:''}
+ <button class="btn" style="margin-top:22px" ${S.submitting?'disabled':''} onclick="intakeNext()">${last?(checkin?'Submit check-in':'Finish assessment'):(a==null?'Skip':'Next')}</button>
+ <p class="xs dim" style="text-align:center;margin:14px 0 24px">Question ${S.qi+1} of ${QS.length}${checkin?' · monthly check-in':''}</p></div>`;
 };
-export function intakeNext(){if(S.qi<INTAKE.length-1){S.qi++;go('intake')}else go('goals')}
-export function intakeBack(){if(S.qi>0){S.qi--;go('intake')}else go('intakeIntro')}
-SCR.goals=()=>{const n=S.goals.length;return `${tbar('Your goals',"go('intake')")}<div class="pad">
+export function intakeNext(){if(S.qi<assessmentQuestions().length-1){S.qi++;go('intake')}else if(S.assessKind==='check_in')submitAssessment();else go('goals')}
+export function intakeBack(){if(S.qi>0){S.qi--;go('intake')}else go(S.assessKind==='check_in'?'checkin':'intakeIntro')}
+SCR.goals=()=>{const n=S.goals.length;return `${tbar('Your goals',"S.qi=assessmentQuestions().length-1;go('intake')")}<div class="pad">
  <p class="h1" style="margin:8px 0 8px">What do you want from Plait?</p><p class="muted" style="margin:0 0 18px">Pick 2 to 4. You'll confirm them once your results are in.</p>
- <div class="chips">${GOALS.map(([id,t])=>`<button class="chip ${S.goals.includes(id)?'on':''}" onclick="toggleGoal('${id}')">${S.goals.includes(id)?I('check',14,'currentColor',2.6):''}${t}</button>`).join('')}</div>
- ${S.goals.includes('other')?`<label class="field" style="margin-top:16px"><span>Tell us more</span><input placeholder="e.g. Hike Kilimanjaro next fall" value="${esc(S.goalOther)}" oninput="S.goalOther=this.value"></label>`:''}
- ${S.goals.includes('race')?`<div class="card" style="margin-top:16px"><div class="lbl" style="margin-bottom:10px">When is your race or competition?</div>${dateField('race')}<button class="row" style="gap:10px;margin-top:12px" role="checkbox" aria-checked="${!!S.raceUnknown}" onclick="flipCheck(this)"><span class="check ${S.raceUnknown?'on':''}">${I('check',20,'currentColor',1.5)}</span><span class="sm">Date unknown — I haven't picked one yet</span></button></div>`:''}
- ${S.goals.includes('event')?`<label class="field" style="margin-top:16px"><span>Event date</span>${dateField('event')}</label>`:''}
+ <div class="chips">${goalOptions().map(({id,label})=>`<button class="chip ${S.goals.includes(id)?'on':''}" onclick="toggleGoal('${id}')">${S.goals.includes(id)?I('check',14,'currentColor',2.6):''}${esc(label)}</button>`).join('')}</div>${fieldError('goals')}
+ ${S.goals.includes('other')?`<label class="field" style="margin-top:16px"><span>Tell us more</span><input placeholder="e.g. Hike Kilimanjaro next fall" value="${esc(S.goalOther)}" oninput="S.goalOther=this.value"></label>${fieldError('goal_details.other_text')}`:''}
+ ${S.goals.includes('race')?`<div class="card" style="margin-top:16px"><div class="lbl" style="margin-bottom:10px">When is your race or competition?</div>${dateField('race')}<button class="row" style="gap:10px;margin-top:12px" role="checkbox" aria-checked="${!!S.raceUnknown}" onclick="flipCheck(this)"><span class="check ${S.raceUnknown?'on':''}">${I('check',20,'currentColor',1.5)}</span><span class="sm">Date unknown — I haven't picked one yet</span></button>${fieldError('goal_details.race_date')}</div>`:''}
+ ${S.goals.includes('event')?`<label class="field" style="margin-top:16px"><span>Event date</span>${dateField('event')}</label>${fieldError('goal_details.event_date')}`:''}
  <div class="between" style="margin-top:20px"><span class="sm ${n>=2&&n<=4?'cy':'dim'}">${n} selected</span><span class="xs dim">${n>4?'Choose up to 4':''}</span></div>
  <button class="btn" style="margin-top:12px" ${n<2||n>4?'disabled':''} onclick="go('why')">Next</button><div style="height:24px"></div></div>`};
 export function toggleGoal(id){const i=S.goals.indexOf(id);if(i>-1)S.goals.splice(i,1);else if(S.goals.length<4)S.goals.push(id);else toast('Choose up to 4 goals');rerender()}
-export const WHYS=['Be part of a community','Keep up with my kids','Feel strong and confident','Stay healthy as I age','Perform in my sport','Feel like myself again','Prove something to myself','Set an example for my family','Get my energy back'];
 SCR.why=()=>`${tbar("What's your why?","go('goals')")}<div class="pad">
  <p class="muted" style="margin:0 0 18px">Goals are what you want. Your why is the reason it matters. It keeps you going on hard days, and it helps your Weaver coach you.</p>
- <div class="lbl" style="margin-bottom:10px">Pick any that fit</div>
- <div class="chips">${WHYS.map(w=>`<button class="chip ${S.whyTags.includes(w)?'on':''}" onclick="toggleWhy('${w.replace(/'/g,"\\'")}')">${S.whyTags.includes(w)?I('check',14,'currentColor',2.6):''}${w}</button>`).join('')}</div>
+ <div class="lbl" style="margin-bottom:10px">Optional · pick any that fit</div>
+ <div class="chips">${(questionSet()?.why.options||[]).map(w=>`<button class="chip ${S.whyTags.includes(w)?'on':''}" onclick="toggleWhy('${w.replace(/'/g,"\\'")}')">${S.whyTags.includes(w)?I('check',14,'currentColor',2.6):''}${esc(w)}</button>`).join('')}</div>${fieldError('why.tags','why.text')}
  <label class="field" style="margin-top:20px"><span>In your own words</span><textarea rows="5" style="height:auto;padding:12px 14px;line-height:1.45;resize:none" placeholder="Why does this matter to you right now? What will be different when you get there?" oninput="S.why=this.value">${esc(S.why)}</textarea></label>
  <p class="xs dim" style="margin:-4px 0 0">Only you and your Weaver see this. You can change it any time.</p>
- <button class="btn" style="margin-top:20px" onclick="go('connect')">Next</button>
- <button class="link" style="display:block;margin:14px auto 24px" onclick="S.why=SAMPLE_WHY;S.whyTags=['Keep up with my kids','Stay healthy as I age'];rerender()">Demo: fill a sample why →</button></div>`;
+ <button class="btn" style="margin:20px 0 24px" onclick="go('week')">Next</button></div>`;
 export function toggleWhy(w){const i=S.whyTags.indexOf(w);if(i>-1)S.whyTags.splice(i,1);else S.whyTags.push(w);rerender()}
-export const SAMPLE_WHY="I want to keep up with my kids and stop running on empty by 3 PM. My dad had heart problems in his 50s — I want a different story for myself.";
 export const whyCard=(edit)=>`<div class="card" style="margin-top:14px;background:var(--s2)"><div class="between"><span class="lbl cy">Your why</span>${edit?`<button class="link" onclick="go('why')">Edit</button>`:''}</div>${S.whyTags.length?`<div class="chips" style="margin:10px 0 2px">${S.whyTags.map(w=>`<span class="pill">${w}</span>`).join('')}</div>`:''}${S.why?`<p style="margin:10px 0 0;font-size:15px;line-height:1.5;font-style:italic">“${esc(S.why)}”</p>`:''}${!S.why&&!S.whyTags.length?`<p class="sm muted" style="margin:8px 0 0">Add the reason behind your goals.</p>`:''}</div>`;
-SCR.connect=()=>`${tbar('Diagnostics',"go('why')")}<div class="pad">
+const WEEK_LABELS={club:'At the club',home:'At home',outdoors:'Outdoors',included_only:'Included only',under_100:'Under $100',['100_300']:'$100–300',['300_plus']:'$300+',on_my_own:'On my own',with_weaver:'With my Weaver',with_group:'With a group',mix:'A mix'};
+const weekLabel=v=>WEEK_LABELS[v]||v.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+SCR.week=()=>{const W=S.week||(S.week=emptyWeek()),spec=questionSet()?.your_week;
+ if(!spec)return `${tbar('Your week',"go('why')")}<div class="pad"><p class="muted">Loading…</p><button class="btn" onclick="startAssessment()">Reload the assessment</button></div>`;
+ const step=(key,label,unit,d)=>`<div class="field"><span>${label}</span><div class="row" style="gap:12px;align-items:center"><button class="iconbtn" aria-label="Less" onclick="weekStep('${key}',${-d})">−</button><b class="num" style="min-width:70px;text-align:center">${W[key]} ${unit}</b><button class="iconbtn" aria-label="More" onclick="weekStep('${key}',${d})">+</button></div>${fieldError('your_week.'+key)}</div>`;
+ const chips=(key,multi)=>`<div class="chips">${spec[key].map(v=>{const on=multi?W[key].includes(v):W[key]===v;return `<button class="chip ${on?'on':''}" aria-pressed="${on}" onclick="weekPick('${key}','${v}',${multi})">${on?I('check',14,'currentColor',2.6):''}${weekLabel(v)}</button>`}).join('')}</div>${fieldError('your_week.'+key)}`;
+ return `${tbar('Your week',"go('why')")}<div class="pad">
+ <p class="muted" style="margin:0 0 18px">What fits your real life right now. Your plan stays inside these limits.</p>
+ ${step('minutes_per_session','Minutes per session','min',5)}
+ ${step('sessions_per_week','Sessions per week','',1)}
+ <div class="lbl" style="margin:18px 0 10px">Where you'll train</div>${chips('locations',true)}
+ <div class="lbl" style="margin:18px 0 10px">Equipment at home</div>${chips('home_equipment',true)}
+ <div class="lbl" style="margin:18px 0 10px">Monthly budget for extras</div>${chips('monthly_budget',false)}
+ <div class="lbl" style="margin:18px 0 10px">How you like support</div>${chips('preferred_support',false)}
+ <div class="card list" style="padding:4px 16px;margin-top:18px"><div class="it"><div class="grow"><b style="font:700 15px var(--display)">Track my cycle</b><div class="xs muted">Stored as yes or no. Never used by your plan.</div></div><button class="fluid-switch" role="switch" aria-label="Track my cycle" aria-checked="${!!W.cycle_tracking}" onclick="S.week.cycle_tracking=this.getAttribute('aria-checked')!=='true';this.setAttribute('aria-checked',S.week.cycle_tracking)"><i></i></button></div></div>
+ <label class="field" style="margin-top:18px"><span>Tell me more (optional)</span><textarea rows="4" maxlength="${spec.tell_me_more.max_length}" style="height:auto;padding:12px 14px;line-height:1.45;resize:none" placeholder="Anything else about your week: travel, kids' schedules, shift work…" oninput="S.week.tell_me_more=this.value">${esc(W.tell_me_more||'')}</textarea></label>${fieldError('your_week.tell_me_more')}
+ <button class="btn" style="margin:20px 0 24px" onclick="go('connect')">Next</button></div>`};
+export function weekStep(key,d){const r=questionSet().your_week[key];S.week[key]=Math.min(r.max,Math.max(r.min,S.week[key]+d));rerender()}
+export function weekPick(key,v,multi){const W=S.week;if(multi){const i=W[key].indexOf(v);if(i>-1)W[key].splice(i,1);else{if(key==='home_equipment'&&v==='none')W[key].length=0;else if(key==='home_equipment'){const j=W[key].indexOf('none');if(j>-1)W[key].splice(j,1)}W[key].push(v)}}else W[key]=v;if(S.formErr?.field==='your_week.'+key)S.formErr=null;rerender()}
+SCR.connect=()=>`${tbar('Diagnostics',"go('week')")}<div class="pad">
  <p class="h1" style="margin:8px 0 8px">See the whole picture.</p><p class="muted" style="margin:0 0 18px">Your DEXA scan and PNOE metabolic test are included when you join and at every renewal. Results flow straight into the app.</p>
  <div class="stack">
  ${[['dexa','DEXA body composition','Body fat, lean mass, bone density, visceral fat','chart'],['pnoe','PNOE metabolic test','Fuel use, resting metabolic rate, HRV, biological age','heart']].map(([id,t,d,ic])=>`<div class="card"><div class="row"><div class="ic" style="color:var(--cy)">${I(ic,20)}</div><div class="grow"><b class="h3" style="font-size:15px">${t}</b><div class="xs muted">${d}</div></div></div>
@@ -120,20 +144,25 @@ SCR.connect=()=>`${tbar('Diagnostics',"go('why')")}<div class="pad">
  <div class="lbl" style="margin:22px 0 6px">Wearables · synced through PNOE</div>
  <div class="card list" style="padding:4px 16px">${[['whoop','Whoop'],['garmin','Garmin'],['apple','Apple Health']].map(([id,t])=>`<div class="it"><div class="grow"><b style="font:700 15px var(--display)">${t}</b></div>${switchControl(t,S.wear[id],id)}</div>`).join('')}</div>
  </div>
- <button class="btn" style="margin-top:20px" onclick="finishIntake()">See my results</button>
- <p class="xs dim" style="text-align:center;margin:12px 0 24px">Demo: skips ahead to after the DEXA and PNOE results arrive.</p></div>`;
-export function finishIntake(){S.scores=computeScores();S.base={...S.scores};if(S.goals.length<2)S.goals=['strength','sleep','stress'];go('analyzing');setTimeout(()=>{if(S.screen==='analyzing')go('results')},1900)}
-SCR.analyzing=()=>`<div class="fill" style="display:grid;place-items:center;text-align:center;padding:40px"><div>${ring(72,140,'var(--progress-ink)',`<img class="brand-ink" src="${PMARK}" style="height:44px" alt="">`)}<p class="h2" style="margin-top:26px">Weaving your profile</p><p class="muted sm">Intake · DEXA · PNOE · Whoop · Labs</p></div></div>`;
-SCR.results=()=>{const s=S.scores,f=focusPillars();return `${tbar('Your PLAIT profile',"go('connect')")}${profileTop(s)}<div class="pad" style="margin-top:6px">
- <div class="card glow"><div class="lbl cy">Biggest impact</div><p class="h3" style="margin:6px 0 4px">Focus on ${PIL[f[0]].name} and ${PIL[f[1]].name}.</p><p class="sm muted" style="margin:0">These two strands have the largest gap to your goals. Small gains here will lift everything else.</p></div>
- <div class="lbl" style="margin:24px 0 12px">Where you are vs. where you're going</div>
- ${strandBars(s)}
- <div class="card row" style="margin-top:4px"><div class="ic">${I('social',20,'var(--tx2)')}</div><div class="grow"><b style="font:700 14px var(--display)">Connection ${s.social}</b><div class="xs muted">Woven through every strand. Classes and community events count.</div></div></div>
- <p class="xs dim" style="margin:14px 0 0">Scores blend your intake (60%) with objective data from DEXA, PNOE and Whoop (40%). Reviewed by your Weaver.</p>
+ ${S.assessMsg?`<p class="sm" role="status" style="margin:16px 0 0">${esc(S.assessMsg)}</p>`:''}
+ <button class="btn" style="margin-top:20px" ${S.submitting?'disabled':''} onclick="submitAssessment()">See my results</button>
+ <p class="xs dim" style="text-align:center;margin:12px 0 24px">Your answers are saved once, when you tap See my results.</p></div>`;
+SCR.analyzing=()=>`<div class="fill" style="display:grid;place-items:center;text-align:center;padding:40px"><div>${ring(72,140,'var(--progress-ink)',`<img class="brand-ink" src="${PMARK}" style="height:44px" alt="">`)}<p class="h2" style="margin-top:26px">Weaving your profile</p><p class="muted sm">Scoring your answers</p></div></div>`;
+const fmtDate=iso=>new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+SCR.results=()=>{const s=S.selfScores;
+ if(!s)return `${tbar('Your PLAIT profile',"go('intakeIntro')")}<div class="pad"><p class="muted">Finish the assessment to see your self-reported starting score.</p><button class="btn" onclick="go('intakeIntro')">Go to the assessment</button></div>`;
+ return `${tbar('Your PLAIT profile',"go('connect')")}<div class="pad" style="margin-top:6px">
+ <div class="card" style="text-align:center;padding:22px"><div class="lbl">${esc(s.label)}</div>
+ <div style="font:900 64px/1.1 var(--display);margin:8px 0 2px">${s.overall??'—'}</div>
+ <div class="xs muted">${s.overall==null?'No overall score until every strand has an answer':'Overall'} · ${fmtDate(s.computed_at)}</div></div>
+ <div class="lbl" style="margin:24px 0 12px">By strand</div>
+ ${PK.map(k=>{const v=s.strands[k];return `<div class="strand-score">${v==null?`<span class="strand-meter" style="--meter-fill:${PIL[k].c};--meter-value:0%"><span class="strand-meter-label">${I(k)}<span>${PIL[k].name}</span></span><span class="strand-meter-value">Not answered</span></span>`:strandMeter(k,v,{label:`${v} / 100`})}<div class="strand-score-details xs muted"><span>${PIL[k].sub}</span></div></div>`}).join('')}
+ <div class="card row" style="margin-top:4px"><div class="ic">${I('social',20,'var(--tx2)')}</div><div class="grow"><b style="font:700 14px var(--display)">Connection ${s.connection??'· Not answered'}</b><div class="xs muted">Self-reported. It also counts toward Maintain.</div></div></div>
+ <p class="xs dim" style="margin:14px 0 0">Calculated only from what you reported. Uploads, your plan and AI never change it; it updates when you retake the assessment or do a check-in.</p>
  <button class="btn" style="margin-top:18px" onclick="go('confirmGoals')">Confirm my goals</button><div style="height:28px"></div></div>`};
-SCR.confirmGoals=()=>{const f=focusPillars();return `${tbar('Confirm goals',"go('results')")}<div class="pad">
+SCR.confirmGoals=()=>{return `${tbar('Confirm goals',"go('results')")}<div class="pad">
  <p class="h1" style="margin:8px 0 8px">Lock in your focus.</p><p class="muted" style="margin:0 0 18px">Here's how your goals line up with your results. Reorder or swap anything before we build your plan.</p>
- <div class="goal-list" role="list" aria-label="Your goals in priority order. Drag to reorder.">${S.goals.map((g,i)=>{const G=GOALS.find(x=>x[0]===g);const label=g==='other'&&S.goalOther?S.goalOther:G[1];return `<div class="card row goal-card" role="listitem" data-i="${i}" onpointerdown="goalDragStart(event,this)"><span class="goal-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><div class="av" style="background:var(--cyd);color:var(--cy)">${i+1}</div><div class="grow"><b style="font:700 15px var(--display)">${esc(label)}</b><div class="row" style="gap:6px;margin-top:4px">${ptag(G[2])}${f.includes(G[2])?'<span class="xs cy">Matches your focus</span>':''}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},-1)" aria-label="Move ${esc(label)} up">${I('back',14).replace('<svg','<svg style="transform:rotate(90deg)"')}</button><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},1)" aria-label="Move ${esc(label)} down">${I('back',14).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button></div></div>`}).join('')}</div>
+ <div class="goal-list" role="list" aria-label="Your goals in priority order. Drag to reorder.">${S.goals.map((g,i)=>{const G=goalOption(g)||{label:g,strand:null};const label=g==='other'&&S.goalOther?S.goalOther:G.label;return `<div class="card row goal-card" role="listitem" data-i="${i}" onpointerdown="goalDragStart(event,this)"><span class="goal-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><div class="av" style="background:var(--cyd);color:var(--cy)">${i+1}</div><div class="grow"><b style="font:700 15px var(--display)">${esc(label)}</b><div class="row" style="gap:6px;margin-top:4px">${G.strand?ptag(G.strand):''}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},-1)" aria-label="Move ${esc(label)} up">${I('back',14).replace('<svg','<svg style="transform:rotate(90deg)"')}</button><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},1)" aria-label="Move ${esc(label)} down">${I('back',14).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button></div></div>`}).join('')}</div>
  <button class="link" style="margin:6px 0 0" onclick="go('goals')">+ Change goals</button>
  ${whyCard(true)}
  <div class="card" style="margin-top:18px"><div class="row">${I('info',18,'var(--cy)')}<span class="sm muted">Your plan is drafted from these goals, your scores and PNOE's recommendations, then reviewed by your Weaver, Coach Chad.</span></div></div>

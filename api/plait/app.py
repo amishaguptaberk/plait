@@ -130,6 +130,9 @@ def dev_token(
     return {"token": issue_dev_token(member_id, settings.dev_token_secret)}
 
 
+# Feature routers register on member_data; import them before it is included.
+import plait.assessment.routes  # noqa: E402,F401
+
 app.include_router(member_data)
 
 from plait.documents import build_router  # noqa: E402

@@ -1,5 +1,5 @@
 import { I, PIL, PK, ptag } from '../lib/icons.js';
-import { CH } from '../lib/data.js';
+
 import { S, target } from '../lib/state.js';
 import { closeSheet, go, openSheet, rerender, tbar, toast, view } from '../lib/core.js';
 import { ring, strandMeter } from '../lib/visuals.js';
@@ -171,9 +171,9 @@ SCR.review=()=>{const w=S.rw||6;const cur=w===7;const h=cur?{s:planScore(),r:{mo
  <div class="lbl" style="margin:20px 0 4px">What you did</div><div class="list">${items.map(({x,v})=>`<div class="it" style="padding:10px 0"><span class="ic review-strand" style="background:${PIL[x.p].c}" role="img" aria-label="${PIL[x.p].name}">${I(x.p)}</span><div class="grow"><div class="sm">${x.n}</div><div class="xs dim">${x.w==='own'?'On your own':'At Plait'}</div></div><span class="num sm">${v}/${x.t}</span>${v>=x.t?I('check',16,'var(--good)',2.6):I('x',16,'var(--tx3)',2.2)}</div>`).join('')}</div>
  <div class="card glow" style="margin-top:16px"><div class="row" style="gap:10px;margin-bottom:6px"><div class="av" style="width:28px;height:28px;font-size:11px">CH</div><span class="lbl cy">Note from your Weaver</span></div><p class="sm" style="margin:0">${h.note}</p></div>
  <div style="height:28px"></div></div>`};
-SCR.checkin=()=>{S._ci=S._ci||{move:4,mend:4,mind:3,maint:3};const qs=[['move','How strong and capable have you felt in training?'],['mend','How well have you been recovering between sessions?'],['mind','How confident do you feel about race day?'],['maint','How consistent were your sleep and fueling?']];
- return `${tbar('Week 8 check-in',"go('plan')")}<div class="pad"><p class="muted sm" style="margin:0 0 18px">Due Thu, Nov 19. Four questions. We combine your answers with weeks 5–8 of plan adherence, attendance and Whoop data.</p>
- ${qs.map(([k,q])=>`<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;margin-bottom:8px">${ptag(k)}</div><p id="rating-${k}" style="font:700 15px var(--display);margin:0 0 12px">${q}</p><div class="scale" role="group" aria-labelledby="rating-${k}">${[1,2,3,4,5].map(n=>`<button class="${S._ci[k]===n?'on':''}" style="height:44px;font-size:15px" onclick="S._ci['${k}']=${n};rerender()">${n}</button>`).join('')}</div></div>`).join('')}
- <div class="card"><div class="lbl" style="margin-bottom:10px">Pulled in automatically · weeks 5–8</div>${[['Plan adherence','79% average'],['Booked sessions attended','41 of 44'],['Whoop HRV','52 → 58 ms'],['Whoop sleep','6 h 31 m → 6 h 58 m'],['Whoop recovery','58% → 66%']].map(([a,b])=>`<div class="between sm" style="padding:5px 0"><span class="muted">${a}</span><b>${b}</b></div>`).join('')}</div>
- <button class="btn" style="margin-top:16px" onclick="submitCheckin()">Update my PLAIT score</button><div style="height:26px"></div></div>`};
-export function submitCheckin(){const w8=BLOCK.w8;PK.forEach(k=>{S.scores[k]=Math.min(99,w8[k]+(S._ci[k]-(k==='move'||k==='mend'?4:3)))});S.scores.overall=ovr(S.scores);S.checkinDone=true;const m=MONTHLY.find(x=>x.id==='check');if(m){m.st='done';m.pay='Completed · score updated'}go('progress');toast('PLAIT score updated')}
+SCR.checkin=()=>`${tbar('Monthly check-in',"go('plan')")}<div class="pad">
+ <p class="h1" style="margin:8px 0 8px">How are the four strands?</p>
+ <p class="muted" style="margin:0 0 18px">Your check-in uses the same ${'PLAIT assessment'} questions, starting from your last answers. Your self-reported score updates when you submit.</p>
+ ${S.selfScores?.kind==='check_in'&&S.checkinDone?`<div class="card" style="margin-bottom:14px"><div class="row">${I('check',18,'var(--good)',2.6)}<span class="sm">Check-in saved · ${new Date(S.selfScores.computed_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div></div>`:''}
+ ${S.assessMsg?`<p class="sm" role="status">${S.assessMsg}</p>`:''}
+ <button class="btn" onclick="startCheckin()">Start check-in</button><div style="height:26px"></div></div>`;

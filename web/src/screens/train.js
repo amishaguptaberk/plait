@@ -1,5 +1,5 @@
 import { I } from '../lib/icons.js';
-import { CH, WOD } from '../lib/data.js';
+import { WOD } from '../lib/data.js';
 import { S } from '../lib/state.js';
 import { closeSheet, esc, openSheet, rerender, tbar, toast } from '../lib/core.js';
 import { SCR } from './registry.js';

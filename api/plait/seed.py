@@ -4,6 +4,7 @@ from uuid import UUID
 
 import psycopg
 
+from plait.assessment.store import seed_diane
 from plait.migrate import migrate
 from plait.settings import Settings, load_env_file
 
@@ -36,6 +37,7 @@ def seed(database_url: str) -> None:
             "on conflict (weaver_id, member_id) do nothing",
             (JORDAN_ID, DIANE_ID),
         )
+        seed_diane(conn, DIANE_ID)
 
 
 if __name__ == "__main__":

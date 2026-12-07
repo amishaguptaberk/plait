@@ -60,6 +60,7 @@ export function strandMeter(key,value,{label=`${value}%`,target}={}){
 export function strandBars(sc,showTarget=true){
   return PK.map(k=>{
     const goal=target(k), gap=goal-sc[k];
+    if(goal==null)showTarget=false;
     return `<div class="strand-score">
       ${strandMeter(k,sc[k],{label:`${sc[k]} / 100`,target:showTarget?goal:undefined})}
       <div class="strand-score-details xs muted"><span>${PIL[k].sub}</span>
