@@ -554,3 +554,18 @@ button.card:active{transform:scale(.98)}
 .obs-row{align-items:flex-start;gap:12px;padding:14px 0}
 .obs-val{text-align:right;white-space:nowrap;font:650 17px var(--body);padding-top:1px}
 .obs-chip.tag{background:var(--s2);color:var(--tx2)}
+
+/* Plait buddy avatar */
+.buddy{display:block;overflow:visible}
+.buddy-body{animation:buddy-float 4.6s ease-in-out infinite}
+.buddy-swirl{animation:buddy-swirl 16s linear infinite}
+.buddy-glow{animation:buddy-pulse 3.2s ease-in-out infinite}
+.buddy-eyes{transform-origin:100px 76px;animation:buddy-blink 5.5s infinite}
+@keyframes buddy-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes buddy-swirl{to{transform:rotate(360deg)}}
+@keyframes buddy-pulse{0%,100%{opacity:.6}50%{opacity:.9}}
+@keyframes buddy-blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.buddy-card{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 auto}
+.buddy-meta{max-width:240px}
+.buddy-lv{background:var(--tx);color:var(--bg);text-transform:none;letter-spacing:.02em}
+@media(prefers-reduced-motion:reduce){.buddy-body,.buddy-swirl,.buddy-glow,.buddy-eyes{animation:none}}

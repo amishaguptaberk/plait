@@ -1,3 +1,4 @@
+import { buddyCard } from '../lib/visuals.js';
 import { PMARK, WORD, I, PIL, ptag } from '../lib/icons.js';
 import { S, target } from '../lib/state.js';
 import { closeSheet, esc, go, openSheet, rerender, tbar, toast } from '../lib/core.js';
@@ -38,7 +39,7 @@ export function weaverNotesSection() {
 
 /* --- Profile --- */
 SCR.profile=()=>`${tbar('Profile','',`<button class="iconbtn" onclick="openQR()" aria-label="Check in">${I('qr',18)}</button>`)}
- <div class="pad" style="text-align:center;margin-top:4px"><div class="av" style="width:76px;height:76px;margin:0 auto;font-size:24px;background:var(--cyd);color:var(--cy);box-shadow:0 0 0 2px var(--cy)">${esc((S.user.first||'')[0]||'')}${S.user.last?esc(S.user.last[0]):''}</div>
+ <div class="pad" style="text-align:center;margin-top:4px">${buddyCard(S.scores||{})}
  <p class="h2" style="margin:12px 0 4px">${esc(S.user.first)}</p><div class="row" style="justify-content:center;gap:8px"><span class="pill" style="color:var(--cy)">Core + Mend</span><span class="pill">Founding</span><span class="xs dim">Since Sep 26, 2026</span></div></div>
  <div class="sec row" style="gap:10px"><div class="kpi"><div class="lbl">Credits</div><div class="v">${S.credits}</div><button class="link" onclick="buyPack()">Buy pack</button></div><div class="kpi"><div class="lbl">Plan score</div><div class="v">${planScore()}%</div><span class="xs dim">This week</span></div><div class="kpi"><div class="lbl">Block</div><div class="v">7<span class="dim" style="font-size:14px">/12</span></div><span class="xs dim">weeks</span></div></div>
  <div class="sec"><div class="card list" style="padding:2px 16px">${[
