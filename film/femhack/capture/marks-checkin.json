@@ -1,0 +1,429 @@
+{
+ "source": "https://plait-diane-demo.vercel.app/",
+ "pass": "checkin",
+ "frames": [
+  0.087,
+  2.628,
+  2.634,
+  2.637,
+  2.651,
+  2.667,
+  2.683,
+  2.7,
+  2.716,
+  2.733,
+  2.749,
+  2.766,
+  2.782,
+  2.799,
+  2.815,
+  2.832,
+  2.848,
+  2.866,
+  2.881,
+  2.899,
+  7.202,
+  7.208,
+  7.216,
+  7.235,
+  7.252,
+  7.266,
+  7.285,
+  7.301,
+  7.316,
+  7.333,
+  7.349,
+  7.932,
+  7.944,
+  7.96,
+  7.977,
+  7.994,
+  8.011,
+  8.028,
+  8.045,
+  8.062,
+  8.079,
+  8.096,
+  8.116,
+  8.13,
+  8.147,
+  8.165,
+  8.181,
+  8.197,
+  8.214,
+  8.239,
+  8.249,
+  8.264,
+  8.281,
+  8.297,
+  8.314,
+  8.33,
+  8.347,
+  8.365,
+  8.383,
+  8.398,
+  8.415,
+  8.432,
+  8.448,
+  8.464,
+  8.481,
+  8.498,
+  8.514,
+  8.531,
+  8.547,
+  8.564,
+  8.581,
+  8.603,
+  8.617,
+  8.631,
+  8.648,
+  8.664,
+  8.68,
+  8.697,
+  10.351,
+  10.359,
+  10.367,
+  10.384,
+  10.399,
+  10.417,
+  10.436,
+  10.449,
+  10.467,
+  10.483,
+  10.5,
+  10.516,
+  10.532,
+  10.548,
+  10.565,
+  10.582,
+  10.598,
+  10.615,
+  10.632,
+  11.562,
+  11.737,
+  11.898,
+  12.051,
+  12.219,
+  12.384,
+  13.345,
+  13.347,
+  13.356,
+  13.358,
+  13.369,
+  13.382,
+  13.418,
+  13.433,
+  13.446,
+  13.462,
+  13.477,
+  13.494,
+  13.511,
+  13.825,
+  13.825,
+  13.827,
+  13.851,
+  13.865,
+  13.883,
+  13.914,
+  13.916,
+  13.936,
+  13.965,
+  13.969,
+  13.978,
+  14.006,
+  14.021,
+  14.034,
+  14.052,
+  14.061,
+  14.077,
+  14.095,
+  14.111,
+  14.127,
+  14.144,
+  14.161,
+  14.178,
+  14.194,
+  14.212,
+  14.23,
+  14.245,
+  17.704,
+  17.714,
+  17.729,
+  17.746,
+  17.763,
+  17.78,
+  17.797,
+  17.814,
+  17.832,
+  17.848,
+  17.864,
+  17.88,
+  17.897,
+  17.914,
+  17.93,
+  17.947,
+  17.963,
+  17.98,
+  17.997,
+  18.013,
+  18.03,
+  18.047,
+  18.063,
+  18.08,
+  18.097,
+  18.113,
+  18.13,
+  18.147,
+  18.164,
+  18.18,
+  18.197,
+  18.298,
+  18.31,
+  18.328,
+  18.345,
+  18.362,
+  18.38,
+  18.396,
+  18.413,
+  18.429,
+  18.447,
+  18.463,
+  18.481,
+  18.497,
+  18.514,
+  18.531,
+  18.547,
+  18.563,
+  18.58,
+  18.597,
+  18.614,
+  18.631,
+  18.647
+ ],
+ "marks": [
+  {
+   "key": "home",
+   "t": 1796660139.126,
+   "note": "Home · Wed Oct 21 · Thursday 2 PM with Elena booked"
+  },
+  {
+   "key": "rect_talk",
+   "rect": {
+    "x": 20,
+    "y": 123.390625,
+    "w": 350,
+    "h": 59
+   }
+  },
+  {
+   "key": "tap_talk",
+   "t": 1796660142.635,
+   "note": "Home · Talk to Plait"
+  },
+  {
+   "key": "rect_call",
+   "rect": {
+    "x": 293.96875,
+    "y": 12,
+    "w": 76.03125,
+    "h": 32
+   }
+  },
+  {
+   "key": "tap_call",
+   "t": 1796660144.261,
+   "note": "Thread · Call (live voice)"
+  },
+  {
+   "key": "diane_asks",
+   "t": 1796660150.036,
+   "note": ""
+  },
+  {
+   "key": "plait_looking",
+   "t": 1796660150.533,
+   "note": ""
+  },
+  {
+   "key": "plait_offers",
+   "t": 1796660152.036,
+   "note": ""
+  },
+  {
+   "key": "plait_offers_end",
+   "t": 1796660154.835,
+   "note": "Sound on\n\nListening\n\nElena’s schedule\n\nMute\nHang up\nType instead"
+  },
+  {
+   "key": "diane_picks",
+   "t": 1796660155.703,
+   "note": ""
+  },
+  {
+   "key": "plait_readback",
+   "t": 1796660156.952,
+   "note": ""
+  },
+  {
+   "key": "plait_readback_end",
+   "t": 1796660161.706,
+   "note": "Sound on\n\nListening\n\nElena’s schedule\n\nMute\nHang up\nType instead"
+  },
+  {
+   "key": "diane_yes",
+   "t": 1796660163.036,
+   "note": ""
+  },
+  {
+   "key": "plait_done",
+   "t": 1796660164.712,
+   "note": ""
+  },
+  {
+   "key": "plait_done_end",
+   "t": 1796660167.507,
+   "note": "Sound on\n\nListening\n\nMute\nHang up\nType instead"
+  },
+  {
+   "key": "end_call",
+   "t": 1796660170.008,
+   "note": ""
+  },
+  {
+   "key": "home_after",
+   "t": 1796660172.263,
+   "note": ""
+  },
+  {
+   "key": "state_after",
+   "state": {
+    "hero": "moved",
+    "slot": "1430",
+    "move": true
+   }
+  },
+  {
+   "key": "rec_start",
+   "t": 0,
+   "note": ""
+  },
+  {
+   "key": "coach_home",
+   "t": 0,
+   "note": ""
+  },
+  {
+   "key": "text_coach_home",
+   "text": "ELENA · WEAVER VIEW Hi, Elena Ask Plait JUST ENDED · ATTENDANCE UNCONFIRMED Strength with Diane Fri, Oct 23 · 2:30 PM · 30 min Plait strength room Diane hasn’t checked in yet. Show her the code, or the QR. Show check-in code TODAY’S SESSIONS · FRI, OCT 23 9 AM · Ana K. Mobility Attended 11 AM · Marcus R. Strength Attended 12:30 PM · Small group Breathing & focus Attended 2:30 PM · Diane Strength Unconfirmed 4:30 PM · Priya S. Habit check-in Booked Elena sees bookings, attendance and messages Diane sends her. Diane’s visit prep and health records stay with Diane."
+  },
+  {
+   "key": "rect_code",
+   "rect": {
+    "x": 39,
+    "y": 277.3125,
+    "w": 312,
+    "h": 44
+   }
+  },
+  {
+   "key": "tap_code",
+   "t": 2.558,
+   "note": ""
+  },
+  {
+   "key": "coach_code",
+   "t": 4.08,
+   "note": "283917"
+  },
+  {
+   "key": "text_coach_code",
+   "text": "[SHEET] CHECK-IN · STRENGTH WITH DIANE · FRI, OCT 23 · 2:30 PM 283 917 Diane enters the code from her booking, or scans the QR · works once · until 6 PM Done [SCREEN] ELENA · WEAVER VIEW Hi, Elena Ask Plait JUST ENDED · ATTENDANCE UNCONFIRMED Strength with Diane Fri, Oct 23 · 2:30 PM · 30 min Plait strength room Diane hasn’t checked in yet. Show her the code, or the QR. Show check-in code TODAY’S SESSIONS · FRI, OCT 23 9 AM · Ana K. Mobility Attended 11 AM · Marcus R. Strength Attended 12:30 PM · Small group Breathing & focus Attended 2:30 PM · Diane Strength Unconfirmed 4:30 PM · Priya S. Hab"
+  },
+  {
+   "key": "member_home",
+   "t": 8.814,
+   "note": ""
+  },
+  {
+   "key": "text_member_home",
+   "text": "[SHEET] CHECK-IN · STRENGTH WITH DIANE · FRI, OCT 23 · 2:30 PM 283 917 Diane enters the code from her booking, or scans the QR · works once · until 6 PM Done [SCREEN] FRIDAY, OCT 23 Hi, Diane Talk to Plait MON 19 TUE 20 WED 21 THU 22 FRI 23 SAT 24 SUN 25 Today Open in Plan Strength with Elena · 2:30 PM Elena · Unconfirmed Earlier today Today with Elena Strength · 2:30 PM · moved from Thu · 30 min Unconfirmed Check in Your week 50% Plan Score · building Week 4 of 8 Move 1/2 sessions Mend — Mind Check-in due Sun Maintain — From the Plait team For you Midlife & menopause Starting strength, waking"
+  },
+  {
+   "key": "open_checkin",
+   "t": 10.317,
+   "note": ""
+  },
+  {
+   "key": "text_checkin_sheet",
+   "text": "[SHEET] Check in Strength with Elena · Friday at 2:30 PM Check-in code from Elena Confirm attendance Scan QR instead [SCREEN] FRIDAY, OCT 23 Hi, Diane Talk to Plait MON 19 TUE 20 WED 21 THU 22 FRI 23 SAT 24 SUN 25 Today Open in Plan Strength with Elena · 2:30 PM Elena · Unconfirmed Earlier today Today with Elena Strength · 2:30 PM · moved from Thu · 30 min Unconfirmed Check in Your week 50% Plan Score · building Week 4 of 8 Move 1/2 sessions Mend — Mind Check-in due Sun Maintain — From the Plait team For you Midlife & menopause Starting strength, waking up at night, and fitting it into your we"
+  },
+  {
+   "key": "rect_codefield",
+   "rect": {
+    "x": 20,
+    "y": 654,
+    "w": 350,
+    "h": 56
+   }
+  },
+  {
+   "key": "type_code",
+   "t": 11.532,
+   "note": ""
+  },
+  {
+   "key": "rect_confirm",
+   "rect": {
+    "x": 20,
+    "y": 718,
+    "w": 350,
+    "h": 44
+   }
+  },
+  {
+   "key": "tap_confirm",
+   "t": 13.236,
+   "note": ""
+  },
+  {
+   "key": "confirmed",
+   "t": 14.155,
+   "note": ""
+  },
+  {
+   "key": "text_confirmed",
+   "text": "[SHEET] Check in Strength with Elena · Friday at 2:30 PM Check-in code from Elena Confirm attendance Scan QR instead [SCREEN] FRIDAY, OCT 23 Hi, Diane Talk to Plait MON 19 TUE 20 WED 21 THU 22 FRI 23 SAT 24 SUN 25 Today Open in Plan Strength with Elena · 2:30 PM Elena · Unconfirmed Earlier today Today with Elena Strength · 2:30 PM · moved from Thu · 30 min Unconfirmed Check in Your week 50% Plan Score · building Week 4 of 8 Move 1/2 sessions Mend — Mind Check-in due Sun Maintain — From the Plait team For you Midlife & menopause Starting strength, waking up at night, and fitting it into your we"
+  },
+  {
+   "key": "coach_after",
+   "t": 19.188,
+   "note": ""
+  },
+  {
+   "key": "text_coach_after",
+   "text": "[SHEET] Check in Strength with Elena · Friday at 2:30 PM Check-in code from Elena Confirm attendance Scan QR instead [SCREEN] ELENA · WEAVER VIEW Hi, Elena Ask Plait ATTENDED Strength with Diane Fri, Oct 23 · 2:30 PM · 30 min Plait strength room Attendance confirmed · Confirmed with your check-in code View session NEXT WITH DIANE Tue, Oct 27 · 2 PM TODAY’S SESSIONS · FRI, OCT 23 9 AM · Ana K. Mobility Attended 11 AM · Marcus R. Strength Attended 12:30 PM · Small group Breathing & focus Attended 2:30 PM · Diane Strength Attended 4:30 PM · Priya S. Habit check-in Booked Elena sees bookings, atte"
+  },
+  {
+   "key": "state_after",
+   "state": {
+    "att": {
+     "booking": "strength-w4-2",
+     "member": "member-diane",
+     "source": "coach_code",
+     "at": "2026-10-23T20:15:00.000Z",
+     "code": 1
+    },
+    "code": {
+     "value": "283917",
+     "member": "member-diane",
+     "booking": "strength-w4-2",
+     "slot": "1430",
+     "issued": "2026-10-23T20:15:00.000Z",
+     "expires": "2026-10-23T23:00:00.000Z",
+     "used": true,
+     "n": 1
+    }
+   }
+  }
+ ]
+}

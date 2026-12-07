@@ -1,0 +1,8 @@
+# Dependencies, renders and working files (regenerate with the commands in README.md)
+remotion/node_modules/
+remotion/out/
+deck-stills/
+capture/frames-*/
+capture/concat-*.txt
+capture/*.log
+capture/strands.png
