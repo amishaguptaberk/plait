@@ -576,18 +576,18 @@ button.card:active{transform:scale(.98)}
 .buddy-smile{animation:buddy-calm 9s infinite}
 @keyframes buddy-eyes{0%,55%,78%,100%{opacity:1}60%,74%{opacity:0}}
 @keyframes buddy-calm{0%,55%,78%,100%{opacity:0}60%,74%{opacity:1}}
-.buddy-arcs path{stroke-dasharray:60;animation:buddy-arc 2.4s steps(1,end) infinite;opacity:.0}
-.buddy-arcs .a2{animation-delay:.8s}.buddy-arcs .a3{animation-delay:1.6s}
+.buddy-arcs g{animation:buddy-arc 2.4s steps(1,end) infinite;opacity:0}
+
 @keyframes buddy-arc{0%{opacity:.9;stroke-dashoffset:0}12%{opacity:.35}22%,100%{opacity:0}}
 .buddy-motes circle{animation:buddy-mote 3.2s ease-in-out infinite;opacity:.0}
 @keyframes buddy-mote{0%,100%{opacity:0;transform:translateY(3px)}50%{opacity:.9;transform:translateY(-4px)}}
 .buddy.cheer .buddy-eyes,.buddy.cheer .buddy-mouth{animation:none;opacity:0}
 .buddy.cheer .buddy-calm,.buddy.cheer .buddy-smile{animation:none;opacity:1}
 .buddy.cheer .buddy-glow{animation:buddy-flare 1.8s cubic-bezier(.22,.8,.28,1)}
-.buddy.cheer .buddy-arcs path{animation-duration:.6s}
+.buddy.cheer .buddy-arcs g{animation-duration:.6s}
 @keyframes buddy-flare{0%{opacity:.55}25%{opacity:1;transform:scale(1.25)}100%{opacity:.6;transform:scale(1)}}
 .buddy-glow{transform-box:fill-box;transform-origin:center}
-@media(prefers-reduced-motion:reduce){.buddy-eyes,.buddy-calm,.buddy-mouth,.buddy-smile,.buddy-arcs path,.buddy-motes circle,.buddy.cheer .buddy-glow{animation:none}.buddy-arcs path{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.buddy-eyes,.buddy-calm,.buddy-mouth,.buddy-smile,.buddy-arcs g,.buddy-motes circle,.buddy.cheer .buddy-glow{animation:none}.buddy-arcs g{opacity:.6}}
 /* Plait buddy: 3D stage */
 .buddy-stage{perspective:640px;display:inline-block}
 .buddy-stage .buddy{transition:transform 240ms cubic-bezier(.22,.8,.28,1);transform-style:preserve-3d;will-change:transform}
