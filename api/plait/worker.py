@@ -16,7 +16,7 @@ Attempts: because attempts are counted at claim, a job that hangs or kills its w
 reclaimed at most MAX_ATTEMPTS times and then ends failed / extractor_error.
 
 Extractors run inline, with no in-process timeout. They must bound their own runtime well
-below LEASE (the model-backed extractor in A4 sets an HTTP timeout on its client). A hung
+below LEASE (the model-backed extractor uses a client with an HTTP timeout and a time budget). A hung
 worker process is recovered by lease reclaim in another process.
 """
 
@@ -28,14 +28,18 @@ from typing import Callable
 
 import psycopg
 
+from plait.extraction.fixture_adapter import FixtureExtractor
 from plait.extraction.router import RoutingExtractor
 from plait.extraction.types import (
     Extractor,
+    SimulatedExtractorUnknownDocument,
     TransientExtractorError,
     UnreadableDocument,
     UnsupportedFormat,
 )
 from plait.extraction.validation import validate_candidates
+from plait.extraction.vision import VisionExtractor
+from plait.model_client import ModelClient, get_model_client
 from plait.settings import Settings, load_env_file
 from plait.storage import FileStore, LocalFileStore
 
@@ -44,6 +48,14 @@ LEASE = timedelta(minutes=10)
 
 # `now` is None in production: every timestamp then comes from the database clock.
 _NOW = "coalesce(%(now)s::timestamptz, now())"
+
+
+def build_extractor(settings: Settings, client: ModelClient | None = None) -> RoutingExtractor:
+    """The format router. With a model credential the visual path reads pages with the model;
+    without one it is the labeled fixture adapter."""
+    client = client if client is not None else get_model_client(settings)
+    visual = VisionExtractor(client, settings.model) if client.has_credential else FixtureExtractor()
+    return RoutingExtractor(visual=visual)
 
 
 def backoff_seconds(attempts: int) -> int:
@@ -146,6 +158,12 @@ def _process_one(conn, job, *, store, extractor, now, after_write) -> None:
     except UnreadableDocument as exc:
         _fail(conn, job_id, claim_id, document_id, attempts, "unreadable_document", str(exc), final=True, now=now)
         return
+    except SimulatedExtractorUnknownDocument as exc:
+        _fail(
+            conn, job_id, claim_id, document_id, attempts, "simulated_extractor_unknown_document", str(exc),
+            final=True, now=now,
+        )
+        return
     except Exception as exc:  # transient, or unexpected: retry with backoff, then give up
         error = f"{type(exc).__name__}: {exc}"
         _fail(
@@ -165,14 +183,14 @@ def _process_one(conn, job, *, store, extractor, now, after_write) -> None:
                 insert into measurement_candidates
                   (document_id, page, line_position, metric_id, document_label, value, comparator,
                    unit, measurement_date, raw_date_text, aggregation, source_text,
-                   extraction_method, model_id, flags)
-                values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                   extraction_method, model_id, flags, simulated)
+                values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 on conflict (document_id, page, line_position) do nothing
                 """,
                 (
                     document_id, c.page, c.line_position, c.metric_id, c.document_label, c.value,
                     c.comparator, c.unit, c.measurement_date, c.raw_date_text, c.aggregation,
-                    c.source_text, c.extraction_method, c.model_id, c.flags,
+                    c.source_text, c.extraction_method, c.model_id, c.flags, c.simulated,
                 ),
             )
     if after_write is not None:
@@ -187,8 +205,8 @@ def _process_one(conn, job, *, store, extractor, now, after_write) -> None:
             return  # lease lost while extracting: the new owner's result stands
         conn.execute(
             "update documents set state = 'ready_for_review', failure_reason = null, attempts = %s, "
-            "notes = %s::jsonb where id = %s",
-            (attempts, psycopg.types.json.Jsonb(notes), document_id),
+            "notes = %s::jsonb, simulated = %s where id = %s",
+            (attempts, psycopg.types.json.Jsonb(notes), result.simulated, document_id),
         )
 
 
@@ -197,16 +215,19 @@ def process_pending_jobs(
     *,
     store: FileStore,
     extractors: Extractor | None = None,
+    model_client: ModelClient | None = None,
     now: datetime | None = None,
     max_jobs: int | None = None,
     after_write: Callable[[], None] | None = None,
 ) -> int:
     """Process due jobs until none are left (or `max_jobs`). Returns how many were processed.
 
-    `extractors` is the extractor to use (default: the format router). `after_write` is a
-    test hook called after candidates are stored and before the state update.
+    `extractors` is the extractor to use (default: the format router built from the process
+    settings and `model_client`, itself defaulting to the configured gateway client or the
+    no-credential stand-in). `after_write` is a test hook called after candidates are stored
+    and before the state update.
     """
-    extractor = extractors or RoutingExtractor()
+    extractor = extractors or build_extractor(Settings.from_env(), model_client)
     done = 0
     with psycopg.connect(database_url, autocommit=True) as conn:
         while max_jobs is None or done < max_jobs:
@@ -226,8 +247,15 @@ def main() -> None:
     load_env_file()
     settings = Settings.from_env()
     store = LocalFileStore(settings.storage_dir)
+    client = get_model_client(settings)
+    if settings.env == "production" and not client.has_credential:
+        raise SystemExit(
+            "PLAIT_ENV=production requires PLAIT_LLM_AUTH_TOKEN: the fixture extractor is demo-only "
+            "and must not process real uploads"
+        )
+    extractor = build_extractor(settings, client)
     while True:
-        count = process_pending_jobs(settings.database_url, store=store)
+        count = process_pending_jobs(settings.database_url, store=store, extractors=extractor)
         if count:
             print(f"processed {count} job(s)", flush=True)
         if args.once:

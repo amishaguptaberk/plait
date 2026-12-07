@@ -116,12 +116,12 @@ def test_non_lab_pdf_fails_unsupported_format(diane_client, store, database_url)
     assert get_candidates(diane_client, doc_id) == []
 
 
-def test_png_fails_unsupported_format_with_a4_note(diane_client, store, database_url):
+def test_unknown_png_without_a_credential_fails_as_simulated_unknown_document(diane_client, store, database_url):
+    # Images now go to the visual path (A4); with no credential only known fixtures are served.
     r = upload(diane_client, data=tiny_png(), name="scan.png", ctype="image/png")
     process_pending_jobs(database_url, store=store)
     doc = diane_client.get(f"/api/documents/{r.json()['id']}").json()
-    assert doc["state"] == "failed" and doc["failure_reason"] == "unsupported_format"
-    assert "A4" in doc["message"]
+    assert doc["state"] == "failed" and doc["failure_reason"] == "simulated_extractor_unknown_document"
 
 
 def test_corrupt_pdf_fails_unreadable_document(diane_client, store, database_url):

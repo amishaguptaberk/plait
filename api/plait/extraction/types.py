@@ -16,6 +16,10 @@ class UnreadableDocument(Exception):
     """The file cannot be opened. Never retried."""
 
 
+class SimulatedExtractorUnknownDocument(Exception):
+    """The labeled fixture adapter was given a file it has no ground truth for. Never retried."""
+
+
 @dataclass(frozen=True)
 class RawCandidate:
     """What an extractor read, as text, before validation. Nothing here is guessed."""
@@ -30,12 +34,14 @@ class RawCandidate:
     source_text: str
     extraction_method: str
     model_id: str | None = None
+    simulated: bool = False
 
 
 @dataclass(frozen=True)
 class ExtractionResult:
     candidates: list[RawCandidate]
     notes: list[str] = field(default_factory=list)
+    simulated: bool = False
 
 
 @dataclass(frozen=True)
@@ -54,6 +60,7 @@ class ValidatedCandidate:
     extraction_method: str
     model_id: str | None
     flags: list[str]
+    simulated: bool = False
 
 
 class Extractor(Protocol):

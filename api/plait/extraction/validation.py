@@ -9,9 +9,9 @@ from datetime import date
 from decimal import Decimal
 
 from plait.extraction.types import RawCandidate, ValidatedCandidate
-from plait.metrics import METRICS, metric_for_label
+from plait.metrics import METRICS, aggregation_for, metric_for_label
 
-_VALUE_RE = re.compile(r"^(<=|>=|<|>)?\s*(\d+(?:\.\d+)?)$")
+_VALUE_RE = re.compile(r"^(<=|>=|<|>)?\s*(-?\d+(?:\.\d+)?)$")
 _ISO_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 _SLASH_RE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
 
@@ -70,11 +70,12 @@ def validate_candidate(raw: RawCandidate) -> tuple[ValidatedCandidate | None, st
             unit=unit,
             measurement_date=measured,
             raw_date_text=raw_date,
-            aggregation="single_value",
+            aggregation=aggregation_for(metric_id),
             source_text=raw.source_text,
             extraction_method=raw.extraction_method,
             model_id=raw.model_id,
-            flags=value_flags + unit_flags + date_flags,
+            flags=value_flags + unit_flags + date_flags + ([] if raw.source_text.strip() else ["no_source_text"]),
+            simulated=raw.simulated,
         ),
         None,
     )

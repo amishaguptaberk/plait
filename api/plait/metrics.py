@@ -13,7 +13,18 @@ METRICS: dict[str, tuple[str, ...]] = {
     "triglycerides": ("mg/dL",),
     "hba1c": ("%",),
     "tsh": ("mIU/L", "uIU/mL"),
+    "body_fat_percent": ("%",),
+    "lean_mass": ("lb", "kg"),
+    "bmd_t_score": ("T-score",),
 }
+
+# Metrics that are one result of a scan rather than a single lab value.
+SCAN_RESULT_METRICS = frozenset({"body_fat_percent", "lean_mass", "bmd_t_score"})
+
+
+def aggregation_for(metric_id: str) -> str:
+    return "scan_result" if metric_id in SCAN_RESULT_METRICS else "single_value"
+
 
 # Printed label (lower-case, whitespace-normalised) -> metric identifier.
 LABEL_ALIASES: dict[str, str] = {
@@ -39,6 +50,12 @@ LABEL_ALIASES: dict[str, str] = {
     "hba1c": "hba1c",
     "hemoglobin a1c": "hba1c",
     "tsh": "tsh",
+    "body fat": "body_fat_percent",
+    "body fat %": "body_fat_percent",
+    "body fat percent": "body_fat_percent",
+    "lean mass": "lean_mass",
+    "total bmd t-score": "bmd_t_score",
+    "bmd t-score": "bmd_t_score",
 }
 
 

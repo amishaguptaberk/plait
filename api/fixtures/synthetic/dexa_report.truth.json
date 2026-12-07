@@ -1,0 +1,59 @@
+{
+  "candidates": [
+    {
+      "aggregation": "scan_result",
+      "comparator": null,
+      "document_label": "Body fat",
+      "extraction_method": "fixture",
+      "flags": [],
+      "line_position": 0,
+      "measurement_date": "2026-10-02",
+      "metric_id": "body_fat_percent",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": null,
+      "review_status": "pending",
+      "simulated": true,
+      "source_text": "Body fat: 34.2 %",
+      "unit": "%",
+      "value": "34.2"
+    },
+    {
+      "aggregation": "scan_result",
+      "comparator": null,
+      "document_label": "Lean mass",
+      "extraction_method": "fixture",
+      "flags": [],
+      "line_position": 1,
+      "measurement_date": "2026-10-02",
+      "metric_id": "lean_mass",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": null,
+      "review_status": "pending",
+      "simulated": true,
+      "source_text": "Lean mass: 98.6 lb",
+      "unit": "lb",
+      "value": "98.6"
+    },
+    {
+      "aggregation": "scan_result",
+      "comparator": null,
+      "document_label": "Total BMD T-score",
+      "extraction_method": "fixture",
+      "flags": [],
+      "line_position": 2,
+      "measurement_date": "2026-10-02",
+      "metric_id": "bmd_t_score",
+      "model_id": null,
+      "page": 1,
+      "raw_date_text": null,
+      "review_status": "pending",
+      "simulated": true,
+      "source_text": "Total BMD T-score: -1.1 T-score",
+      "unit": "T-score",
+      "value": "-1.1"
+    }
+  ],
+  "page_count": 1
+}
