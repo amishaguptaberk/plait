@@ -81,9 +81,9 @@ export function buddy(s,size=150){
  const blobs=PK.map((k,i)=>{const share=raw[i]/tot,r=R*(.5+share*2.1);return `<circle cx="${ox+spots[i][0]*R}" cy="${oy+spots[i][1]*R}" r="${r.toFixed(1)}" fill="${ORB[k]}"/>`}).join('');
  const sparks=[[-14,-18,1.6],[16,-8,1.2],[-6,14,1.1],[20,16,1.4],[2,-26,1]].map(([dx,dy,r])=>`<circle cx="${ox+dx}" cy="${oy+dy}" r="${r}" fill="#fff" opacity=".85"/>`).join('');
  const label=`Plait buddy, level ${buddyLevel(s)}. Its orb blends ${PK.map((k,i)=>`${PIL[k].name} ${Math.round(raw[i]/tot*100)}%`).join(', ')}.`;
- return `<svg class="buddy" width="${size}" height="${size*H/W}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
+ return `<svg class="buddy" onclick="buddyCheer(this)" width="${size}" height="${size*H/W}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
  <defs>
-  <filter id="${id}fur" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <filter id="${id}fur" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
   <filter id="${id}mix" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
   <filter id="${id}glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
   <radialGradient id="${id}body" cx="45%" cy="35%" r="75%"><stop offset="0" stop-color="#F4ECE2"/><stop offset=".7" stop-color="#E6D9C8"/><stop offset="1" stop-color="#D6C6B2"/></radialGradient>
@@ -100,16 +100,25 @@ export function buddy(s,size=150){
   <ellipse cx="100" cy="78" rx="46" ry="40" fill="url(#${id}face)"/>
   <ellipse cx="72" cy="90" rx="9" ry="5.5" fill="#F7B3B8" opacity=".55"/><ellipse cx="128" cy="90" rx="9" ry="5.5" fill="#F7B3B8" opacity=".55"/>
   <g class="buddy-eyes"><circle cx="82" cy="76" r="5.2" fill="#1B1B1B"/><circle cx="118" cy="76" r="5.2" fill="#1B1B1B"/><circle cx="83.6" cy="74.2" r="1.6" fill="#fff"/><circle cx="119.6" cy="74.2" r="1.6" fill="#fff"/></g>
-  <path d="M96 89 q4 3 8 0" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round"/>
+  <g class="buddy-calm" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round"><path d="M75 77 q7 5 14 0"/><path d="M111 77 q7 5 14 0"/></g>
+  <path class="buddy-mouth" d="M96 89 q4 3 8 0" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round"/>
+  <path class="buddy-smile" d="M93 88 q7 6 14 0" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round"/>
   <circle class="buddy-glow" cx="${ox}" cy="${oy}" r="${R+8}" fill="${ORB[PK[raw.indexOf(Math.max(...raw))]]}" filter="url(#${id}glow)" opacity=".55"/>
-  <g clip-path="url(#${id}orb)"><circle cx="${ox}" cy="${oy}" r="${R}" fill="#8F7BE8"/><g class="buddy-swirl" style="transform-origin:${ox}px ${oy}px"><g filter="url(#${id}mix)">${blobs}</g></g><circle cx="${ox}" cy="${oy}" r="${R}" fill="url(#${id}shine)"/>${sparks}</g>
+  <g clip-path="url(#${id}orb)"><circle cx="${ox}" cy="${oy}" r="${R}" fill="#8F7BE8"/><g class="buddy-swirl" style="transform-origin:${ox}px ${oy}px"><g filter="url(#${id}mix)">${blobs}</g></g><circle cx="${ox}" cy="${oy}" r="${R}" fill="url(#${id}shine)"/>${sparks}<g class="buddy-arcs" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="1.1">
+    <path d="M${ox-22} ${oy-6} l7 -5 l5 6 l8 -9 l6 5 l9 -4"/><path class="a2" d="M${ox-18} ${oy+12} l6 3 l7 -6 l6 7 l9 -5 l6 2"/><path class="a3" d="M${ox-4} ${oy-24} l3 8 l-5 6 l6 8 l-3 9"/></g></g>
   <circle cx="${ox}" cy="${oy}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+  <g class="buddy-motes" fill="#fff">${[[-40,-10,1.4,0],[38,-22,1.1,1],[-30,26,1,2],[42,18,1.3,3],[4,-42,1,4]].map(([dx,dy,r,i])=>`<circle cx="${ox+dx}" cy="${oy+dy}" r="${r}" style="animation-delay:${i*.6}s"/>`).join('')}</g>
   <g filter="url(#${id}fur)">
    <path d="M40 132 q-4 44 34 50 q14 2 18 -8 q3 -10 -10 -13 q-18 -4 -20 -30 z" fill="#E3D5C3"/>
    <path d="M160 118 q8 26 -14 34 q-12 4 -16 -5 q-3 -9 8 -13 q10 -4 10 -20 z" fill="#E3D5C3"/>
   </g>
  </g>
 </svg>`}
+// Tap: eyes close into a content smile and the orb flares for a moment.
+export function buddyCheer(svg){
+ svg.classList.remove('cheer');void svg.getBoundingClientRect();svg.classList.add('cheer');
+ clearTimeout(svg._cheer);svg._cheer=setTimeout(()=>svg.classList.remove('cheer'),1800);
+}
 export function buddyCard(s){
  const lv=buddyLevel(s);
  return `<div class="buddy-card">${buddy(s,150)}<div class="buddy-meta"><span class="pill buddy-lv">Level ${lv}</span><p class="xs muted" style="margin:6px 0 0">Your orb blends Move, Mend, Mind and Maintain. Each color grows with its score.</p></div></div>`}
