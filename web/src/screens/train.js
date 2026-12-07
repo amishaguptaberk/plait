@@ -9,18 +9,18 @@ import { pickSv } from './book.js';
 SCR.train=()=>{const w=WOD[S.track],me=S.logged[S.track];
  let lb=w.lb.map((r,i)=>({id:S.track+i,n:r[0],g:r[1],a:r[2],v:r[3],rx:r[4],b:r[5]}));
  if(me)lb.push({id:'me',n:`${S.user.first}${S.user.last?' '+S.user.last[0]+'.':''}`,g:S.user.sex==='Male'?'M':'F',a:S.dd?52:34,v:me.v,rx:me.rx,b:me.b||0,me:true});
- lb=lb.filter(r=>(S.lbg==='all'||r.g===S.lbg)&&(S.lba==='all'||(S.lba==='u35'?r.a<35:S.lba==='35'?r.a>=35&&r.a<45:r.a>=45)));
+ const lbv=S.lbv||'rx';
+ lb=lb.filter(r=>(r.rx!==false)===(lbv==='rx')&&(S.lbg==='all'||r.g===S.lbg)&&(S.lba==='all'||(S.lba==='u35'?r.a<35:S.lba==='35'?r.a>=35&&r.a<45:r.a>=45)));
  const tsec=v=>{const [m,s]=String(v).split(':');return +m*60+(+s)};
  lb.sort((a,b)=>(b.rx-a.rx)||(w.kind==='time'?tsec(a.v)-tsec(b.v):b.v-a.v));
- return `${tbar('Log','',`<button class="iconbtn" onclick="openPRs()" aria-label="PRs">${I('trophy',18)}</button>`)}
+ return `${tbar('Log','',`<button class="iconbtn" onclick="${S.dd?'S.lbView=\'board\';rerender()':'openPRs()'}" aria-label="${S.dd?'Club results':'PRs'}">${I('trophy',18)}</button>`)}
  ${window.dianeLogTop?.()||''}${S.dd&&S.lbView!=='board'?'':`<div class="pad"><div class="seg">${[['strength','Strength'],['engine','Engine']].map(([id,t])=>`<button class="${S.track===id?'on':''}" onclick="S.track='${id}';rerender()">${t}</button>`).join('')}</div></div>
  <div class="sec" style="margin-top:16px"><div class="card strand-surface" style="--accent:var(--move)"><div class="between"><span class="lbl cy">Thu, Nov 12 · ${S.track==='strength'?'Strength':'Engine'} track</span><span class="xs dim">${S.track==='strength'?'60':'45'} min</span></div>
  <p class="h1" style="margin:10px 0 2px">${w.title}</p><p class="xs dim" style="margin:0 0 12px">${w.by}</p>${metricStrip(wodCells(w,me),'openWodDetails()')}<div style="height:14px"></div><div class="wod">${S.dd?w.body.replace(/\nYour 1RM:[^\n]*/,''):w.body}</div>
  <div class="workout-score" style="margin:16px 0 0;padding-top:14px">${me?`<div class="between"><div><div class="lbl">Your score</div><div style="font:700 24px var(--display);margin-top:2px">${me.v}${w.unit?' '+w.unit:''} <span class="pill">${me.rx?'Rx':'Scaled'}</span></div></div><button class="btn sm ghost" onclick="openLog()">Edit</button></div>`:`<button class="btn" onclick="openLog()">${I('plus',18,'#FFFFFF',2.4)} Log my score</button>`}</div></div></div>
- <div class="sec"><div class="between" style="margin-bottom:10px"><span class="lbl">Today's leaderboard · ${w.measure}</span><span class="xs dim">${lb.length} athletes</span></div>
- <div class="chips" style="margin-bottom:8px">${[['all','All'],['F','Women'],['M','Men']].map(([id,t])=>`<button data-choice="gender" class="chip ${S.lbg===id?'on':''}" style="padding:6px 12px;font-size:13px" onclick="S.lbg='${id}';rerender()">${t}</button>`).join('')}${[['all','All ages'],['u35','<35'],['35','35–44'],['45','45+']].map(([id,t])=>`<button data-choice="age" class="chip ${S.lba===id?'on':''}" style="padding:6px 12px;font-size:13px" onclick="S.lba='${id}';rerender()">${t}</button>`).join('')}</div>
- ${whereYouStand(lb,w,me)}
- ${lb.map((r,i)=>{const on=S.bumps[r.id];return `<div class="lb-row ${r.me?'me':''}${S.lbSel===r.id?' sel':''}" data-lb="${r.id}"><span class="rank">${i+1}</span><div class="av" style="${r.me?'background:var(--cy);color:#FFFFFF':''}">${esc(r.n.split(' ').map(x=>x[0]).join(''))}</div><div class="grow"><b style="font:700 14px var(--display)">${esc(r.n)}${r.me?' (you)':''}</b><div class="xs dim">${r.g==='F'?'W':'M'} · ${r.a} · ${r.rx?'Rx':'Scaled'}</div></div><span class="num" style="width:62px;text-align:right">${r.v}${w.unit?' '+w.unit:''}</span>${r.me?`<span class="bump">${I('fist',14)} ${r.b}</span>`:`<button class="bump ${on?'on':''}" data-kudos="${r.id}" onclick="bump('${r.id}',this)" onpointerdown="kudosDown(event,this)" onpointerup="kudosCancel()" onpointerleave="kudosCancel()" onkeydown="kudosKey(event,this)" oncontextmenu="return false" aria-label="Kudos for ${esc(r.n)}${on?'. Hold or press Delete to remove':''}" aria-pressed="${on?'true':'false'}">${I('fist',14)} ${r.b+(on?1:0)}</button>`}</div>`}).join('')}</div>`}
+ <div class="sec"><div class="lb-head"><div class="grow"><b>${w.measure.split(' · ')[0]} · ${lbv==='rx'?'Rx':'Scaled'}</b><span class="xs dim">Today · ${lb.length} ${lb.length===1?'result':'results'}${lbFilterNote()}</span></div><button class="chip lb-filters" onclick="openLbFilters()" aria-haspopup="dialog">${I('plan',14)} Filters</button></div>
+ ${lb.length?'':`<p class="sm muted" style="margin:6px 0 12px">No results for these filters yet.</p>`}
+ ${lb.map((r,i)=>{const on=S.bumps[r.id];return `<div class="lb-row ${r.me?'me':''}"><span class="rank">${i+1}</span><div class="av" style="${r.me?'background:var(--cy);color:#FFFFFF':''}">${esc(r.n.split(' ').map(x=>x[0]).join(''))}</div><div class="grow"><b style="font:700 14px var(--display)">${esc(r.n)}${r.me?' (you)':''}</b><div class="xs dim">${r.g==='F'?'W':'M'} · ${r.a} · ${r.rx?'Rx':'Scaled'}</div></div><span class="num" style="width:62px;text-align:right">${r.v}${w.unit?' '+w.unit:''}</span>${r.me?`<span class="bump">${I('fist',14)} ${r.b}</span>`:`<button class="bump ${on?'on':''}" data-kudos="${r.id}" onclick="bump('${r.id}',this)" onpointerdown="kudosDown(event,this)" onpointerup="kudosCancel()" onpointerleave="kudosCancel()" onkeydown="kudosKey(event,this)" oncontextmenu="return false" aria-label="Kudos for ${esc(r.n)}${on?'. Hold or press Delete to remove':''}" aria-pressed="${on?'true':'false'}">${I('fist',14)} ${r.b+(on?1:0)}</button>`}</div>`}).join('')}</div>`}
  ${S.dd&&S.lbView!=='board'?'<div style="height:26px"></div>':`<div class="sec"><span class="lbl">Community</span><div class="list no-dividers" style="margin-top:4px">${[['CH','Coach Chad','gave Kara M. kudos for a 10 lb squat PR','2h','var(--cy)'],['JW','Jordan W.','hit 100 classes 🎉','5h',''],['PS','Priya S.','completed 4 weeks on plan','Yesterday','']].map(([a,n,t,tm,c])=>`<div class="it"><div class="av" style="${c?'background:var(--cyd);color:var(--cy)':''}">${a}</div><div class="grow sm"><b>${n}</b> <span class="muted">${t}</span><div class="xs dim">${tm}</div></div><button class="bump" aria-pressed="false" aria-label="Kudos for ${n}" onclick="feedBump(this)" onpointerdown="kudosDown(event,this)" onpointerup="kudosCancel()" onpointerleave="kudosCancel()" onkeydown="kudosKey(event,this)" oncontextmenu="return false">${I('fist',14)}</button></div>`).join('')}</div><div style="height:26px"></div></div>`}`};
 // Metric strip: one cell per thing this session actually measured or scheduled.
 // cells: [{icon, value, label, empty}] — a missing value shows as a quiet dash, never a zero.
@@ -44,35 +44,19 @@ export function openWodDetails(){
  openSheet(`<span class="lbl">${w.measure}</span><p class="h2" style="margin:6px 0 12px">${w.title}</p>
   <div class="card list" style="padding:2px 16px">${rows.map(([a,b,src])=>`<div class="it"><div class="grow"><div class="sm" style="font-weight:600">${a}</div><div class="xs dim">Source: ${src}</div></div><span class="sm">${b}</span></div>`).join('')}</div>
   <button class="btn ghost" style="margin-top:14px" onclick="closeSheet();openLog()">${me?'Edit your log':'Log a result'}</button>`)}
-// Where you stand: one dot per comparable entry today. Comparable means the same lift and
-// scoring rule (this track) and the same variation (Rx with Rx, Scaled with Scaled), inside
-// the gender and age filters above. Raw values, no binning: every dot is a real result.
-const tsecs=v=>{const [m,s]=String(v).split(':');return +m*60+(+s)};
-export function whereYouStand(lb,w,me){
- const rx=me?me.rx!==false:true, time=w.kind==='time', val=r=>time?tsecs(r.v):+r.v;
- const pts=lb.filter(r=>(r.rx!==false)===rx&&!Number.isNaN(val(r)));
-  const head=`<div class="wys-head"><span class="xs"><b>${w.measure}</b> · ${rx?'Rx':'Scaled'} · ${pts.length} ${pts.length===1?'result':'results'}</span>${time?'<span class="xs dim">← faster</span>':'<span class="xs dim">heavier →</span>'}</div>`;
- if(!pts.length)return `<div class="wys">${head}<p class="xs dim" style="margin:8px 0 4px">No ${rx?'Rx':'Scaled'} results for these filters yet.</p></div>`;
- const vs=pts.map(val), lo=Math.min(...vs), hi=Math.max(...vs), span=hi-lo;
- const pad=8, x=v=>span?pad+(v-lo)/span*(100-2*pad):50;
- const stack={}, dots=pts.map(r=>{const v=val(r), k=String(v), lvl=(stack[k]=(stack[k]??-1)+1);return {r,v,lvl}});
- const tall=Math.max(...dots.map(d=>d.lvl));
- const fmt=v=>time?`${Math.floor(v/60)}:${String(v%60).padStart(2,'0')}`:`${v}`;
- const mine=dots.find(d=>d.r.me);
- return `<div class="wys">${head}
-  <div class="wys-plot" style="height:${38+tall*14}px">
-   ${dots.map(d=>`<button class="wys-dot${d.r.me?' me':''}${S.lbSel===d.r.id?' sel':''}" style="left:${x(d.v)}%;bottom:${18+d.lvl*14}px" aria-label="${esc(d.r.n)}${d.r.me?' (you)':''}: ${d.r.v}${w.unit?' '+w.unit:''}" aria-pressed="${S.lbSel===d.r.id}" onclick="lbPick('${d.r.id}')"></button>`).join('')}
-   ${mine?`<span class="wys-you" style="left:${x(mine.v)}%;bottom:${30+mine.lvl*14}px">You · ${mine.r.v}${w.unit?' '+w.unit:''}</span>`:''}
-   <span class="wys-axis"></span><span class="wys-tick" style="left:${x(lo)}%">${fmt(lo)}</span>${span?`<span class="wys-tick" style="left:${x(hi)}%">${fmt(hi)}${w.unit?' '+w.unit:''}</span>`:''}
-  </div>
-  ${me?'':`<button class="wys-log" onclick="openLog()">Log a result to see where you land</button>`}</div>`;
-}
-// Tap a dot: its row gets a quiet highlight and scrolls into view if it's off screen.
-export function lbPick(id){
- S.lbSel=S.lbSel===id?null:id;rerender();
- const row=document.querySelector(`[data-lb="${id}"]`);
- if(row&&S.lbSel)row.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-}
+// Club results filters: variation (like with like), gender and age, in one sheet.
+const LBF={v:[['rx','Rx'],['scaled','Scaled']],g:[['all','All'],['F','Women'],['M','Men']],a:[['all','All ages'],['u35','Under 35'],['35','35–44'],['45','45+']]};
+export function lbFilterNote(){const parts=[];if(S.lbg&&S.lbg!=='all')parts.push(S.lbg==='F'?'Women':'Men');if(S.lba&&S.lba!=='all')parts.push(LBF.a.find(x=>x[0]===S.lba)[1]);return parts.length?' · '+parts.join(', '):''}
+export function openLbFilters(){
+ const group=(label,key,opts,cur)=>`<div class="lbl" style="margin:14px 0 8px">${label}</div><div class="chips">${opts.map(([id,t])=>`<button data-choice="${key}" class="chip ${cur===id?'on':''}" onclick="setLbFilter('${key}','${id}')">${t}</button>`).join('')}</div>`;
+ openSheet(`<p class="h2" style="margin-bottom:4px">Filters</p><p class="sm muted" style="margin:0">Results compare the same lift, scoring and variation.</p>
+  ${group('Variation','v',LBF.v,S.lbv||'rx')}${group('Gender','g',LBF.g,S.lbg||'all')}${group('Age','a',LBF.a,S.lba||'all')}
+  <button class="btn" style="margin-top:18px" onclick="closeSheet()">Show results</button>`)}
+export function setLbFilter(k,v){if(k==='v')S.lbv=v;if(k==='g')S.lbg=v;if(k==='a')S.lba=v;rerender();openLbFilters()}
+// Diane's trophy: club results live here, one tap away from her own sessions.
+export function openResultsMenu(){
+ openSheet(`<p class="h2" style="margin-bottom:4px">Results</p><p class="sm muted" style="margin:0 0 14px">You haven’t logged a lift yet, so you don’t appear in club results.</p>
+  <button class="btn" onclick="closeSheet();S.lbView='board';rerender()">${I('trophy',16,'#FFFFFF')} View club results</button>`)}
 // One like per person. The first tap counts it, every tap after that just sends more hearts.
 // Press and hold (or Delete / Backspace) removes the like, quietly, with no hearts.
 const HOLD_MS=450;

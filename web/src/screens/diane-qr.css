@@ -47,17 +47,15 @@
 .dq-tests{display:flex;gap:6px;justify-content:center;margin-top:6px}
 .dq-tests button{font-size:12px;padding:4px 8px;border-radius:999px;border:1px dashed var(--line);color:var(--tx2)}
 
-/* 3D beat: the canvas builds the mark from the scanned code, then the crisp mark and copy take over. */
-.dq-voxels{position:absolute;left:50%;top:50%;width:280px;height:280px;margin:-140px 0 0 -140px;pointer-events:none}
-.dq-success.v3d .dq-mark img{animation:none;opacity:0;transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
-.dq-success.v3d.settle .dq-mark img{opacity:1}
-.dq-success.v3d .dq-copy{animation:none;opacity:0;transform:translateY(6px);transition:opacity 240ms cubic-bezier(.23,1,.32,1) 120ms,transform 240ms cubic-bezier(.23,1,.32,1) 120ms}
-.dq-success.v3d.settle .dq-copy{opacity:1;transform:none}
-.dq-success.v3d .dq-stage{overflow:visible}
+/* Fold: each piece of the P folds shut on its hinge edge, in turn. */
+.dq-success.fold .dq-mark{perspective:320px}
+.dq-success.fold .dq-mark img{transform-origin:var(--o);backface-visibility:hidden;animation:dq-fold 420ms cubic-bezier(.23,1,.32,1) var(--delay,0ms) both}
+.dq-success.fold .dq-copy{animation-delay:720ms}
+@keyframes dq-fold{0%{transform:var(--r0);opacity:0}35%{opacity:1}100%{transform:none;opacity:1}}
 
 @media (prefers-reduced-motion:reduce){
   .dq-corner{transition:none}
-  .dq-disc,.dq-mark img,.dq-copy{animation:none}
+  .dq-disc,.dq-mark img,.dq-copy,.dq-success.fold .dq-mark img{animation:none}
   .dq-success{animation:dq-fade 120ms linear both}
   .dq-success.out{animation:none}
 }

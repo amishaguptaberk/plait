@@ -1,0 +1,36 @@
+/* Guide coachmark: ink box, strand-colored edge, pointer toward the control. It moves
+   between targets by transform (240ms ease-out) and appears with a short scale from its
+   pointer. Reduced motion: no movement, a 120ms fade. */
+#gd-box{position:absolute;left:0;top:0;z-index:70;width:min(276px,calc(100% - 24px));padding:14px 14px 12px;border-radius:16px;background:#171717;color:#fff;box-shadow:0 10px 30px #0003,inset 0 3px 0 var(--c);
+  transition:transform 240ms cubic-bezier(.23,1,.32,1);will-change:transform}
+#gd-box.gd-snap{transition:none}
+#gd-box>*:not(.gd-arrow){opacity:0;transition:opacity .16s ease-out .04s}
+#gd-box.gd-in>*:not(.gd-arrow){opacity:1}
+#gd-box.gd-in{animation:gd-pop .2s cubic-bezier(.23,1,.32,1)}
+@keyframes gd-pop{from{opacity:0;scale:.96}}
+#gd-box p{margin:0;font:500 14px/1.4 var(--body)}
+.gd-title{display:block;font:700 15px/1.3 var(--display);margin-bottom:4px}
+.gd-step{display:block;font:600 11px var(--body);color:#ffffffa6;margin-bottom:4px}
+.gd-arrow{position:absolute;left:var(--ax,28px);top:-6px;width:12px;height:12px;margin-left:-6px;background:#171717;transform:rotate(45deg);border-radius:2px;box-shadow:-1px -1px 0 0 var(--c)}
+#gd-box.above .gd-arrow{top:auto;bottom:-6px;box-shadow:1px 1px 0 0 #171717}
+.gd-acts{display:flex;justify-content:flex-end;gap:6px;margin-top:12px}
+.gd-btn{min-height:40px;padding:0 12px;border-radius:99px;font:600 13px var(--body);color:#fff;transition:transform .16s ease-out}
+.gd-btn.primary{background:#fff;color:#171717;padding:0 16px}
+.gd-btn:active{transform:scale(.97)}
+.gd-btn:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.gd-ring{position:relative;z-index:1;border-radius:14px;box-shadow:0 0 0 3px color-mix(in srgb,var(--tx) 85%,transparent),0 0 0 7px color-mix(in srgb,var(--move) 55%,transparent)!important;transition:box-shadow .2s ease-out}
+@media (prefers-reduced-motion: reduce){
+  #gd-box{transition:none}
+  #gd-box.gd-in{animation:gd-fade .12s ease-out}
+  .gd-btn:active{transform:none}
+}
+@keyframes gd-fade{from{opacity:0}}
+
+/* Guide · softer coachmark: a light card tinted by the strand, not a black box */
+#gd-box{background:color-mix(in srgb,var(--c) 22%,#fff);color:var(--tx);box-shadow:0 8px 24px rgba(23,23,23,.12),0 1px 2px rgba(23,23,23,.08),inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
+#gd-box .gd-arrow{background:color-mix(in srgb,var(--c) 22%,#fff);box-shadow:-1px -1px 0 0 color-mix(in srgb,var(--c) 55%,transparent)}
+#gd-box.above .gd-arrow{box-shadow:1px 1px 0 0 color-mix(in srgb,var(--c) 55%,transparent)}
+.gd-step{color:var(--tx2)}
+.gd-btn{color:var(--tx)}
+.gd-btn.primary{background:var(--tx);color:#fff}
+.gd-ring{box-shadow:0 0 0 2px #fff,0 0 0 4px color-mix(in srgb,var(--move) 85%,#7a5fd0)!important}

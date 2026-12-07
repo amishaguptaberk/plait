@@ -1,0 +1,40 @@
+/* ---------- Diane demo: Elena's Weaver view ---------- */
+.dw-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:18px 20px 6px}
+.dw-top .dn-ask{flex:none}
+.dw-next{display:flex;flex-direction:column;gap:3px;padding:18px}
+.dw-title{font:700 20px/1.2 var(--display);letter-spacing:-.02em;margin-top:2px}
+.dw-req{margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--move) 22%,white)}
+.dw-req.ack{background:var(--s2)}
+.dw-req p{margin:6px 0 0;font:600 15px/1.35 var(--display)}
+.dw-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:#fff}
+.dw-noreq{margin:12px 0 0}
+.dw-acts{display:grid;gap:8px;margin-top:14px}
+.dw-acts .btn[aria-disabled="true"]{opacity:.45}
+.dw-diane{font-weight:600}
+.dw-st.attended{color:var(--good)}
+.dw-st.unconfirmed{color:var(--tx2)}
+.dw-scope{display:flex;gap:6px;align-items:flex-start;margin:14px 2px 28px}
+.dw-context{display:flex;align-items:center;gap:6px;margin:6px 16px 0;padding:9px 12px;border-radius:12px;background:var(--s2);font-size:12px;font-weight:600;text-align:left}
+.dw-context span{margin-left:auto;font-weight:500;color:var(--tx2)}
+.dw-qr{text-align:center}
+.dw-qr .qr-svg{display:block;margin:14px auto 8px;border-radius:12px}
+.dw-qr .btn{margin-top:10px}
+.dw-code{font:700 40px/1 var(--display);letter-spacing:.08em;font-variant-numeric:tabular-nums;margin:22px 0 10px}
+.dw-draft .btn{flex:1}
+
+/* Strand per session: the icon chip in its strand color; badges stay neutral. */
+.dw-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.dw-next{border-top:4px solid color-mix(in srgb,var(--c) 80%,white)}
+.dw-nexthead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.dw-nexthead .dw-ic{width:28px;height:28px}
+.dw-list{padding:2px 12px}
+.dw-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.dw-row:last-child{border-bottom:0}
+.dw-row:disabled{opacity:1;cursor:default}
+.dw-row .grow{min-width:0;display:flex;flex-direction:column}
+.dw-row .grow .xs{margin-top:1px}
+.dw-badge{flex:none;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--s2);color:var(--tx)}
+.dw-note{margin:12px 0 0;color:var(--tx2)}
+.dw-confirmed{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:14px;font-weight:600}
+.dw-nextup{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;text-align:left}
+.dw-nextup b{display:block;font:700 14px var(--display)}

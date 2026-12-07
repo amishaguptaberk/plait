@@ -16,9 +16,12 @@
   <aside class="guide" aria-label="Prototype screens">
     <div class="lock"><img src="/src/assets/plait-mark.png" alt=""><img src="/src/assets/plait-wordmark.png" alt="PLAIT" style="height:20px"></div>
     <h1>Member app prototype</h1>
-    <p>Diane’s demo. All people, records and prices are illustrative.</p>
+    <p class="public-note">Sample experience · fictional members and records.</p>
+    <button class="presenter-toggle" type="button" aria-expanded="false" onclick="togglePresenter()">Presenter controls</button>
+    <div class="presenter-only">
     <div class="grp">Diane’s demo</div>
-    <button class="jump" data-demo-screen="home" onclick="demo('diane')">Start from the beginning <span>Wed, Oct 21</span></button>
+    <button class="jump" onclick="startDiane({entry:true})">Start Diane’s demo <span>Start screen · Sep 28</span></button>
+    <button class="jump" data-demo-screen="home" onclick="demo('diane')">Jump to stage path <span>Wed, Oct 21</span></button>
     <div class="grp">Jump to a screen</div>
     <button class="jump" data-demo-screen="home" onclick="demo('home')">Home <span>Call · Text · week</span></button>
     <button class="jump" data-demo-screen="book" onclick="demo('book')">Book <span>Club schedule</span></button>
@@ -34,11 +37,12 @@
     <a class="jump" style="text-decoration:none" href="https://claude.ai/artifact/KLzqZ5UnhxXFUPgTqfm1YZ" target="_blank" rel="noopener">Staff dashboard <span>Open ↗</span></a>
     <a class="jump" style="text-decoration:none" href="https://claude.ai/artifact/S9evVHp1XBWTzAmBxfFXfQ" target="_blank" rel="noopener">Admin &amp; KPI dashboard <span>Open ↗</span></a>
     <div class="diane-controls" hidden></div>
-    <div class="note">Hours, class schedule, tiers and credit pricing come from the PLAIT menu and training-rooms schedule. Member data is sample. Intake questions are a starter set for the Plait coaching team to review.</div>
+    </div>
+    <div class="note presenter-only">Hours, class schedule, tiers and credit pricing come from the PLAIT menu and training-rooms schedule. Member data is sample. Intake questions are a starter set for the Plait coaching team to review.</div>
   </aside>
   <div class="mobile-demo">
     <span>PLAIT prototype</span>
-    <button class="btn ghost" id="open-demo-menu" type="button" aria-haspopup="dialog">Screens</button>
+    <button class="btn ghost presenter-only" id="open-demo-menu" type="button" aria-haspopup="dialog">Screens</button>
   </div>
   <dialog id="demo-menu" aria-labelledby="demo-menu-title">
     <header><h2 id="demo-menu-title">Prototype screens</h2>

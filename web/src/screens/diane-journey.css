@@ -1,0 +1,31 @@
+.pj-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:var(--s2);transition:transform .16s ease-out}
+.pj-entry:active{transform:scale(.97)}
+.pj-entry b{display:block;font:700 15px var(--display)}
+.pj-entry-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;flex:none}
+.pj-up{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.pj-next{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-width:0}
+.pj-nt{font:700 15px/1.25 var(--display);margin-top:4px}
+.pj-st{margin-top:6px;background:color-mix(in srgb,var(--c) 45%,white)}
+.pj-h{margin:22px 0 10px}
+.pj-mss{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pj-ms{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:16px;min-width:0;background:color-mix(in srgb,var(--c) 30%,white)}
+.pj-ms b{font:700 14px/1.25 var(--display)}
+.pj-ms .xs{color:var(--tx2)}
+.pj-msic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;margin-bottom:6px}
+.pj-msd{margin-top:auto;padding-top:8px;font:600 11px var(--body);color:var(--tx)}
+.pj-ms.ahead{background:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,white),0 0 18px -6px color-mix(in srgb,var(--c) 90%,transparent)}
+.pj-ms.ahead .pj-msic{background:color-mix(in srgb,var(--c) 30%,white)}
+.pj-ms.ahead .pj-msd{color:var(--tx3)}
+.pj-ms.fresh{animation:pj-earn .5s ease-out both}
+@keyframes pj-earn{from{opacity:0;transform:translateY(6px)}}
+.pj-filter{margin-bottom:10px}
+.pj-filter button{font-size:12px}
+.pj-hist{padding:4px 14px}
+.pj-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line,#ececec)}
+.pj-row:last-child{border-bottom:0}
+.pj-row b{display:block;font:600 14px var(--body)}
+.pj-dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.pj-when{flex:none;white-space:nowrap}
+@media (max-width:340px){.pj-up,.pj-mss{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){.pj-entry:active{transform:none}.pj-ms.fresh{animation:pj-fade .12s ease-out both}}
+@keyframes pj-fade{from{opacity:0}}

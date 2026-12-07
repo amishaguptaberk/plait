@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plait · A week that fits Diane</title>
+<meta name="viewport" content="width=1920,height=1080">
+<!-- Film stage: the real app in a phone, with the sources that inform each screen beside it.
+     The film script inside the phone posts {film:'src'|'cap'|'chapter'} messages; nothing on
+     this page invents data. Sample and demo labels stay visible. -->
+<style>
+  :root{--move:#D2B9F5;--mend:#B9F0DC;--mind:#F7C8DC;--maint:#FAF0A6;--tx:#171717;--tx2:#5b5b5b;--line:#e7e5ea}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff;font-family:"DM Sans","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased}
+  .bg{position:absolute;inset:0;background:radial-gradient(900px 700px at 18% 50%,color-mix(in srgb,var(--move) 28%,transparent),transparent 70%),radial-gradient(700px 500px at 92% 12%,color-mix(in srgb,var(--mend) 30%,transparent),transparent 70%),radial-gradient(600px 500px at 85% 95%,color-mix(in srgb,var(--mind) 26%,transparent),transparent 70%),#fbfafc}
+  .phone{position:absolute;left:250px;top:44px;width:468px;height:992px;border-radius:64px;background:#121212;padding:16px;box-shadow:0 40px 80px rgba(23,23,23,.18),0 4px 10px rgba(23,23,23,.12),inset 0 0 0 2px #2a2a2a}
+  .screen{width:436px;height:960px;border-radius:50px;overflow:hidden;background:#fff;position:relative}
+  .screen iframe{border:0;width:390px;height:844px;transform:scale(1.11795);transform-origin:0 0;display:block}
+  .island{position:absolute;left:50%;top:26px;width:116px;height:32px;margin-left:-58px;border-radius:20px;background:#121212;z-index:2}
+  .side{position:absolute;left:860px;top:96px;width:900px;height:888px;display:flex;flex-direction:column}
+  .chapter{font:600 15px/1 inherit;letter-spacing:.02em;color:var(--tx2);display:flex;align-items:center;gap:10px;transition:opacity .3s ease-out}
+  .chapter i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--move))}
+  h1{margin:14px 0 30px;font:700 52px/1.06 inherit;letter-spacing:-.03em;max-width:820px;transition:opacity .3s ease-out}
+  .cards{position:relative;flex:1}
+  .card{position:absolute;left:0;width:620px;padding:22px 24px;border-radius:22px;background:#fff;box-shadow:0 14px 34px rgba(23,23,23,.08),0 1px 2px rgba(23,23,23,.06);opacity:0;transform:translateY(14px);transition:opacity .45s cubic-bezier(.23,1,.32,1),transform .45s cubic-bezier(.23,1,.32,1)}
+  .card.on{opacity:1;transform:none}
+    .src{display:flex;align-items:center;gap:10px;font:600 14px inherit;color:var(--tx2);margin-bottom:12px}
+  .src .dot{width:28px;height:28px;border-radius:9px;background:var(--c);display:grid;place-items:center}
+  .src em{font-style:normal;margin-left:auto;padding:3px 9px;border-radius:99px;background:#f1eff4;font-size:12px;color:var(--tx2)}
+  .big{font:700 30px/1.2 inherit;letter-spacing:-.02em;margin:0}
+  .q{font:500 22px/1.35 inherit;margin:0}
+  .muted{color:var(--tx2);font-size:15px;margin:8px 0 0}
+  .rows{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;align-items:center;gap:12px;font-size:18px}
+  .row b{width:108px;font-weight:600}
+  .row span{color:var(--tx2)}
+  .row.open span{color:var(--tx);font-weight:600}
+  .bars{display:flex;align-items:flex-end;gap:22px;height:150px;margin-top:6px}
+  .bars div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:var(--tx2)}
+  .bars i{width:46px;border-radius:12px 12px 6px 6px;background:color-mix(in srgb,var(--mend) 80%,#1f7a5a 20%);transform-origin:bottom;animation:grow .7s cubic-bezier(.23,1,.32,1) both}
+  .bars b{color:var(--tx);font-size:16px}
+  @keyframes grow{from{transform:scaleY(0)}}
+  .strands{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .strands div{padding:14px;border-radius:16px;background:color-mix(in srgb,var(--c) 55%,white)}
+  .strands b{display:block;font:700 34px/1 inherit}
+  .strands span{font-size:14px;color:var(--tx2)}
+  .note{font:500 19px/1.4 inherit;margin:0;padding-left:14px;border-left:3px solid var(--c)}
+  .cap{position:absolute;left:860px;right:120px;bottom:64px;padding:18px 24px;border-radius:18px;background:rgba(23,23,23,.92);color:#fff;font:500 24px/1.35 inherit;opacity:0;transform:translateY(8px);transition:opacity .25s ease-out,transform .25s ease-out}
+  .cap.on{opacity:1;transform:none}
+  .cap small{display:block;font:700 12px inherit;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
+  .label{position:absolute;left:860px;top:44px;font:500 13px inherit;color:var(--tx2)}
+  .end{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;pointer-events:none;transition:opacity .6s ease-out}
+  .end.on{opacity:1}
+  .end img{height:120px;filter:grayscale(1) brightness(0)}
+  .end p{font:600 26px inherit;margin:0}
+  /* video scale: readable at 1080p */
+  .card{width:720px;padding:28px 30px;border-radius:26px}
+  .src{font-size:17px;margin-bottom:16px}.src .dot{width:32px;height:32px}.src em{font-size:14px;padding:4px 11px}
+  .q{font-size:27px}.big{font-size:38px}.muted{font-size:19px;margin-top:10px}
+  .row{font-size:23px}.row b{width:140px}
+  .strands b{font-size:44px}.strands span{font-size:17px}.strands div{padding:18px}
+  .note{font-size:24px}
+  .bars{height:190px;gap:30px}.bars i{width:58px}.bars b{font-size:20px}.bars div{font-size:17px}
+  .chapter{font-size:18px}h1{font-size:60px}
+  .cap{font-size:28px}.label{font-size:15px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="phone"><div class="screen"><iframe id="app" src="/?film=1&stage=1" title="Plait"></iframe></div></div>
+<div class="side"><div class="chapter" id="chap"><i></i><span></span></div><h1 id="head"></h1><div class="cards" id="cards"></div></div>
+<div class="cap" id="cap"><small></small><span></span></div>
+<div class="end" id="end"><img id="endmark" alt="Plait"><p>One plan built around you.</p></div>
+<script>
+const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const STRAND = { move: 'Move', mend: 'Mend', mind: 'Mind', maint: 'Maintain' };
+const card = (c, src, demo, body, cls = '') => `<div class="card ${cls}" style="--c:var(--${c})"><div class="src"><span class="dot"></span>${esc(src)}${demo ? `<em>${esc(demo)}</em>` : ''}</div>${body}</div>`;
+// One view per source the film reaches. Every value arrives in the message from the app.
+const VIEWS = {
+  intake: d => card('move', 'Diane’s intake · Sep 28', 'Her answers', `<p class="q">Strength familiarity: <b>${d.strength} of 5</b></p><p class="muted">So Plait asked one follow-up:</p><p class="big" style="margin-top:6px">“${esc(d.q)}”</p>`),
+  scores: d => card('maint', 'Assessment · four strands', 'Self-reported + club baseline', `<div class="strands">${['move', 'mend', 'mind', 'maint'].map(k => `<div style="--c:var(--${k})"><b>${d.s[k]}</b><span>${STRAND[k]}</span></div>`).join('')}</div><p class="muted">PLAIT score ${d.s.overall} / 100</p>`),
+  plan: d => card('move', 'Lock in your focus', 'Her order', `<div class="rows">${d.goals.map((g, i) => `<div class="row"><b>#${i + 1}</b><span style="color:var(--tx)">${esc(g)}</span></div>`).join('')}</div><p class="muted">Her starting Plait cites goal #1 on the Move strand.</p>`),
+  calendar: d => card('maint', 'Diane’s week', 'Kept from her routine', `<div class="rows">${d.routine.map(r => `<div class="row"><b>${esc(r.when.split(' · ').slice(-1)[0])}</b><span>${esc(r.name)} · ${esc(r.when.split(' · ').slice(0, -1).join(' · '))}</span></div>`).join('')}</div>${d.pref ? `<p class="muted">She told Plait: “${esc(d.pref)}”</p>` : ''}`),
+  elena: d => card('move', 'Elena’s schedule · Fri, Oct 23', 'Club schedule', `<div class="rows">${d.slots.map(([t, s]) => `<div class="row ${s === 'Open' ? 'open' : ''}"><b>${t}</b><span>${s}</span></div>`).join('')}</div><p class="muted">Thursday 2 PM stays booked until she moves it.</p>`),
+  weaver: () => card('move', 'Elena · Weaver view', 'Coach side', `<p class="q">Elena shows a one-time check-in code for <b>Strength with Diane</b>, Fri 2:30 PM.</p><p class="muted">It works once, for this booking only.</p>`),
+  attendance: d => card('move', 'Club attendance record', 'Verified', `<p class="big">Attended</p><p class="muted">${esc(d.source)} · ${esc(d.at)}</p>`),
+  oura: d => card('mend', 'Oura Ring', 'Oura · Demo', `<div class="bars">${d.nights.map(n => `<div><b>${Math.floor(n.mins / 60)}h ${n.mins % 60}m</b><i style="height:${Math.round(n.mins / 480 * 130)}px"></i>${esc(n.label)}</div>`).join('')}</div>`) + (d.note ? card('mind', 'Your note', d.noteDate, `<p class="note" style="--c:var(--mind)">“${esc(d.note)}”</p>`) : ''),
+  clinician: d => card('mend', 'Clinician note · Sep 24', 'Fictional record', `<p class="note">${esc(d.text)}</p><p class="muted">Linked to her Baseline DXA · Sep 18 · private to her</p>`),
+  memo: d => card('move', 'Verified totals', 'Club check-ins + Elena', `<div class="rows"><div class="row"><b>${d.attended}</b><span>coached sessions attended</span></div><div class="row"><b>${d.attended * 30}</b><span>minutes of strength</span></div><div class="row"><b>${d.first} → ${d.last}</b><span>her weekly confidence rating</span></div></div>`),
+};
+let stack = 0;
+function show(id, data) {
+  const cards = $('#cards');
+  if (!id) { cards.innerHTML = ''; stack = 0; return; }
+  const html = VIEWS[id]?.(data || {}); if (!html) return;
+  const wrap = document.createElement('div'); wrap.innerHTML = html;
+  const items = [...wrap.children];
+  // Keep at most two views up: the newest slides in below the previous one.
+  [...cards.children].slice(0, Math.max(0, cards.children.length - 1)).forEach(el => el.remove());
+  const prev = cards.lastElementChild; if (prev) { prev.style.top = '0px'; prev.style.opacity = '.55'; }
+  let y = prev ? prev.offsetHeight + 22 : 0;
+  if (items.length > 1 && prev) { prev.remove(); y = 0; } // a pair replaces what was there
+  items.forEach(el => { el.style.top = `${y}px`; cards.append(el); y += el.offsetHeight + 24; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on'))); });
+}
+window.addEventListener('message', e => {
+  const m = e.data; if (!m || !m.film) return;
+  if (m.film === 'chapter') { $('#chap').style.setProperty('--c', `var(--${m.c || 'move'})`); $('#chap span').textContent = m.time; $('#head').textContent = m.title; show(null); }
+  if (m.film === 'src') show(m.id, m.data);
+  if (m.film === 'cap') { const c = $('#cap'); if (m.text) { c.querySelector('small').textContent = m.who; c.querySelector('span').textContent = m.text; c.classList.add('on'); } else c.classList.remove('on'); }
+  if (m.film === 'end') { $('#endmark').src = m.mark; $('#end').classList.add('on'); }
+});
+// The recorder talks to the app inside the phone.
+window.__app = () => $('#app').contentWindow;
+</script>
+</body>
+</html>

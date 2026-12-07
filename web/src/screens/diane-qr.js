@@ -6,10 +6,10 @@
  * scan says "Already checked in". Attendance is the one record in S.dd.att.
  */
 import './diane-qr.css';
-import { I, PMARK } from '../lib/icons.js';
+import { I, PIL, PMARK } from '../lib/icons.js';
 import { S } from '../lib/state.js';
 import { closeSheet, esc, openSheet } from '../lib/core.js';
-import { qrMatrix, qrSvg } from '../lib/qr.js';
+import { qrSvg } from '../lib/qr.js';
 import { openQR as memberQR } from './profile.js';
 import { HERO, clock, codeState, friTime, heroMoved, heroTo, recordAttendance, refresh, renderControls, save } from './diane.js';
 
@@ -26,6 +26,11 @@ export function verify(raw) {
   const parts = String(raw || '').split('|');
   if (!String(raw).startsWith(PREFIX) || parts.length !== 6) return { kind: 'invalid', message: 'That isn’t a Plait check-in code.' };
   const [, , booking, member, value] = parts;
+  if (member === MEMBER && booking === window.TUE_ID) {
+    const r = window.verifyTue(value);
+    if (r.ok) { window.redeemTue('qr'); return { ok: true }; }
+    return r;
+  }
   if (member !== MEMBER || booking !== HERO.id) return { kind: 'wrong', message: 'This code is for a different booking. Ask Elena for the code for your session.' };
   if (d.att) return { kind: 'already' };
   const st = codeState();
@@ -39,20 +44,56 @@ export function verify(raw) {
 
 /* ---------- the scanner (Home's QR icon, in Diane's demo) ---------- */
 let scan = null; // { busy, last, lastAt, stream, timer }
+/* ---------- one check-in sheet: code first, Scan QR second ----------
+ * Opened from Home's QR icon, Book (Your next booking, My bookings), and the booking's
+ * details. It names the session above the input. Both paths write the same attendance
+ * record; a wrong or expired code changes nothing; a repeat says Already checked in. */
+let ci = { id: null, typed: '', error: '' };
 export function openQR(trigger) {
   if (!S.dd) { memberQR(trigger); return; }
+  openCheckin();
+}
+export function openCheckin(id) {
+  const d = S.dd, ok = window.dnCheckinable();
+  id = id || ok[0] || null;
+  if (id && id !== ci.id) ci = { id, typed: '', error: '' };
+  if (!id) {
+    openSheet(`<div class="dq-ci"><p class="h2">Check in</p><p class="sm muted" style="margin:4px 0 16px">No session is ready for check-in right now. Check in after your session with Elena ends.</p><button class="btn ghost" onclick="closeSheet()">Close</button></div>`);
+    return;
+  }
+  if (id === HERO.id && d.att || id === window.TUE_ID && d.atts?.[id]) { already(); return; }
+  openSheet(`<div class="dq-ci"><p class="h2">Check in</p><p class="sm" style="margin:4px 0 14px"><b>${window.dnSessionLine(id)}</b></p>
+    <label class="dn-codefield"><span>Check-in code from Elena</span><input id="dq-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" value="${esc(ci.typed)}" aria-describedby="dq-code-err" onkeydown="if(event.key==='Enter')dqConfirm()"></label>
+    <p id="dq-code-err" class="dn-err" role="alert">${esc(ci.error)}</p>
+    <button class="btn" onclick="dqConfirm()">Confirm attendance</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="dqScan()">${I('qr', 16)} Scan QR instead</button></div>`);
+  setTimeout(() => document.getElementById('dq-code')?.focus(), 0);
+}
+export function dqConfirm() {
+  const d = S.dd, id = ci.id, typed = (document.getElementById('dq-code')?.value || '').replace(/\D/g, '');
+  ci.typed = typed;
+  let r;
+  if (typed.length !== 6) r = { message: 'Enter the six digits on Elena’s screen.' };
+  else if (id === HERO.id) r = window.dnRedeemHero(typed);
+  else { r = window.verifyTue(typed); if (r.ok) window.redeemTue('coach_code'); }
+  if (r.kind === 'already') { already(); return; }
+  if (!r.ok) { ci.error = r.message; save(); openCheckin(id); return; }
+  ci = { id: null, typed: '', error: '' };
+  closeSheet(); celebrate();
+}
+export function dqScan(trigger) {
   stopCamera();
   scan = { busy: false, last: '', lastAt: 0, stream: null, timer: null, trigger: document.activeElement };
   const camera = 'BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia;
   openSheet(`<div class="dq-scan">
     <p class="h2" style="text-align:center;margin-bottom:2px">Check in</p>
-    <p class="sm muted" style="text-align:center;margin:0">Scan the code on Elena’s screen</p>
+    <p class="sm muted" style="text-align:center;margin:0">${window.dnCheckinable?.()[0] ? `<b>${window.dnSessionLine(window.dnCheckinable()[0])}</b><br>` : ''}Scan the code on Elena’s screen</p>
     <div class="dq-view" id="dq-view"><video id="dq-video" playsinline muted hidden></video>
       <span class="dq-corner tl"></span><span class="dq-corner tr"></span><span class="dq-corner bl"></span><span class="dq-corner br"></span>
       <span class="dq-aim">${I('qr', 28)}</span></div>
     <p class="dq-status" id="dq-status" role="status" aria-live="polite">Hold steady over the code</p>
     ${camera ? `<button class="btn ghost" id="dq-cam" onclick="dqCamera()">Use camera</button>` : ''}
-    <button class="btn ghost" style="margin-top:8px" onclick="dqClose()">Cancel</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="dqClose();openCheckin()">Enter code instead</button>
   </div>`);
   markPieces(); // warm the mark pieces so the success beat starts on time
 }
@@ -101,7 +142,7 @@ export function dqRead(raw) {
   setTimeout(() => {
     if (!scannerOpen()) return;
     const r = verify(raw);
-    if (r.ok) { stopCamera(); scan = null; closeSheet(); celebrate(raw); return; }
+    if (r.ok) { stopCamera(); scan = null; closeSheet(); celebrate(); return; }
     if (r.kind === 'already') { stopCamera(); scan = null; already(); return; }
     view.classList.remove('locked'); view.classList.add('bad');
     status.textContent = r.message;
@@ -115,7 +156,7 @@ function already() {
   openSheet(`<div class="dq-already" role="status">
     <span class="dq-tick">${I('check', 22)}</span>
     <p class="h2">Already checked in</p>
-    <p class="sm muted" style="margin:4px 0 18px">Strength with Elena · Friday ${friTime()} PM · ${d.att.source === 'qr' ? 'Confirmed by QR check-in' : 'Attendance confirmed'}</p>
+    <p class="sm muted" style="margin:4px 0 18px">${d.phase === 'tue2' && d.atts?.[window.TUE_ID] ? 'Strength with Elena · Tuesday 2 PM · Attendance confirmed' : `Strength with Elena · Friday ${friTime()} PM · ${d.att.source === 'qr' ? 'Confirmed by QR check-in' : 'Attendance confirmed'}`}</p>
     <button class="btn" onclick="closeSheet()">Done</button></div>`);
 }
 
@@ -149,35 +190,55 @@ function markPieces() {
       let sx = 0, sy = 0;
       px.forEach(j => { for (let b = 0; b < 4; b++) out.data[j * 4 + b] = a[j * 4 + b]; sx += j % W; sy += (j / W) | 0; });
       const pc = document.createElement('canvas'); pc.width = W; pc.height = H; pc.getContext('2d').putImageData(out, 0, 0);
-      const cx = sx / px.length / W - 0.5, cy = sy / px.length / H - 0.5, len = Math.hypot(cx, cy) || 1;
-      // Targets for the voxels: a 7px grid over this piece, in mark-image pixels.
-      const pts = px.filter(j => (j % W) % 7 === 3 && ((j / W) | 0) % 7 === 3).map(j => [j % W, (j / W) | 0]);
-      return { url: pc.toDataURL(), dx: (cx / len) * 34, dy: (cy / len) * 34, rot: cx > 0 ? 6 : -6, pts, W, H };
+      const cx = sx / px.length / W - 0.5, cy = sy / px.length / H - 0.5;
+      let x0 = W, y0 = H, x1 = 0, y1 = 0;
+      px.forEach(j => { const x = j % W, y = (j / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+      // Fold order: clockwise from the foot of the stem.
+      const turn = ((Math.atan2(cy, cx) - 2) + Math.PI * 4) % (Math.PI * 2);
+      return { url: pc.toDataURL(), turn, box: [x0 / W, y0 / H, (x1 + 1) / W, (y1 + 1) / H].map(v => +(v * 100).toFixed(1)) };
     });
-  })().catch(() => []);
+  })().then(list => list.sort((a, b) => a.turn - b.turn)).catch(() => []);
   return piecesP;
 }
-async function celebrate(raw) {
+/* The fold: the four pieces of the P fold into place one after another, each hinged on
+ * the edge it shares with the last piece, like paper folding shut. ~0.75s, once per
+ * check-in. Reduced motion shows the finished mark with a fade. */
+const FOLD = [ // per piece, clockwise from the foot of the stem: [hinge edge, delay ms]
+  ['bottom', 0], ['left', 120], ['top', 240], ['right', 360],
+];
+function hinge(edge, [x0, y0, x1, y1]) {
+  if (edge === 'bottom') return [`${(x0 + x1) / 2}% ${y1}%`, 'rotateX(-100deg)'];
+  if (edge === 'top') return [`${(x0 + x1) / 2}% ${y0}%`, 'rotateX(100deg)'];
+  if (edge === 'left') return [`${x0}% ${(y0 + y1) / 2}%`, 'rotateY(100deg)'];
+  return [`${x1}% ${(y0 + y1) / 2}%`, 'rotateY(-100deg)'];
+}
+function foldMark(pieces) {
+  if (!pieces.length) return `<img src="${PMARK}" alt="">`;
+  return pieces.map((p, k) => {
+    const [edge, delay] = FOLD[k] || ['bottom', 0], [o, r] = hinge(edge, p.box);
+    return `<img src="${p.url}" alt="" style="--o:${o};--r0:${r};--delay:${delay}ms">`;
+  }).join('');
+}
+async function celebrate() {
   const pieces = await markPieces();
-  const voxel = !reduced() && pieces.length && raw;
+  const motion = !reduced();
   document.querySelector('.dq-success')?.remove();
   const el = document.createElement('div');
-  el.className = voxel ? 'dq-success v3d' : 'dq-success';
+  el.className = motion ? 'dq-success fold' : 'dq-success';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'dq-title');
   el.innerHTML = `<div class="dq-stage">
-      <span class="dq-disc" aria-hidden="true"></span>${voxel ? '<canvas class="dq-voxels" aria-hidden="true"></canvas>' : ''}
-      <span class="dq-mark" role="img" aria-label="Plait">${pieces.length
-        ? pieces.map((p, i) => `<img src="${p.url}" alt="" style="--dx:${p.dx.toFixed(1)}px;--dy:${p.dy.toFixed(1)}px;--rot:${p.rot}deg;--delay:${i * 70}ms">`).join('')
-        : `<img src="${PMARK}" alt="">`}</span>
+      <span class="dq-disc" aria-hidden="true"></span>
+      <span class="dq-mark" role="img" aria-label="Plait">${foldMark(pieces)}</span>
     </div>
     <div class="dq-copy"><h2 id="dq-title" class="h2">You’re Plaited in.</h2>
       <p class="sm muted">Strength with Elena · Attendance confirmed</p>
       <button class="btn" onclick="dqDone()">Done</button></div>`;
   document.getElementById('scr').append(el);
   save(); renderControls();
-  if (voxel) voxelBeat(el, qrMatrix(raw), pieces);
   el.querySelector('.btn').focus({ preventScroll: true });
 }
+// The six-digit code fallback lands on the same moment.
+export function dqCelebrate() { return celebrate(); }
 export function dqDone() {
   const el = document.querySelector('.dq-success');
   if (!el) return;
@@ -187,97 +248,6 @@ export function dqDone() {
   document.querySelector('#view .topbar button[aria-label="Check in"]')?.focus({ preventScroll: true });
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.dq-success')) dqDone(); });
-
-/* ---------- the 3D beat: the scanned QR becomes voxels that build the mark ----------
- * 0–450ms   the flat code tilts into an isometric plate and each dark module extrudes
- * 450–1050  the voxels lift off and fly into the four pieces of the Plait mark
- * 1050–1450 the view flattens back to front-on and the crisp mark takes over
- * Canvas 2D, one frame loop for ~1.4s. Reduced motion never gets here.
- */
-function bezier(x1, y1, x2, y2) {
-  const at = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
-  return x => {
-    if (x <= 0) return 0; if (x >= 1) return 1;
-    let lo = 0, hi = 1, t = x;
-    for (let i = 0; i < 20; i++) { t = (lo + hi) / 2; if (at(x1, x2, t) < x) lo = t; else hi = t; }
-    return at(y1, y2, t);
-  };
-}
-const EASE_OUT = bezier(0.23, 1, 0.32, 1), EASE_IN_OUT = bezier(0.77, 0, 0.175, 1);
-const clamp01 = v => Math.max(0, Math.min(1, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-
-function voxelBeat(root, matrix, pieces) {
-  const canvas = root.querySelector('.dq-voxels');
-  const size = 280, dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = canvas.height = size * dpr;
-  const g = canvas.getContext('2d');
-  g.scale(dpr, dpr);
-  const N = matrix.length, S = 164 / N;                 // module size on the plate
-  const MW = 88, MH = 119;                               // the crisp mark's size on screen
-  const targets = pieces.flatMap((p, k) => p.pts.map(([u, v]) => ({ x: (u / p.W - 0.5) * MW, y: (v / p.H - 0.5) * MH, k })));
-  const ts = 7 * MW / pieces[0].W;                       // target cell size
-  const cells = [];
-  matrix.forEach((row, r) => row.forEach((on, c) => { if (on) cells.push({ x: (c - (N - 1) / 2) * S, y: (r - (N - 1) / 2) * S }); }));
-  // Pair voxels and targets left to right, so the flight reads as a sweep, not a scramble.
-  cells.sort((a, b) => a.x - b.x || a.y - b.y);
-  targets.sort((a, b) => a.x - b.x || a.y - b.y);
-  const vox = cells.map((c, i) => {
-    const t = targets[Math.floor(i * targets.length / cells.length)];
-    return { ...c, tx: t.x, ty: t.y, k: t.k, d: Math.hypot(c.x, c.y), j: (i * 37) % 80 };
-  });
-  const TOP = '#1f2025', LIGHT = '#6a6176', DARK = '#433c4b', PLATE = '#ffffff', PLATE_SIDE = '#e4d8f3';
-
-  function project(x, y, z, tilt) {
-    const rz = tilt * Math.PI / 4, p = tilt * Math.PI * 55 / 180;
-    const X = x * Math.cos(rz) - y * Math.sin(rz), Y = x * Math.sin(rz) + y * Math.cos(rz);
-    return [size / 2 + X, size / 2 + Y * Math.cos(p) - z * Math.sin(p), Y + z];
-  }
-  function poly(pts, fill) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = fill; g.fill(); }
-  function box(x, y, z, half, h, tilt, top, light, dark) {
-    const c = [[-half, -half], [half, -half], [half, half], [-half, half]];
-    const lo = c.map(([a, b]) => project(x + a, y + b, z, tilt)), hi = c.map(([a, b]) => project(x + a, y + b, z + h, tilt));
-    if (h > 0.2 && tilt > 0.02) {
-      for (let i = 0; i < 4; i++) {
-        const a = i, b = (i + 1) % 4;
-        // A side faces the viewer when its edge runs left to right on screen.
-        if (lo[b][0] - lo[a][0] > 0.01) poly([lo[a], lo[b], hi[b], hi[a]], (i % 2) ? dark : light);
-      }
-    }
-    poly(hi, top);
-  }
-
-  const start = performance.now();
-  let settled = false;
-  function frame(now) {
-    if (!root.isConnected) return;
-    const t = now - start;
-    const tilt = t < 450 ? EASE_OUT(t / 450) : t < 1050 ? 1 : 1 - EASE_IN_OUT(clamp01((t - 1050) / 300));
-    g.clearRect(0, 0, size, size);
-    g.globalAlpha = t < 1330 ? 1 : 1 - clamp01((t - 1330) / 120);
-    // The plate the code sits on, fading out as the voxels leave it.
-    const plateA = 1 - clamp01((t - 450) / 300);
-    if (plateA > 0) {
-      g.save(); g.globalAlpha *= plateA;
-      box(0, 0, -6, (N / 2 + 1.5) * S, 6, tilt, PLATE, PLATE_SIDE, '#cfbfe6');
-      g.restore();
-    }
-    const list = vox.map(v => {
-      const rise = EASE_OUT(clamp01((t - Math.min(150, v.d * 2)) / 300));
-      const fly = EASE_IN_OUT(clamp01((t - 450 - v.k * 60 - v.j) / 520));
-      const flat = clamp01((t - 1050) / 300);
-      const half = lerp(S, ts, fly) * 0.46;
-      const h = lerp(S * 1.5, ts * 1.1, fly) * rise * (1 - EASE_IN_OUT(flat));
-      return { x: lerp(v.x, v.tx, fly), y: lerp(v.y, v.ty, fly), z: Math.sin(Math.PI * fly) * 36, half, h };
-    });
-    list.sort((a, b) => project(a.x, a.y, a.z, tilt)[2] - project(b.x, b.y, b.z, tilt)[2]);
-    list.forEach(v => box(v.x, v.y, v.z, v.half, v.h, tilt, TOP, LIGHT, DARK));
-    if (!settled && t >= 1300) { settled = true; root.classList.add('settle'); }
-    if (t < 1450) requestAnimationFrame(frame);
-    else canvas.remove();
-  }
-  requestAnimationFrame(frame);
-}
 
 /* ---------- Elena's coach view: the QR, and the presenter's fallback ---------- */
 export function dnQrCoach() {
@@ -301,9 +271,36 @@ export function dqSimulate(kind) {
   if (!d) return;
   const c = d.code;
   let raw = c ? payloadFor(c) : 'not-a-plait-code';
+  if (d.phase === 'tue2' && d.tcode) { raw = window.tuePayload(d.tcode); if (d.role === 'weaver') window.dnRole('member'); }
   if (kind === 'wrong') raw = `${PREFIX}strength-w5-1|${MEMBER}|${c?.value || '000000'}|${c?.n || 0}`;
   if (kind === 'old') raw = `${PREFIX}${HERO.id}|${MEMBER}|${String((+(c?.value || 0) + 1) % 1e6).padStart(6, '0')}|${(c?.n || 0) + 1}`;
   document.getElementById('demo-menu')?.open && document.getElementById('demo-menu').close();
-  if (!scannerOpen()) { openQR(); setTimeout(() => dqRead(raw), reduced() ? 150 : 700); }
+  if (!scannerOpen()) { dqScan(); setTimeout(() => dqRead(raw), reduced() ? 150 : 700); }
   else dqRead(raw);
+}
+
+/* The mark in its signature colors: each of the four pieces takes one strand's color,
+ * clockwise from the foot of the stem (Move, Mend, Mind, Maintain). Built once from the
+ * same pieces the fold uses; until it's ready the plain mark stands in. */
+let colorP = null, colorURL = null, colorPieces = null, piecesReady = null;
+markPieces().then(p => { piecesReady = p.length ? p : null; }); // black pieces for the Memo fold
+export function markColor() {
+  if (colorP) return colorP;
+  colorP = markPieces().then(async pieces => {
+    if (pieces.length < 4) return PMARK;
+    const imgs = await Promise.all(pieces.map(p => { const i = new Image(); i.src = p.url; return i.decode().then(() => i); }));
+    const W = imgs[0].naturalWidth, H = imgs[0].naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d');
+    const cols = ['move', 'mend', 'mind', 'maint'].map(k => getComputedStyle(document.documentElement).getPropertyValue(`--${k}`).trim() || PIL[k].c);
+    colorPieces = imgs.map((im, k) => { tg.clearRect(0, 0, W, H); tg.globalCompositeOperation = 'source-over'; tg.drawImage(im, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = cols[k % 4]; tg.fillRect(0, 0, W, H); g.drawImage(t, 0, 0); return { url: t.toDataURL(), box: pieces[k].box }; });
+    return (colorURL = c.toDataURL());
+  }).catch(() => PMARK);
+  return colorP;
+}
+// The mark stays black (brand ink); the strand colors belong to content, not the logo.
+export const plaitMarkColor = (size = 30) => `<span class="pl-mark pl-color" style="width:${size}px;height:${size}px" aria-hidden="true"><img src="${PMARK}" alt=""></span>`;
+// The colored pieces, each folding shut on its hinge in turn (the Memo's Plaited-in beat).
+export function foldMarkColor() {
+  if (!piecesReady) return `<img src="${PMARK}" alt="">`;
+  return piecesReady.map((p, k) => { const [edge, delay] = FOLD[k] || ['bottom', 0], [o, r] = hinge(edge, p.box); return `<img src="${p.url}" alt="" style="--o:${o};--r0:${r};--delay:${delay}ms">`; }).join('');
 }

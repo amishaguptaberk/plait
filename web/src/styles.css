@@ -117,8 +117,15 @@ input,textarea{font:inherit;color:var(--tx)}
 .prog>i{display:block;height:100%;background:var(--cy);border-radius:2px;transition:width .3s}
 .field{display:block;margin-bottom:14px}
 .field span{display:block;font:700 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:6px}
-.field input,.field textarea{width:100%;height:48px;border-radius:12px;border:0;background:var(--s2);padding:0 14px;outline:none}
-.field input:focus,.field textarea:focus{border-color:var(--cy)}
+.field input,.field textarea,.field select{display:block;width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1.5px solid transparent;background-color:var(--s2);padding:0 14px;font:inherit;font-size:16px;color:var(--tx);outline:none;transition:border-color 160ms ease-out,box-shadow 160ms ease-out}
+.field textarea{padding:12px 14px;line-height:1.45;resize:vertical}
+/* Selects match the text fields; the native picker still opens on phones. */
+.field select{-webkit-appearance:none;appearance:none;padding-right:42px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+/* One Plait focus ring for every field: ink border plus a soft lavender halo. */
+.field input:focus-visible,.field textarea:focus-visible,.field select:focus-visible,.di-editin:focus-visible{outline:none;border-color:var(--tx);box-shadow:0 0 0 3px color-mix(in srgb,var(--move) 55%,transparent)}
+.field[aria-invalid="true"] input,.field[aria-invalid="true"] select{border-color:var(--warn,#b3261e)}
+.field .field-err{display:block;margin-top:6px;font:500 12px/1.35 var(--body);letter-spacing:0;text-transform:none;color:var(--warn,#b3261e)}
 .seg{position:relative;display:flex;isolation:isolate;background:var(--s2);border-radius:999px;padding:4px;gap:4px}
 .seg button{position:relative;z-index:1;flex:1;min-width:0;min-height:36px;border-radius:999px;padding:6px 8px;font:600 13px/1.25 var(--body);color:var(--tx2);transition:color 180ms ease-out}
 .seg button.on{background:var(--tx);color:var(--bg)}
@@ -214,7 +221,7 @@ body{font-size:16px}
 .pill.strand-badge{background:var(--strand);color:var(--tx);font:650 13px var(--body);text-transform:none;letter-spacing:0;padding:4px 8px;border-radius:8px}
 .toast svg{color:var(--tx);stroke:currentColor}
 .braid{filter:grayscale(1);opacity:.24}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--tx);outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--tx);outline-offset:3px}
 @media(max-width:760px){.phone{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
@@ -406,7 +413,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .fluid-switch:active i{border-radius:45%}
 .check{background:#fff;transition:background-color 165ms,border-color 165ms}
 .check svg{color:white;transform:scale(.35);opacity:0;transition:transform 155ms,opacity 115ms}
-.check.on svg{transform:scale(1);opacity:1;transition:transform 285ms cubic-bezier(.25,1.65,.45,1) 40ms,opacity 120ms 40ms}
+.check.on svg{transform:scale(1);opacity:1;transition:transform 285ms cubic-bezier(.23,1,.32,1) 40ms,opacity 120ms 40ms}
 .check path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 160ms}
 .check.on path{stroke-dashoffset:0;transition:stroke-dashoffset 210ms 42ms}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -641,3 +648,103 @@ button.card:active{transform:scale(.98)}
 @media (prefers-reduced-motion: reduce){.mstrip:active{transform:none}.mstrip-cell.fresh b{animation:none}}
 .mstrip[data-n="2"]{grid-template-columns:repeat(2,1fr)}
 .mstrip[data-n="4"]{grid-template-columns:repeat(2,1fr)}
+
+/* Book: quieter schedule */
+.bk-nextcard{margin:4px 0 4px;padding:12px 14px}
+.bk-next{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px}
+.bk-next b{display:block;font:600 15px var(--body)}
+.bk-chips{padding:12px 20px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.bk-chips::-webkit-scrollbar{display:none}
+.bk-chips .chip{padding:6px 12px;font-size:13px;flex:none}
+.bk-filterbtn{margin-left:auto;gap:4px}
+.bk-row{align-items:center}
+.bk-row .grow{display:flex;flex-direction:column;gap:1px;min-width:0}
+.bk-time{width:64px;flex:none;display:flex;flex-direction:column}
+.bk-time b{font-size:14px}
+.bk-time span{font-size:12px;color:var(--tx3)}
+.bk-sub{display:block}
+.bk-mine{width:100%;text-align:left;background:var(--s1);border-radius:14px;padding:12px!important}
+.bk-empty{padding:12px 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.bk-filters .it{width:100%;text-align:left;border-radius:12px}
+
+/* Club results: compact header */
+.lb-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.lb-head b{display:block;font:600 15px var(--body)}
+.lb-head .xs{display:block}
+.lb-filters{padding:6px 12px;font-size:13px;gap:4px;flex:none}
+.lb-back{display:inline-flex;align-items:center;gap:4px}
+
+/* Public visitors see the app and a quiet sample note; presenters open the controls. */
+body:not(.presenter) .presenter-only{display:none!important}
+.presenter-toggle{margin:0 0 14px;font-size:12px;color:var(--tx3);text-decoration:underline;text-underline-offset:2px}
+body.presenter .presenter-toggle{color:var(--tx2)}
+.public-note{font-size:12px;color:var(--tx3)}
+
+/* Book · compact club timetable (on the earlier Book baseline: icon strand tabs with a soft
+   capsule, quiet circular days, filled Book buttons) */
+.bk-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px 2px}
+.bk-club{display:inline-flex;align-items:center;gap:4px;min-height:40px;font:600 15px var(--body);color:var(--tx)}
+.bk-mine-btn{min-height:36px;padding:0 12px;border-radius:99px;background:var(--s2);font:600 13px var(--body);flex:none}
+.bk-week{padding-top:12px}
+.bk-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 2px}
+.bk-dayword{font:600 15px var(--body)}
+.bk-filter{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:var(--s2);font:600 13px var(--body)}
+.bk-filter.on{background:var(--tx);color:var(--bg)}
+.bk-list{padding:0 20px}
+.bk-row2{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 0;text-align:left}
+.bk-row2+.bk-row2::before{content:"";position:absolute;top:0;left:74px;right:0;height:1px;background:color-mix(in srgb,var(--tx) 8%,transparent)}
+.bk-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;min-height:44px}
+.bk-t2{width:64px;flex:none;font:600 13px/1.25 var(--body);color:var(--tx);font-variant-numeric:tabular-nums}
+.bk-row2 .grow{display:flex;flex-direction:column;min-width:0}
+.bk-row2 b{font:700 15px var(--display)}
+.bk-row2 .grow>span{font:500 12px/1.35 var(--body);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-act{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.bk-book{min-width:68px}
+.bk-wait{min-height:36px;padding:0 12px;border-radius:99px;font:600 12px var(--body);color:var(--tx2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 18%,transparent)}
+.bk-row2.full b{color:var(--tx2)}
+.bk-avail{font:600 11px var(--body);color:var(--warn,#a35a00)}
+.bk-booked{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border-radius:99px;background:color-mix(in srgb,var(--move) 45%,white);font:600 12px var(--body);color:var(--tx)}
+.bk-minerow{background:color-mix(in srgb,var(--move) 18%,white);border-radius:14px;margin:4px -10px;padding:10px;width:calc(100% + 20px)}
+.bk-minerow::before,.bk-minerow+.bk-row2::before{display:none}
+.bk-sec{margin:22px 20px 2px}
+.bk-sheet .bk-fopts{display:flex;flex-direction:column;margin-top:8px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line,#e6e6e6)}
+.bk-fopt{display:grid;grid-template-columns:18px 1fr;column-gap:12px;align-items:center;min-height:50px;padding:8px 14px;text-align:left}
+.bk-fopt+.bk-fopt{border-top:1px solid var(--line,#e6e6e6)}
+.bk-fopt b{font:600 15px var(--body)}
+.bk-fopt>span.xs{grid-column:2}
+.bk-fopt.on{background:color-mix(in srgb,var(--move) 22%,white)}
+.bk-fopt.on .dn-radio{box-shadow:inset 0 0 0 5px var(--tx)}
+@media (max-width:340px){.bk-t2{width:58px}.bk-row2+.bk-row2::before{left:68px}.bk-line,.bk-bar,.bk-list{padding-left:16px;padding-right:16px}}
+.bk-act{flex-direction:row;align-items:center;gap:8px}
+.bk-avail{white-space:nowrap}
+.bk-proof{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font:600 11px var(--body);color:var(--tx)}
+.bk-proof em{font-style:normal;font-weight:500;color:var(--tx3)}
+.bk-signal{display:flex;align-items:center;gap:6px;margin:4px 20px 0;font:500 12px var(--body);color:var(--tx2)}
+.bk-comm{padding:14px 16px}
+.bk-rating{display:flex;align-items:baseline;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#e6e6e6)}
+.bk-rating b{font:700 18px var(--display)}
+.bk-likes{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.bk-friends{display:flex;align-items:center;gap:8px;margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--move) 18%,white)}
+.bk-friends .av{width:30px;height:30px;font-size:11px;flex:none}
+.bk-friends .av+.av{margin-left:-14px;box-shadow:0 0 0 2px #fff}
+@media (max-width:340px){.bk-signal{margin-left:16px;margin-right:16px}}
+
+/* ---------- Density pass (shared) ----------
+   Calmer rhythm across Home, Book, Plan, Profile and My care: smaller visible controls that
+   keep a 44px hit area, cards that don't over-pad, one step down on page titles. The
+   largest type and motion stay with the assessment reveal and the Memo. */
+.card{padding:14px;border-radius:16px}
+.h1{font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.h2{font-size:19px}
+.sec{margin-top:22px}
+.btn{min-height:44px;padding:8px 14px}
+.btn.sm{min-height:32px;padding:5px 12px;font-size:13px}
+.chip{padding:7px 12px;font-size:13px}
+.list .it{padding:12px 0}
+.list .it+.it{margin-top:0}
+.btn.sm,.chip,.dn-link,.dn-src-chip,.dn-rx,.link.xs{position:relative}
+.btn.sm::after,.chip::after,.dn-link::after,.dn-src-chip::after,.dn-rx::after,.link.xs::after{content:"";position:absolute;inset:-7px -2px;border-radius:inherit}
+.topbar{min-height:44px;padding-top:6px}
+.link,.dn-wkbtn{position:relative}
+.link::after,.dn-wkbtn::after{content:"";position:absolute;inset:-10px -6px;border-radius:8px}
+.link.xs::after{inset:-14px -6px}

@@ -60,8 +60,7 @@ backed by the updated record. Approving twice never acts twice.
 
 ## Run locally
 
-The live site runs a newer build of Diane's demo than this branch, so use the link above for the
-full walkthrough. Locally, `web/` runs the member app prototype on sample data.
+`web/` is the app deployed at the link above, and it runs the same Diane demo locally.
 
 ### Frontend
 
@@ -75,8 +74,11 @@ npm run build     # static build in web/dist
 npm run preview   # serve the build
 ```
 
-The prototype runs on sample data and does not need the backend. The dev server proxies `/api`
-to `PLAIT_API_PROXY_TARGET` (default `http://localhost:8000`) for when the API below is running.
+The demo runs on sample data and does not need the backend. The live model step reads
+`PLAIT_LLM_AUTH_TOKEN` and `PLAIT_MODEL` from `.env.local` at the repo root; without them it uses
+the scripted path. On Vercel the same step runs as the function in `web/api/agent.js` with those
+variables set on the project. Other `/api` requests are proxied to `PLAIT_API_PROXY_TARGET`
+(default `http://localhost:8000`) for when the API below is running.
 
 ### Backend (optional)
 

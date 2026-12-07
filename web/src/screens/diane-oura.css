@@ -1,0 +1,55 @@
+/* ---------- Oura · Demo, schedule sources, My care ---------- */
+.oura-card{max-width:340px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mend) 60%,white)}
+.oura-use{display:flex;align-items:center;gap:8px;font-size:13px}
+.oura-importing{display:flex;align-items:center;gap:8px;margin:8px 0 2px}
+.oura-chart{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 6px}
+.oura-bar{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;font-size:12px;transition:background-color 160ms ease-out,transform 160ms cubic-bezier(.23,1,.32,1)}
+.oura-bar:active{transform:scale(.97)}
+.oura-bar.on{background:color-mix(in srgb,var(--mend) 30%,white);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mend) 80%,black 10%)}
+.oura-col{position:relative;width:22px;height:64px;border-radius:6px;background:rgba(0,0,0,.05);overflow:hidden}
+.oura-col i{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:6px;background:color-mix(in srgb,var(--mend) 85%,black 12%);transform-origin:bottom;transform:scaleY(var(--h))}
+.oura-chart.fresh .oura-col i{animation:oura-grow 500ms cubic-bezier(.23,1,.32,1) both}
+.oura-chart.fresh .oura-bar:nth-child(2) .oura-col i{animation-delay:60ms}
+.oura-chart.fresh .oura-bar:nth-child(3) .oura-col i{animation-delay:120ms}
+@keyframes oura-grow{from{transform:scaleY(0)}}
+.oura-bar b{font:700 13px var(--display);font-variant-numeric:tabular-nums}
+.oura-detail{display:grid;gap:8px;margin-top:6px;animation:dn-workin 240ms cubic-bezier(.23,1,.32,1) both}
+.oura-src{display:flex;flex-direction:column;padding:8px 10px;border-radius:10px;background:var(--s2)}
+.oura-src b{font:700 16px var(--display)}
+.oura-src span{font-size:12px;color:var(--tx2)}
+.oura-note{padding:8px 10px;border-radius:10px;border:1.5px dashed var(--line)}
+.oura-note p{margin:4px 0 2px;font-size:14px}
+.oura-hint{margin:4px 2px 0}
+.oura-gone{margin:4px 2px}
+/* the two source cards, connected */
+.dn-sched{display:grid;grid-template-columns:1fr 14px 1fr;align-items:stretch;gap:0;font-size:12px}
+.dn-schedcol{padding:8px 10px;border-radius:10px;background:var(--s2)}
+.dn-schedcol p{margin:4px 0 0;line-height:1.35}
+.dn-schedcol p.out{opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}
+.dn-schedcol p.pick{font-weight:600;background:#fff;border-radius:6px;padding:2px 4px;margin-left:-4px;box-shadow:inset 0 0 0 1.5px var(--tx);animation:dn-pick 300ms cubic-bezier(.23,1,.32,1) both}
+@keyframes dn-pick{from{opacity:0;transform:translateX(-4px)}}
+.dn-schedlink{align-self:center;height:2px;background:var(--line)}
+.dn-schedcard{max-width:340px}
+.dn-call .dn-callcard .dn-sched{margin-top:10px;text-align:left}
+.dn-call .dn-callcard{display:block;padding:0;background:none}
+/* the visit slides into Monday */
+.dn-dayrow.dn-insert{animation:dn-insert 320ms cubic-bezier(.23,1,.32,1) both;outline:2px solid var(--tx);outline-offset:4px;border-radius:10px}
+@keyframes dn-insert{from{opacity:0;transform:translateY(-8px)}}
+/* My care */
+.care-prov{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.care-row{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--s2);text-align:left}
+.care-row b{display:block;font:600 14px var(--display)}
+.care-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px}
+.care-prov.dn-flash{outline:2px solid var(--tx);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  .oura-chart.fresh .oura-col i,.oura-detail,.dn-schedcol p.pick,.dn-dayrow.dn-insert{animation:dn-fadeonly 120ms linear both}
+  .oura-bar:active{transform:none}
+}
+
+.care-req{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--s2)}
+.care-steps{display:flex;gap:6px;list-style:none;margin:8px 0 4px;padding:0;font-size:11px;font-weight:600;color:var(--tx3)}
+.care-steps li{flex:1;padding-top:6px;border-top:3px solid var(--line)}
+.care-steps li.done{color:var(--tx);border-top-color:var(--tx)}
+.care-ins .dn-set b{text-align:right}
+.care-steps li.now{color:var(--tx);border-top-color:color-mix(in srgb,var(--mend) 80%,#171717)}
+.care-opts{display:flex;flex-wrap:wrap;gap:8px}

@@ -1,0 +1,129 @@
+/* Plait Memo · four full-screen scenes. Type scales with the phone width (container units),
+   so the largest number and the longest reply fit at 320px. Motion: transform and opacity
+   only, ease-out; reduced motion lands every scene finished. */
+#dn-memo.mx{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-start;container-type:inline-size;padding:14px 22px 18px;--fg:#171717;--fg2:#3d3d3d;background:var(--bg);color:var(--fg);transition:background-color .4s ease-out,color .4s ease-out;animation:mx-in .24s ease-out both}
+#dn-memo.mx.s1{background:#3a1d36;--fg:#fbf3f7;--fg2:#d9c3d2;color:var(--fg)}
+#dn-memo.mx.s2{background:color-mix(in srgb,var(--move) 78%,white)}
+#dn-memo.mx.s3{background:#151515;--fg:#fafafa;--fg2:#bdbdbd;color:var(--fg)}
+#dn-memo.mx.s4{background:color-mix(in srgb,var(--mind) 80%,white)}
+@keyframes mx-in{from{opacity:0}}
+.mx-top{display:flex;flex-direction:column;gap:10px;flex:none}
+.mx-bars{display:flex;gap:5px}
+.mx-bars i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden;position:relative}
+.mx-bars i.done{background:var(--fg)}
+.mx-bars i.now::after{content:"";position:absolute;inset:0;background:var(--fg);transform-origin:left;animation:mx-bar var(--d) linear both}
+#dn-memo.final .mx-bars i.now::after{animation:none}
+@keyframes mx-bar{from{transform:scaleX(0)}}
+.mx-ctl{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.mx-sound{min-height:36px;padding:0 12px;border-radius:99px;font:600 12px var(--body);color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.mx-close{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.mx-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;cursor:pointer;overflow:hidden}
+.mx-nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px}
+.mx-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;font:600 14px var(--body);color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent);transition:transform .16s ease-out}
+.mx-btn.next{background:var(--fg);color:color-mix(in srgb,var(--fg) 0%,#fff);}
+.s1 .mx-btn.next,.s3 .mx-btn.next{color:#171717}
+.s2 .mx-btn.next,.s4 .mx-btn.next{color:#fff}
+.mx-btn:active{transform:scale(.97)}
+.mx-btn:disabled{opacity:.35}
+.mx-chev svg{transform:rotate(180deg)}
+.mx-count{font:600 12px var(--body);color:var(--fg2)}
+.mx-btn:focus-visible,.mx-close:focus-visible,.mx-sound:focus-visible,.ms-cta:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+.ms{display:flex;flex-direction:column}
+.ms-head{font:700 clamp(28px,10.5cqw,44px)/1.04 var(--body);letter-spacing:-.035em;margin:0 0 24px}
+.ms-src{font:500 12px var(--body);color:var(--fg2);margin:10px 0 0}
+.num{font-variant-numeric:tabular-nums}
+
+/* 1 · her words, a beat, the rating */
+.ms-hi{font:700 clamp(40px,15cqw,64px)/1 var(--body);letter-spacing:-.04em;margin:0 0 26px}
+.ms-quote{font:500 clamp(24px,8.6cqw,34px)/1.18 var(--body);letter-spacing:-.02em;margin:0}
+.ms-quote span{display:inline-block;animation:ms-word .42s cubic-bezier(.23,1,.32,1) calc(.35s + var(--k) * 85ms) both}
+@keyframes ms-word{from{opacity:0;transform:translateY(.4em)}}
+.ms-cite{font:500 12px var(--body);color:var(--fg2);margin:12px 0 0;animation:ms-fade .3s ease-out 1.4s both}
+.ms-rate{display:flex;align-items:center;gap:16px;margin-top:40px;padding-top:22px;border-top:1px solid color-mix(in srgb,var(--fg) 20%,transparent);animation:ms-rise .5s cubic-bezier(.23,1,.32,1) 2.2s both}
+.ms-ratenum{font:700 clamp(56px,22cqw,88px)/.9 var(--body);letter-spacing:-.04em}
+.ms-ratenum small{font-size:.32em;color:var(--fg2);letter-spacing:0;margin-left:2px}
+.ms-ratelbl{font:600 15px/1.3 var(--body)}
+.ms-ratelbl span{font-weight:500;font-size:12px;color:var(--fg2)}
+@keyframes ms-fade{from{opacity:0}}
+@keyframes ms-rise{from{opacity:0;transform:translateY(14px)}}
+
+/* 2 · calendar entries with the strand woven between, then the minutes take over */
+.ms-2{position:relative;flex:1;justify-content:center}
+.ms-cal{animation:ms-out .4s ease-in 2s both}
+@keyframes ms-out{to{opacity:0;transform:translateY(-18px) scale(.98)}}
+.ms-entry{position:relative;display:grid;grid-template-columns:6px 1fr;column-gap:12px;padding:12px 14px;border-radius:14px;background:#fff;animation:ms-lay .45s cubic-bezier(.23,1,.32,1) calc(.2s + var(--k) * .28s) both}
+.ms-entry b{font:700 16px var(--body)}
+.ms-entry span:last-child{grid-column:2;font:500 12px var(--body);color:#555}
+.ms-ebar{grid-row:span 2;border-radius:3px;background:var(--maint)}
+.ms-entry:first-child .ms-ebar{background:var(--mind)}
+.ms-str{background:color-mix(in srgb,var(--move) 35%,white);margin:0 18px}
+.ms-str .ms-ebar{background:#7d5fd0}
+@keyframes ms-lay{from{opacity:0;transform:translateY(-14px)}}
+.ms-weave{display:block;width:100%;height:26px;overflow:visible}
+.ms-weave path{fill:none;stroke:#7d5fd0;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ms-draw .6s ease-out .95s both}
+.ms-weave.b path{animation-delay:1.25s}
+@keyframes ms-draw{to{stroke-dashoffset:0}}
+.ms-body{position:relative}
+.ms-take{position:absolute;inset:0 0 auto;display:flex;flex-direction:column;justify-content:flex-start;animation:ms-fade .3s ease-out 2.25s both}
+.ms-min{font:800 clamp(88px,40cqw,168px)/.86 var(--body);letter-spacing:-.06em;margin:0}
+.ms-min.land{animation:ms-pulse .32s ease-out both}
+@keyframes ms-pulse{50%{transform:scale(1.035)}}
+.ms-minlbl{font:600 clamp(18px,6cqw,24px)/1.2 var(--body);margin:10px 0 0}
+.ms-sess{font:500 15px/1.35 var(--body);margin:28px 0 0;padding-top:16px;border-top:1px solid #17171722;animation:ms-rise .45s cubic-bezier(.23,1,.32,1) 4.7s both}
+.ms-sess b{font-size:22px;margin-right:4px}
+.ms-sess span{display:block;font-size:12px;color:#444;margin-top:4px}
+
+/* 3 · the slot changes hands, then the mark folds together */
+.ms-slot{position:relative;height:64px;border-radius:16px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 28%,transparent);margin:6px 0 0}
+.ms-day{position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;border-radius:16px;font:700 clamp(22px,7.6cqw,28px) var(--body)}
+.ms-day.from{background:#2a2a2a;color:var(--fg2);animation:ms-leave .42s cubic-bezier(.55,0,.75,.2) 1s both}
+.ms-day.to{background:var(--move);color:#171717;animation:ms-arrive .48s cubic-bezier(.23,1,.32,1) 1.95s both}
+   .ms-slot:not(:has(.to)) .ms-day.from{animation:none}
+@keyframes ms-leave{to{opacity:0;transform:translateX(-60%)}}
+@keyframes ms-arrive{from{opacity:0;transform:translateX(60%)}}
+.ms-plaited{display:flex;flex-direction:column;align-items:center;gap:14px;margin:38px 0 0}
+.ms-mark{position:relative;width:clamp(70px,24cqw,96px);aspect-ratio:88/119;perspective:320px}
+.ms-mark img{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--o);backface-visibility:hidden;animation:ms-fold .42s cubic-bezier(.23,1,.32,1) calc(2.6s + var(--delay,0ms)) both}
+@keyframes ms-fold{0%{transform:var(--r0);opacity:0}35%{opacity:1}100%{transform:none;opacity:1}}
+.ms-plaited p{font:700 clamp(26px,9cqw,36px) var(--body);letter-spacing:-.03em;margin:0;animation:ms-rise .45s cubic-bezier(.23,1,.32,1) 3.4s both}
+.ms-state{font:500 13px var(--body);color:var(--fg2);margin:18px 0 0;text-align:center;animation:ms-fade .3s ease-out 3.7s both}
+.ms-3:not(:has(.ms-plaited)) .ms-state{text-align:left;animation-delay:2.4s}
+
+/* 4 · where it started, where it is, what she asked for */
+.ms-conf{display:flex;align-items:center;gap:14px}
+.ms-c{display:flex;flex-direction:column}
+.ms-c .num{font:800 clamp(56px,22cqw,92px)/.9 var(--body);letter-spacing:-.05em}
+.ms-c small{font:600 12px var(--body);color:var(--fg2);margin-top:4px}
+.ms-c.a .num{color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.ms-c.a{animation:ms-rise .45s cubic-bezier(.23,1,.32,1) .2s both}
+.ms-c.b{animation:ms-rise .45s cubic-bezier(.23,1,.32,1) 1.05s both}
+.ms-cline{flex:1;height:4px;border-radius:2px;background:#171717;transform-origin:left;animation:ms-grow .5s ease-out .6s both}
+@keyframes ms-grow{from{transform:scaleX(0)}}
+.ms-4 .ms-src{animation:ms-fade .3s ease-out 1.3s both}
+.ms-msg{margin-top:30px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;animation:ms-rise .45s cubic-bezier(.23,1,.32,1) 1.75s both}
+.ms-bub{display:flex;gap:10px;align-items:flex-start;max-width:100%}
+.ms-bub>div{min-width:0;padding:12px 14px;border-radius:4px 18px 18px 18px;background:#fff;box-shadow:0 1px 0 #0000000d}
+.ms-bub.mine{align-self:flex-end}
+.ms-bub.mine>div{border-radius:18px 4px 18px 18px;background:#171717;color:#fff}
+.ms-bub b{font:700 12px var(--body)}
+.ms-bub p{font:500 clamp(16px,5.2cqw,19px)/1.3 var(--body);margin:2px 0 6px;overflow-wrap:anywhere}
+.ms-bub span{font:500 11px var(--body);color:#666}
+.ms-bub.mine span{color:#bbb}
+.ms-av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#171717;color:#fff;font:700 11px var(--body)}
+.ms-cta{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px;border-radius:99px;background:#171717;color:#fff;font:600 14px var(--body);margin-left:42px;transition:transform .16s ease-out}
+.ms-cta svg{transform:none}
+.ms-cta:active{transform:scale(.97)}
+
+/* Finished: every beat in place (a tap during a reveal, or reduced motion) */
+#dn-memo.final .mx-stage *{animation:none!important}
+#dn-memo.final .ms-cal{display:none}
+#dn-memo.final .ms-weave path{stroke-dashoffset:0}
+#dn-memo.final .ms-day.from{display:none}
+#dn-memo.final .ms-3 .ms-slot:not(:has(.to)) .ms-day.from{display:flex}
+@media (prefers-reduced-motion: reduce){
+  #dn-memo.mx{animation:ms-fade .12s ease-out both;transition:none}
+  .mx-btn:active,.ms-cta:active{transform:none}
+}
+#dn-memo.final .ms-take{position:static}
+.ms-mark img{filter:grayscale(1) brightness(0) invert(1)}
