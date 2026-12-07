@@ -240,6 +240,6 @@ export function tbar(title,back,right=''){
     ${right}
   </header>`;
 }
-export const brandTop=()=>`<div class="topbar"><button class="iconbtn" onclick="openQR()" aria-label="Check in">${I('qr',20)}</button><img class="logo" src="${WORD}" alt="PLAIT"><button class="iconbtn" onclick="openInbox()" aria-label="Notifications" style="position:relative">${I('bell',20)}<span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--cy)"></span></button></div>`;
+export const brandTop=(streak)=>`<div class="topbar member-top"><button class="iconbtn" onclick="openQR()" aria-label="Check in">${I('qr',20)}</button><img class="logo" src="${WORD}" alt="PLAIT"><div class="member-tools">${streak ? `<span class="member-streak" role="img" aria-label="${streak}-week streak"><span aria-hidden="true">🔥</span>${streak}</span>` : ''}<button class="iconbtn" onclick="openInbox()" aria-label="Notifications" style="position:relative">${I('bell',20)}<span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--cy)"></span></button></div></div>`;
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const fmtDate=(d)=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
