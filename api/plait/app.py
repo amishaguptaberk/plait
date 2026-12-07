@@ -143,3 +143,7 @@ app.include_router(build_review_router())
 from plait.measurements import build_router as build_measurements_router  # noqa: E402
 
 app.include_router(build_measurements_router())
+
+from plait.weaver import build_router as build_weaver_router  # noqa: E402
+
+app.include_router(build_weaver_router())

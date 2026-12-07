@@ -29,3 +29,14 @@ only the known synthetic files, labeled `simulated` (`fixture`), and fails any o
 Settings come from the environment, and from `.env.local` at the repo root when present.
 Tests: `cd api && uv run pytest -q` (creates and drops its own `plait_test_*` database;
 never calls the model gateway).
+
+## Demo data
+
+```sh
+cd api
+uv run python -m plait.demo_data
+```
+
+Migrates and seeds, then gives Diane three synthetic documents (two lab panels and a body
+composition report) with their clean observations confirmed, and adds one note from Jordan. Values
+come from the labeled fixture adapter and are marked simulated. Safe to run repeatedly.

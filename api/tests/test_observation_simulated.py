@@ -105,7 +105,8 @@ def test_migration_backfills_simulated_from_the_source_candidate(scratch_databas
                 (member, cand, doc, member),
             ).fetchone()[0]
 
-    assert migrate(scratch_database_url) == ["20261206030000_observation_simulated.sql"]
+    # Later migrations also apply here; this test is about the first one pending.
+    assert migrate(scratch_database_url)[0] == "20261206030000_observation_simulated.sql"
     with psycopg.connect(scratch_database_url) as conn:
         got = {i: conn.execute("select simulated from observations where id = %s", (i,)).fetchone()[0]
                for i in ids.values()}
