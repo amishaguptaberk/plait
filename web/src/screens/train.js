@@ -19,9 +19,35 @@ SCR.train=()=>{const w=WOD[S.track],me=S.logged[S.track];
  <div class="workout-score" style="margin:16px 0 0;padding-top:14px">${me?`<div class="between"><div><div class="lbl">Your score</div><div style="font:700 24px var(--display);margin-top:2px">${me.v}${w.unit?' '+w.unit:''} <span class="pill">${me.rx?'Rx':'Scaled'}</span></div></div><button class="btn sm ghost" onclick="openLog()">Edit</button></div>`:`<button class="btn" onclick="openLog()">${I('plus',18,'#FFFFFF',2.4)} Log my score</button>`}</div></div></div>
  <div class="sec"><div class="between" style="margin-bottom:10px"><span class="lbl">Today's leaderboard</span><span class="xs dim">${lb.length} athletes</span></div>
  <div class="chips" style="margin-bottom:8px">${[['all','All'],['F','Women'],['M','Men']].map(([id,t])=>`<button data-choice="gender" class="chip ${S.lbg===id?'on':''}" style="padding:6px 12px;font-size:13px" onclick="S.lbg='${id}';rerender()">${t}</button>`).join('')}${[['all','All ages'],['u35','<35'],['35','35–44'],['45','45+']].map(([id,t])=>`<button data-choice="age" class="chip ${S.lba===id?'on':''}" style="padding:6px 12px;font-size:13px" onclick="S.lba='${id}';rerender()">${t}</button>`).join('')}</div>
- ${lb.map((r,i)=>{const on=S.bumps[r.id];return `<div class="lb-row ${r.me?'me':''}"><span class="rank">${i+1}</span><div class="av" style="${r.me?'background:var(--cy);color:#FFFFFF':''}">${esc(r.n.split(' ').map(x=>x[0]).join(''))}</div><div class="grow"><b style="font:700 14px var(--display)">${esc(r.n)}${r.me?' (you)':''}</b><div class="xs dim">${r.g==='F'?'W':'M'} · ${r.a} · ${r.rx?'Rx':'Scaled'}</div></div><span class="num" style="width:62px;text-align:right">${r.v}${w.unit?' '+w.unit:''}</span>${r.me?`<span class="bump">${I('fist',14)} ${r.b}</span>`:`<button class="bump ${on?'on':''}" onclick="bump('${r.id}')" aria-label="Fist bump">${I('fist',14)} ${r.b+(on?1:0)}</button>`}</div>`}).join('')}</div>
- <div class="sec"><span class="lbl">Community</span><div class="list no-dividers" style="margin-top:4px">${[['CH','Coach Chad','gave Kara M. kudos for a 10 lb squat PR','2h','var(--cy)'],['JW','Jordan W.','hit 100 classes 🎉','5h',''],['PS','Priya S.','completed 4 weeks on plan','Yesterday','']].map(([a,n,t,tm,c])=>`<div class="it"><div class="av" style="${c?'background:var(--cyd);color:var(--cy)':''}">${a}</div><div class="grow sm"><b>${n}</b> <span class="muted">${t}</span><div class="xs dim">${tm}</div></div><button class="bump" onclick="this.classList.toggle('on')">${I('fist',14)}</button></div>`).join('')}</div><div style="height:26px"></div></div>`};
-export function bump(id){S.bumps[id]=!S.bumps[id];rerender()}
+ ${lb.map((r,i)=>{const on=S.bumps[r.id];return `<div class="lb-row ${r.me?'me':''}"><span class="rank">${i+1}</span><div class="av" style="${r.me?'background:var(--cy);color:#FFFFFF':''}">${esc(r.n.split(' ').map(x=>x[0]).join(''))}</div><div class="grow"><b style="font:700 14px var(--display)">${esc(r.n)}${r.me?' (you)':''}</b><div class="xs dim">${r.g==='F'?'W':'M'} · ${r.a} · ${r.rx?'Rx':'Scaled'}</div></div><span class="num" style="width:62px;text-align:right">${r.v}${w.unit?' '+w.unit:''}</span>${r.me?`<span class="bump">${I('fist',14)} ${r.b}</span>`:`<button class="bump ${on?'on':''}" onclick="bump('${r.id}',this)" aria-label="Kudos for ${esc(r.n)}" aria-pressed="${on?'true':'false'}">${I('fist',14)} ${r.b+(on?1:0)}</button>`}</div>`}).join('')}</div>
+ <div class="sec"><span class="lbl">Community</span><div class="list no-dividers" style="margin-top:4px">${[['CH','Coach Chad','gave Kara M. kudos for a 10 lb squat PR','2h','var(--cy)'],['JW','Jordan W.','hit 100 classes 🎉','5h',''],['PS','Priya S.','completed 4 weeks on plan','Yesterday','']].map(([a,n,t,tm,c])=>`<div class="it"><div class="av" style="${c?'background:var(--cyd);color:var(--cy)':''}">${a}</div><div class="grow sm"><b>${n}</b> <span class="muted">${t}</span><div class="xs dim">${tm}</div></div><button class="bump" aria-pressed="false" aria-label="Kudos for ${n}" onclick="const on=this.classList.toggle('on');this.setAttribute('aria-pressed',on);if(on)kudosHearts(this)">${I('fist',14)}</button></div>`).join('')}</div><div style="height:26px"></div></div>`};
+export function bump(id,button){
+ const on=S.bumps[id]=!S.bumps[id];
+ const at=button?.getBoundingClientRect();
+ rerender();
+ if(on&&at)kudosHearts(at);
+}
+// A small burst of hearts rising from a kudos button. Drawn on the screen layer so a re-render can't cut it off.
+export function kudosHearts(at){
+ if(at instanceof Element)at=at.getBoundingClientRect();
+ const screen=document.getElementById('scr');if(!screen||!at)return;
+ const box=screen.getBoundingClientRect(),x=at.left+at.width/2-box.left,y=at.top-box.top;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const hearts=reduced?[[0,18,14,0]]:[[-31,45,11,-20],[-12,69,15,-12],[6,49,12,9],[22,62,13,17],[32,34,9,22]];
+ hearts.forEach(([dx,dy,size,angle],i)=>{
+  const h=document.createElement('span');
+  h.className='kudos-heart';h.setAttribute('aria-hidden','true');
+  h.style.cssText=`position:absolute;pointer-events:none;z-index:18;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;color:${['#f17bac','#ed518d','#ff9dc6'][i%3]};opacity:0`;
+  h.innerHTML='<svg width="100%" height="100%" viewBox="0 0 24 24" style="display:block" fill="currentColor"><path d="M12 22C9 19 1 14 1 7.8A5.96 5.96 0 0 1 12 4.6a5.96 5.96 0 0 1 11 3.2C23 14 15 19 12 22Z"/></svg>';
+  screen.append(h);
+  const pose=(t,sc)=>`translate(${dx*t}px,${-dy*t}px) rotate(${angle*t}deg) scale(${sc})`;
+  const frames=reduced?[{opacity:1,transform:pose(1,1)},{opacity:0,transform:pose(1,1)}]:[
+   {opacity:0,transform:pose(0,.25)},{offset:.22,opacity:1,transform:pose(.38,1.12)},
+   {offset:.64,opacity:1,transform:pose(.84,1)},{opacity:0,transform:pose(1,.65)}];
+  const a=h.animate(frames,{duration:reduced?400:670+i*22,delay:i*32,easing:'cubic-bezier(.22,.8,.28,1)'});
+  a.onfinish=a.oncancel=()=>h.remove();
+ });
+}
 export function openLog(){const w=WOD[S.track],me=S.logged[S.track]||{};S._rx=me.rx!==false;
  openSheet(`<p class="h2" style="margin-bottom:4px">Log score</p><p class="sm muted" style="margin:0 0 16px">${w.title} · ${w.score}</p>
  <label class="field"><span>${w.score}</span><input id="logv" inputmode="${w.kind==='time'?'text':'numeric'}" placeholder="${w.kind==='time'?'mm:ss':'e.g. 145'}" value="${me.v||(w.kind==='time'?'17:48':'145')}"></label>
