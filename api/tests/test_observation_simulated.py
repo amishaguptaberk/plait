@@ -105,7 +105,9 @@ def test_migration_backfills_simulated_from_the_source_candidate(scratch_databas
                 (member, cand, doc, member),
             ).fetchone()[0]
 
-    assert migrate(scratch_database_url) == ["20261206030000_observation_simulated.sql"]
+    pending = sorted(p.name for p in MIGRATIONS_DIR.glob("*.sql") if p.name >= "20261206030000")
+    assert migrate(scratch_database_url) == pending
+    assert pending[0] == "20261206030000_observation_simulated.sql"
     with psycopg.connect(scratch_database_url) as conn:
         got = {i: conn.execute("select simulated from observations where id = %s", (i,)).fetchone()[0]
                for i in ids.values()}
