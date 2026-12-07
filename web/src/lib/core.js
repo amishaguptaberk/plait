@@ -1,5 +1,5 @@
 import { WORD, I } from './icons.js';
-import { S, target } from './state.js';
+import { S } from './state.js';
 import { SCR } from '../screens/registry.js';
 import { restoreReadingFocus } from '../screens/home.js';
 import { openService } from '../screens/book.js';
