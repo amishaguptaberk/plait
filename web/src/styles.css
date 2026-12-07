@@ -578,7 +578,8 @@ button.card:active{transform:scale(.98)}
 .mp-id{min-width:0;flex:1}
 .mp-name{margin:0;font:700 28px/1.1 var(--display);letter-spacing:-.025em;overflow-wrap:anywhere}
 .mp-meta{margin:4px 0 0;overflow-wrap:anywhere}
-.mp-goal{margin:14px 0 0;font:500 17px/1.4 var(--body);color:var(--tx);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mp-goal{margin:14px 20px 0;padding:0;width:calc(100% - 40px);text-align:left;font:500 17px/1.4 var(--body);color:var(--tx);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.mp-goal.open{display:block;-webkit-line-clamp:unset}
 .mp-goal-empty{display:block;margin-top:12px}
 .mp-rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .mp-ring{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;border-radius:16px;transition:background-color 160ms ease-out,transform 160ms ease-out}
@@ -605,3 +606,5 @@ button.card:active{transform:scale(.98)}
 .mp-dev button{white-space:nowrap;padding:6px 10px;border-radius:999px;color:#444}
 .mp-dev button.on{background:#fff;color:#111;box-shadow:0 1px 2px #0002}
 @media(prefers-reduced-motion:reduce){.mp-ring{transition:none}.mp-ring:active{transform:none}}
+
+@media(max-width:340px){.mp-ring>div:first-child{transform:scale(.88);margin:-4px 0}}

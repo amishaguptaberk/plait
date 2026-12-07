@@ -93,7 +93,7 @@ function header(p) {
     <div class="av mp-av" aria-hidden="true">${esc(initials(p.name)) || I('user', 22)}</div>
     <div class="mp-id"><p class="mp-name">${esc(p.name)}</p>${meta.length ? `<p class="sm muted mp-meta">${meta.map(esc).join(' · ')}</p>` : ''}</div>
   </div>
-  ${p.goal ? `<p class="pad mp-goal" title="${esc(p.goal)}">“${esc(p.goal)}”</p>` : `<button class="pad link mp-goal-empty" onclick="toast('Add your why in Goals')">+ Add what you're working toward</button>`}`;
+  ${p.goal ? `<button class="mp-goal" aria-expanded="false" onclick="const o=this.classList.toggle('open');this.setAttribute('aria-expanded',o)">“${esc(p.goal)}”</button>` : `<button class="pad link mp-goal-empty" onclick="toast('Add your why in Goals')">+ Add what you're working toward</button>`}`;
 }
 
 function rings(p) {
@@ -121,7 +121,7 @@ function week(p) {
     <p class="xs muted" style="margin:2px 0 14px">${esc(p.week.range)}</p>
     <div class="mp-chart" role="img" aria-label="Minutes by day: ${days.map(([n, d]) => `${n} ${d ? minutes(d) : 'not recorded'}`).join(', ')}">${days.map(([n, d]) => {
       const m = minutes(d);
-      return `<div class="mp-col"><div class="mp-stack" style="height:${m ? Math.max(6, Math.round((m / max) * 96)) : 0}px">${PK.filter(k => d?.[k]).map(k => `<i style="flex:${d[k]};background:${PIL[k].c}"></i>`).join('')}</div><span class="mp-day">${n}</span><span class="mp-mins num">${d === null ? '–' : nf.format(m)}</span></div>`;
+      return `<div class="mp-col"><div class="mp-stack" style="height:${m ? Math.max(3, Math.round((m / max) * 96)) : 0}px">${PK.filter(k => d?.[k]).map(k => `<i style="flex:${d[k]};background:${PIL[k].c}"></i>`).join('')}</div><span class="mp-day">${n}</span><span class="mp-mins num">${d === null ? '–' : nf.format(m)}</span></div>`;
     }).join('')}</div>
     <div class="mp-legend-row">${byStrand.map(([k, m]) => `<span class="mp-key"><i style="background:${PIL[k].c}"></i>${PIL[k].name} <b class="num">${nf.format(m)}</b></span>`).join('')}</div>
   </div></div>`;
