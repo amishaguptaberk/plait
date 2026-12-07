@@ -14,6 +14,14 @@ uv run uvicorn plait.app:app --port 8000
 curl localhost:8000/api/health    # {"status":"ok","database":"reachable"}
 ```
 
+Lab PDF extraction runs in a separate worker process:
+
+```sh
+uv run python -m plait.worker           # poll for uploaded documents and extract candidates
+uv run python -m plait.worker --once    # drain the queue once and exit
+uv run python -m plait.synthetic.generate   # regenerate api/fixtures/synthetic (deterministic)
+```
+
 Settings come from the environment, and from `.env.local` at the repo root when present.
 Tests: `cd api && uv run pytest -q` (creates and drops its own `plait_test_*` database;
 never calls the model gateway).

@@ -131,3 +131,7 @@ def dev_token(
 
 
 app.include_router(member_data)
+
+from plait.documents import build_router  # noqa: E402
+
+app.include_router(build_router())
