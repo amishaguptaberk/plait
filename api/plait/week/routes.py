@@ -7,8 +7,9 @@ from fastapi import Body, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 from plait.access import can_access_member
-from plait.app import Caller, current_caller, get_conn, member_data
+from plait.app import Caller, current_caller, get_conn, get_model, get_settings, member_data
 from plait.catalog import catalog
+from plait.model_client import ModelClient
 
 from . import plan, ranker
 
@@ -71,10 +72,11 @@ def get_plan(member_id: UUID, week: str | None = Query(None), caller: Caller = D
 
 @member_data.post("/members/{member_id}/plan/generate")
 def generate(member_id: UUID, body: dict = Body(default={}), caller: Caller = Depends(current_caller),
-             conn: psycopg.Connection = Depends(get_conn)):
+             conn: psycopg.Connection = Depends(get_conn), model: ModelClient = Depends(get_model),
+             settings=Depends(get_settings)):
     _member_only(conn, caller, member_id)
     start, error = _parse_week((body or {}).get("week"))
-    return error or plan.generate(conn, member_id, start)
+    return error or plan.generate(conn, member_id, start, model, settings.model)
 
 
 @member_data.get("/members/{member_id}/plan-items/{item_id}")

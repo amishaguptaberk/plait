@@ -194,7 +194,7 @@ def diane_as_seeded(database_url):
         with psycopg.connect(database_url) as conn:
             conn.execute("delete from plan_items where member_id = %s", (DIANE_ID,))
             conn.execute("delete from preferences where member_id = %s and source = 'heard'", (DIANE_ID,))
-            conn.execute("delete from ai_suggestions where member_id = %s and kind = 'heard_extraction'", (DIANE_ID,))
+            conn.execute("delete from ai_suggestions where member_id = %s and kind in ('heard_extraction', 'plan_agent')", (DIANE_ID,))
             conn.execute("delete from strand_choices where member_id = %s", (DIANE_ID,))
             conn.execute("delete from assessment_responses where member_id = %s and seed_source is null", (DIANE_ID,))
             conn.execute("delete from member_add_ons where member_id = %s", (DIANE_ID,))

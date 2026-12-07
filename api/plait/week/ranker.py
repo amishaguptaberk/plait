@@ -18,6 +18,16 @@ STRAND_NAME = {"move": "Move", "mend": "Mend", "mind": "Mind", "maint": "Maintai
 COUNTED = ("at_plait", "outdoors")
 
 
+def sessions(inputs: dict) -> int:
+    """Her sessions per week (TARGET if she hasn't said)."""
+    return (inputs["preferences"].get("sessions_per_week") or {}).get("value") or TARGET
+
+
+def counted_times(rows: list[dict]) -> int:
+    """At Plait and outdoor times per week across plan rows."""
+    return sum(r["times_per_week"] for r in rows if r["where"] in COUNTED)
+
+
 def week_start(day: date) -> date:
     return day - timedelta(days=day.weekday())
 

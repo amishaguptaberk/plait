@@ -36,12 +36,15 @@ export function needWeek() {
 /** "Get my week": replaces this week's proposals; accepted items stay. */
 export async function getMyWeek() {
   if (!(await ensureSignedIn()) || !memberId()) { S.weekMsg = 'Sign in as a member to get your week.'; rerender(); return; }
+  if (S.weekBusy) return;
+  S.weekBusy = true; rerender();
   try {
     const body = (await api.post(`${base()}/plan/generate`, { week: S.weekPlan?.week_start })).data;
     S.weekPlan = body;
-    S.weekStatus = { status: body.status, message: body.message, shortfall: body.shortfall };
+    S.weekStatus = { status: body.status, message: body.message, shortfall: body.shortfall, generation: body.generation };
     S.weekMsg = '';
-  } catch (err) { failed(err); return; }
+  } catch (err) { S.weekBusy = false; failed(err); return; }
+  S.weekBusy = false;
   rerender();
 }
 

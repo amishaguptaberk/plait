@@ -29,7 +29,7 @@ export function togglePlanFold(btn,key){
  setFold(btn,open);
 }
 
-const METHOD_LABEL={deterministic_ranker:'Picked by rules from your answers'};
+const METHOD_LABEL={agent:'Suggested by AI',deterministic_ranker:'Rule-based pick'};
 
 function planItem(x){
  const accepted=x.status==='accepted',editing=S.planEdit===x.id;
@@ -38,7 +38,7 @@ function planItem(x){
  return `<div class="card" style="margin-bottom:12px"><div class="between">${ptag(x.strand)}<span class="xs ${accepted?'cy':'dim'}">${accepted?'Commitment':'Proposed'}</span></div>
  <p style="margin:10px 0 4px;font:700 16px var(--display)">${esc(x.activity_name)}</p>
  <p class="sm muted" style="margin:0 0 8px">${esc(x.reason)}</p>
- <div class="xs muted" style="line-height:1.6">${WHERE_LABEL[x.where]} · ${x.times_per_week===7?'daily':`${x.times_per_week}× a week`} · ${dayLabel(x.suggested_day)}${x.suggested_time?` · ${clock(x.suggested_time)} <span class="dim">(${esc(x.availability_label)})</span>`:''}<br>${goals?`Goals: ${goals} · `:''}${METHOD_LABEL[x.method]||esc(x.method)}${x.note?`<br>Note: ${esc(x.note)}`:''}</div>
+ <div class="xs muted" style="line-height:1.6">${WHERE_LABEL[x.where]} · ${x.times_per_week===7?'daily':`${x.times_per_week}× a week`} · ${dayLabel(x.suggested_day)}${x.suggested_time?` · ${clock(x.suggested_time)} <span class="dim">(${esc(x.availability_label)})</span>`:''}<br>${goals?`Goals: ${goals} · `:''}<span class="method-${x.method}">${METHOD_LABEL[x.method]||esc(x.method)}</span>${x.note?`<br>Note: ${esc(x.note)}`:''}</div>
  ${editing?`<div style="margin-top:12px"><label class="field"><span>Day</span><select id="pi-day-${x.id}">${days}</select></label><label class="field"><span>Note</span><input id="pi-note-${x.id}" maxlength="500" value="${esc(x.note||'')}" placeholder="e.g. after work"></label>
   <div class="row" style="gap:8px">${accepted?'':`<button class="btn sm" onclick="acceptItem('${x.id}',document.getElementById('pi-day-${x.id}').value)">Accept on this day</button>`}<button class="btn sm ${accepted?'':'ghost'}" onclick="saveItem('${x.id}',document.getElementById('pi-day-${x.id}').value,document.getElementById('pi-note-${x.id}').value)">Save</button><button class="btn sm ghost" onclick="editItem('${x.id}')">Cancel</button></div></div>`
  :`<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm ghost" onclick="previewItem('${x.id}')">Preview</button>${accepted?'':`<button class="btn sm" onclick="acceptItem('${x.id}')">Accept</button><button class="btn sm ghost" onclick="replaceItem('${x.id}')">Replace</button>`}<button class="btn sm ghost" onclick="editItem('${x.id}')">Edit</button><button class="btn sm ghost" onclick="removeItem('${x.id}')">Remove</button></div>`}</div>`}
@@ -50,12 +50,14 @@ SCR.plan=()=>{
  const msg=st.status==='weaver_required'?`<div class="card glow" style="margin-top:14px"><div class="row" style="gap:10px">${I('info',18,'var(--cy)')}<span class="sm"><b>${esc(st.message)}</b> Because of the pain you told us about, we won't suggest activities until you've talked it through together.</span></div></div>`
   :st.status==='assessment_required'?`<div class="card" style="margin-top:14px"><span class="sm">${esc(st.message)}</span></div>`
   :st.shortfall?`<div class="card" style="margin-top:14px"><div class="row" style="gap:10px">${I('info',18,'var(--cy)')}<span class="sm">${esc(st.shortfall.message)}</span></div></div>`:'';
+ const fb=st.generation?.fallback;
+ const fallback=fb&&fb.code!=='no_credential'?`<p class="xs muted" role="status" id="plan-fallback" style="margin-top:12px">${esc(fb.message)}</p>`:'';
  const empty=!w.proposed.length&&!w.accepted.length&&st.status!=='weaver_required';
  return `${head}<div class="pad">
  <div class="card glow"><div class="between"><span class="lbl cy">Your week</span><span class="xs muted">${dayLabel(w.week_start)} – ${dayLabel(w.week_end)}</span></div>
   <p class="sm muted" style="margin:8px 0 12px">Up to three suggestions from what you told us. Nothing is booked or added until you accept it.</p>
-  <button class="btn" onclick="getMyWeek()">${w.proposed.length?'Get new suggestions':'Get my week'}</button></div>
- ${msg}${S.weekMsg?`<p class="sm" role="status" style="margin-top:12px">${esc(S.weekMsg)}</p>`:''}
+  <button class="btn" onclick="getMyWeek()" ${S.weekBusy?'disabled aria-busy="true"':''}>${S.weekBusy?'Working on your week…':w.proposed.length?'Get new suggestions':'Get my week'}</button></div>
+ ${msg}${fallback}${S.weekMsg?`<p class="sm" role="status" style="margin-top:12px">${esc(S.weekMsg)}</p>`:''}
  ${w.accepted.length?`<div class="lbl" style="margin:22px 0 10px">${esc(w.labels.accepted)} · ${w.accepted.length}</div>${w.accepted.map(planItem).join('')}`:''}
  ${w.proposed.length?`<div class="lbl" style="margin:22px 0 10px">${esc(w.labels.proposed)} · not yet commitments</div>${w.proposed.map(planItem).join('')}`:''}
  ${empty?`<p class="sm muted" style="margin-top:18px">No suggestions yet. Tap Get my week.</p>`:''}
