@@ -2,7 +2,6 @@ import { WORD, I } from './icons.js';
 import { S } from './state.js';
 import { SCR } from '../screens/registry.js';
 import { restoreReadingFocus } from '../screens/home.js';
-import { openService } from '../screens/book.js';
 import { openInbox, openQR } from '../screens/profile.js';
 import { demo } from './demo.js';
 

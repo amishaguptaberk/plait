@@ -13,18 +13,7 @@ from tests.test_assessment_logic import all_answers, submission
 TEXT = "I hate running, mornings work best"
 
 
-@pytest.fixture(autouse=True)
-def diane_back_to_her_seeded_intake(database_url):
-    """Diane is shared across tests: keep only her seeded intake, with no heard items or choices."""
-    def reset():
-        with psycopg.connect(database_url) as conn:
-            conn.execute("delete from preferences where member_id = %s and source = 'heard'", (DIANE_ID,))
-            conn.execute("delete from ai_suggestions where member_id = %s and kind = 'heard_extraction'", (DIANE_ID,))
-            conn.execute("delete from strand_choices where member_id = %s", (DIANE_ID,))
-            conn.execute("delete from assessment_responses where member_id = %s and seed_source is null", (DIANE_ID,))
-    reset()
-    yield
-    reset()
+pytestmark = pytest.mark.usefixtures("diane_as_seeded")
 
 
 def submit(client, member_id, kind="intake", **overrides):

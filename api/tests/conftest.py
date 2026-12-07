@@ -183,3 +183,21 @@ def no_storage_keys_in_responses(monkeypatch, database_url):
         return response
 
     monkeypatch.setattr(TestClient, "send", send)
+
+
+@pytest.fixture
+def diane_as_seeded(database_url):
+    """Diane is shared across tests: put her back to her seeded intake and add-ons, nothing else."""
+    from plait.seed import DIANE_ID
+
+    def reset():
+        with psycopg.connect(database_url) as conn:
+            conn.execute("delete from preferences where member_id = %s and source = 'heard'", (DIANE_ID,))
+            conn.execute("delete from ai_suggestions where member_id = %s and kind = 'heard_extraction'", (DIANE_ID,))
+            conn.execute("delete from strand_choices where member_id = %s", (DIANE_ID,))
+            conn.execute("delete from assessment_responses where member_id = %s and seed_source is null", (DIANE_ID,))
+            conn.execute("delete from member_add_ons where member_id = %s", (DIANE_ID,))
+            conn.execute("insert into member_add_ons (member_id, add_on) values (%s, 'mend')", (DIANE_ID,))
+    reset()
+    yield
+    reset()

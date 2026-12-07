@@ -23,7 +23,7 @@ export function loadQuestionSet() {
 const memberId = () => (live.me && live.me.role === 'member' ? live.me.id : null);
 
 /** The app's own login has no API account yet, so use the demo member when nobody is signed in. */
-async function ensureSignedIn() {
+export async function ensureSignedIn() {
   if (live.me) return true;
   if (!live.devTokens) return false;
   try { await signInQuietly(); return true; } catch { return false; }
