@@ -139,3 +139,7 @@ app.include_router(build_router())
 from plait.review import build_router as build_review_router  # noqa: E402
 
 app.include_router(build_review_router())
+
+from plait.measurements import build_router as build_measurements_router  # noqa: E402
+
+app.include_router(build_measurements_router())

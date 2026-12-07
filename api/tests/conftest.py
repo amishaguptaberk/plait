@@ -163,3 +163,23 @@ def store(tmp_path):
     from plait.storage import LocalFileStore
 
     return LocalFileStore(tmp_path / "storage")
+
+
+@pytest.fixture(autouse=True)
+def no_storage_keys_in_responses(monkeypatch, database_url):
+    """Fail any test whose HTTP response (headers or body, streamed or not) exposes a file key."""
+    real_send = TestClient.send  # the client's own base class, so stream() is covered too
+
+    def stored_keys() -> list[str]:
+        with psycopg.connect(database_url) as conn:
+            return [r[0] for r in conn.execute("select storage_key from documents").fetchall()]
+
+    def send(self, request, *args, **kwargs):
+        response = real_send(self, request, *args, **kwargs)
+        response.read()  # makes streamed bodies scannable; they stay readable afterwards
+        haystack = response.content + repr(list(response.headers.items())).encode()
+        for key in stored_keys():
+            assert key.encode() not in haystack, "a response exposed a storage key"
+        return response
+
+    monkeypatch.setattr(TestClient, "send", send)
