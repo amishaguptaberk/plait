@@ -568,3 +568,6 @@ button.card:active{transform:scale(.98)}
 
 /* Welcome splash: the whole page is a skip target while it plays */
 .welcome-page.launching{cursor:pointer;user-select:none;-webkit-user-select:none}
+
+/* Connectors */
+.conn-row{align-items:center;gap:12px}

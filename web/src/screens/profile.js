@@ -51,7 +51,8 @@ SCR.profile=()=>`${tbar('Profile','',`<button class="iconbtn" onclick="openQR()"
   ['cup','Fuel Bar & shop','Order ahead, charge to account','fuel'],
   ['plan','Plan updates','What your Weaver changed, and why','changes'],
   ['star','Membership','Core + Mend add-on · $548 / month','membership'],
-  ['link','Connected apps','Whoop · PNOE · Apple Health','integr']
+  ['link','Connected apps','Whoop · PNOE · Apple Health','integr'],
+  ['msg','Connectors','ChatGPT, Claude, calendars, Notion','connectors']
  ].map(([ic,t,d,s])=>`<button class="it" style="width:100%;text-align:left" onclick="go('${s}')"><div class="ic" style="color:var(--cy)">${I(ic,19)}</div><div class="grow"><b style="font:700 15px var(--display)">${t}</b><div class="xs muted">${d}</div></div>${I('chev',16,'var(--tx3)')}</button>`).join('')}</div>
  ${weaverNotesSection()}
  <button class="link" style="display:block;margin:20px auto 30px;color:var(--tx3)" onclick="demo('new')">Sign out (restart demo)</button></div>`;
@@ -110,3 +111,48 @@ SCR.integr=()=>`${tbar('Connected apps',"go('profile')")}<div class="pad"><div c
 export function openQR(){
  openSheet(`<p class="h2" style="text-align:center;margin-bottom:2px">Check in</p><p class="sm muted" style="text-align:center;margin:0">Scan at the front desk</p><div class="qrbox"><svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 31 31" role="img" aria-label="Demo check-in code PLAIT-DEMO-001" shape-rendering="crispEdges"><path fill="#111" d="M5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM25 5h1v1h-1zM5 6h1v1h-1zM11 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM25 6h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM25 8h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM5 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM25 10h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM24 17h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM5 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM5 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM5 24h1v1h-1zM11 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM25 24h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1z"/></svg></div><p class="sm" style="text-align:center;margin:0 0 4px;font-weight:600">${esc(S.user.first)} · Core + Mend</p><p class="xs dim" style="text-align:center">Your 12:00 PM Engine class will check in automatically.</p><button class="btn" style="margin-top:16px" onclick="closeSheet();toast('Checked in · see you on the floor')">Simulate scan</button>`)}
 export function openInbox(){openSheet(`<p class="h2" style="margin-bottom:12px">Notifications</p><div class="list">${[['gift','Reward ready','You brought 3 friends this block. Claim 5 bonus credits on your plan.','10m'],['msg','Coach Chad · your Weaver','Great Strength session Wednesday. Breathwork tonight — race day starts in your head.','2h'],['cal','Week 8 check-in','Opens Mon, Nov 16. Takes 3 minutes.','1h'],['clock','Class reminder','Engine · 12:00 PM today, then compression at 1:00 PM.','8am']].map(([ic,t,d,tm])=>`<div class="it"><div class="ic" style="color:var(--cy)">${I(ic,18)}</div><div class="grow"><div class="between"><b style="font:700 14px var(--display)">${t}</b><span class="xs dim">${tm}</span></div><div class="xs muted">${d}</div></div></div>`).join('')}</div>`)}
+
+/* --- Connectors: link PLAIT to assistants, calendars, docs and training apps (prototype only) --- */
+const CONNECTORS=[
+ ['ai','AI assistants','Ask about your plan or log a workout from the assistant you already use.',[
+  ['chatgpt','ChatGPT','Ask "What\'s on my PLAIT plan this week?" or swap a class by chat.'],
+  ['claude','Claude','Plan your week and get a recap of your check-ins and Weaver notes.'],
+  ['gemini','Gemini','Ask about your schedule from Android and Google apps.']]],
+ ['cal','Calendars','Booked classes and recovery sessions show up where you plan your day.',[
+  ['gcal','Google Calendar','Adds your PLAIT bookings and keeps them in sync.'],
+  ['ical','Apple Calendar','Subscribes to your PLAIT schedule.'],
+  ['outlook','Outlook','Adds your PLAIT bookings to your work calendar.']]],
+ ['docs','Notes & docs','Send your weekly recap somewhere you keep notes.',[
+  ['gdocs','Google Docs','Exports your weekly recap and plan as a doc.'],
+  ['notion','Notion','Sends your plan and check-ins to a Notion page.']]],
+ ['train','Training apps','Bring outside workouts into your plan.',[
+  ['strava','Strava','Your runs and rides count toward Move.']]]];
+const SCOPES={
+ ai:[['plan','Plan and schedule',true],['scores','Self-reported scores',true],['results','Lab and scan results',false],['notes','Notes from your Weaver',false],['actions','Book, swap and log for me (asks first)',false]],
+ cal:[['plan','Booked classes and sessions',true]],
+ docs:[['plan','Plan and weekly recap',true],['results','Lab and scan results',false]],
+ train:[['activity','Workouts in, Move credit out',true]]};
+const connectorById=id=>{for(const [g,,,list] of CONNECTORS){const c=list.find(x=>x[0]===id);if(c)return {group:g,id,name:c[1],desc:c[2]}}return null};
+function connState(id){
+ const c=connectorById(id);S.conn??={};
+ return S.conn[id]??={on:false,scopes:Object.fromEntries(SCOPES[c.group].map(([k,,on])=>[k,on]))};
+}
+const monogram=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+SCR.connectors=()=>{S.conn??={};const count=Object.values(S.conn).filter(c=>c.on).length;
+ return `${tbar('Connectors',"go('profile')")}<div class="pad">
+ <div class="card" style="margin-bottom:6px"><b style="font:700 15px var(--display)">Use PLAIT where you already are</b><p class="sm muted" style="margin:6px 0 0">Connect an app and choose exactly what it can see. Lab results and Weaver notes stay off unless you turn them on, and you can disconnect at any time.</p><div class="row" style="gap:6px;margin-top:10px"><span class="pill">${count} connected</span><span class="pill">Prototype: no real connection is made</span></div></div>
+ ${CONNECTORS.map(([g,title,sub,list])=>`<div class="lbl" style="margin:22px 0 4px">${title}</div><p class="xs muted" style="margin:0 0 8px">${sub}</p>
+ <div class="card list" style="padding:2px 16px">${list.map(([id,name,desc])=>{const on=!!S.conn[id]?.on;return `<button class="it conn-row" style="width:100%;text-align:left" onclick="openConnector('${id}')" aria-label="${esc(name)}, ${on?'connected':'not connected'}"><div class="ic" style="font:700 13px var(--display);color:var(--tx)" aria-hidden="true">${monogram(name)}</div><div class="grow"><b style="font:700 15px var(--display)">${esc(name)}</b><div class="xs muted">${esc(desc)}</div></div><span class="statusline" style="color:${on?'var(--good)':'var(--tx3)'}">${on?I('check',14,'currentColor',2.6)+' Connected':'Connect'}</span></button>`}).join('')}</div>`).join('')}
+ <p class="xs dim" style="margin:16px 0 28px">PLAIT shares the minimum each app needs, read-only unless you allow actions, and logs every request so your Weaver and you can review it.</p></div>`};
+export function openConnector(id){
+ const c=connectorById(id);if(!c)return;const st=connState(id);
+ const scopes=SCOPES[c.group].map(([k,label])=>`<div class="it" style="padding:10px 0"><div class="grow sm">${label}</div><button class="fluid-switch" role="switch" aria-label="${esc(c.name)} can see ${esc(label)}" aria-checked="${!!st.scopes[k]}" onclick="connScope(this,'${id}','${k}')"><i></i></button></div>`).join('');
+ const howto=c.group==='ai'?`<div class="card" style="margin-top:14px"><div class="lbl" style="margin-bottom:6px">Try asking</div><p class="sm" style="margin:0">"What's on my PLAIT plan this week?"</p><p class="sm" style="margin:6px 0 0">"Move Thursday's Engine class to Friday."</p></div>`:'';
+ openSheet(`<div class="row" style="gap:12px;margin-bottom:10px"><div class="ic" style="width:52px;height:52px;font:700 16px var(--display)" aria-hidden="true">${monogram(c.name)}</div><div><p class="h2" style="margin:0">${esc(c.name)}</p><div class="xs muted">${st.on?'Connected':'Not connected'}</div></div></div>
+ <p class="sm muted" style="margin:0 0 14px">${esc(c.desc)}</p>
+ <div class="lbl" style="margin-bottom:4px">What ${esc(c.name)} can see</div><div class="list">${scopes}</div>${howto}
+ ${st.on?`<button class="btn ghost" style="margin-top:18px" onclick="setConnector('${id}',false)">Disconnect</button>`:`<button class="btn" style="margin-top:18px" onclick="setConnector('${id}',true)">Connect ${esc(c.name)}</button>`}
+ <p class="xs dim" style="margin:10px 0 0;text-align:center">Prototype: no data leaves this demo.</p>`);
+}
+export function connScope(el,id,k){const on=el.getAttribute('aria-checked')!=='true';el.setAttribute('aria-checked',on);connState(id).scopes[k]=on;if(S.screen==='connectors')rerender()}
+export function setConnector(id,on){const c=connectorById(id);connState(id).on=on;closeSheet();rerender();toast(on?`${c.name} connected`:`${c.name} disconnected`)}
