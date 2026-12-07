@@ -80,15 +80,19 @@ export function buddy(s,size=150){
  const spots=[[-.45,-.35],[.45,-.3],[.35,.45],[-.42,.4]];
  const blobs=PK.map((k,i)=>{const r=R*(.45+raw[i]/tot*2.1);return `<circle cx="${ox+spots[i][0]*R}" cy="${oy+spots[i][1]*R}" r="${r.toFixed(1)}" fill="${ORB[k]}"/>`}).join('');
  // Lightning veins, one per strand, jagged from the core outward.
- const bolt=(ang,len,seed)=>{let x=ox,y=oy,d=`M${x} ${y}`;for(let j=1;j<=5;j++){const t=len*j/5,w=((seed*j*37)%11-5)*.9;x=ox+Math.cos(ang)*t-Math.sin(ang)*w;y=oy+Math.sin(ang)*t+Math.cos(ang)*w;d+=` L${x.toFixed(1)} ${y.toFixed(1)}`}return d};
- const bolts=PK.map((k,i)=>{const d=bolt(-2.3+i*1.55,R*.92,i+3);return `<path class="b${i}" d="${d}" stroke="${ORB[k]}" stroke-width="3" opacity=".9"/><path class="b${i}" d="${d}" stroke="#fff" stroke-width="1"/>`}).join('');
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const crackle=()=>{const a0=rnd()*6.283,r0=R*(.15+rnd()*.55);let x=ox+Math.cos(a0)*r0,y=oy+Math.sin(a0)*r0,dir=a0+1.57*(rnd()<.5?1:-1),d=`M${x.toFixed(1)} ${y.toFixed(1)}`;
+  for(let j=0;j<5;j++){dir+=(rnd()-.5)*1.4;const step=R*(.1+rnd()*.12);x+=Math.cos(dir)*step;y+=Math.sin(dir)*step;
+   const dx=x-ox,dy=y-oy,dist=Math.hypot(dx,dy);if(dist>R*.86){x=ox+dx/dist*R*.86;y=oy+dy/dist*R*.86}
+   d+=` L${x.toFixed(1)} ${y.toFixed(1)}`}return d};
+ const bolts=[0,1,2,3,0,1,2,3].map((k,i)=>{const d=crackle(),c=ORB[PK[k]];return `<g class="b${i%4}"><path d="${d}" stroke="${c}" stroke-width="2.4" opacity=".85"/><path d="${d}" stroke="#fff" stroke-width=".8"/></g>`}).join('');
  const label=`Plait buddy, level ${buddyLevel(s)}. Its orb blends ${PK.map((k,i)=>`${PIL[k].name} ${Math.round(raw[i]/tot*100)}%`).join(', ')}.`;
  const plush=`filter="url(#${id}puff)"`;
  return `<svg class="buddy" onclick="buddyCheer(this)" width="${size}" height="${size*H/W}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
  <defs>
   <filter id="${id}puff" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-   <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="noise"/>
-   <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G" result="fur"/>
+   <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="noise"/>
+   <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" result="fur"/>
    <feGaussianBlur in="fur" stdDeviation="9" result="soft"/>
    <feDiffuseLighting in="soft" surfaceScale="7" diffuseConstant="1.02" lighting-color="#fff" result="shade"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
    <feSpecularLighting in="soft" surfaceScale="7" specularConstant=".3" specularExponent="26" lighting-color="#fff" result="gloss"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting>
@@ -115,8 +119,7 @@ export function buddy(s,size=150){
  <ellipse cx="100" cy="232" rx="58" ry="7" fill="#171717" opacity=".12" filter="url(#${id}blur6)"/>
  <g class="buddy-body">
   <g ${plush}>
-   <path d="M76 26 q-6 -14 4 -20 q8 -4 10 6 q2 -10 10 -6 q8 6 -2 20 z" fill="#DCC7AD"/>
-   <path d="M114 26 q-4 -12 6 -18 q8 -3 9 7 q3 -9 10 -4 q6 6 -5 18 z" fill="#DCC7AD"/>
+   <ellipse cx="94" cy="20" rx="9" ry="8" fill="#DCC7AD"/><ellipse cx="104" cy="13" rx="8" ry="7" fill="#D6C0A4"/><ellipse cx="97" cy="7" rx="6" ry="5.5" fill="#DCC7AD"/>
    <rect x="30" y="20" width="140" height="206" rx="70" fill="#DFCBB2"/>
    <rect x="54" y="204" width="34" height="30" rx="15" fill="#D6C1A7"/><rect x="112" y="204" width="34" height="30" rx="15" fill="#D6C1A7"/>
   </g>
@@ -143,11 +146,11 @@ export function buddy(s,size=150){
   <circle cx="${ox}" cy="${oy}" r="${R-.5}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
   <g class="buddy-motes" fill="#fff">${[[-42,-12,1.5,0],[40,-24,1.2,1],[-32,28,1.1,2],[44,16,1.4,3],[6,-44,1.1,4]].map(([dx,dy,r,i])=>`<circle cx="${ox+dx}" cy="${oy+dy}" r="${r}" style="animation-delay:${i*.6}s"/>`).join('')}</g>
   <g ${plush}>
-   <path d="M36 120 q8 -26 40 -22 q16 2 14 14 q-2 10 -16 10 q-14 0 -22 10 q-10 10 -16 -12 z" fill="#DCC7AD"/>
-   <path d="M164 150 q4 30 -26 36 q-14 3 -16 -7 q-2 -10 12 -13 q14 -3 14 -18 q4 -8 16 2 z" fill="#DCC7AD"/>
+   <path d="M40 104 Q50 124 84 127" fill="none" stroke="#DCC7AD" stroke-width="24" stroke-linecap="round"/>
+   <path d="M162 140 Q166 172 124 179" fill="none" stroke="#DCC7AD" stroke-width="24" stroke-linecap="round"/>
   </g>
-  <ellipse cx="78" cy="122" rx="12" ry="5" fill="${lead}" opacity=".35" filter="url(#${id}blur6)"/>
-  <ellipse cx="136" cy="176" rx="11" ry="5" fill="${lead}" opacity=".3" filter="url(#${id}blur6)"/>
+  <ellipse cx="82" cy="134" rx="13" ry="5" fill="${lead}" opacity=".4" filter="url(#${id}blur6)"/>
+  <ellipse cx="128" cy="170" rx="12" ry="5" fill="${lead}" opacity=".35" filter="url(#${id}blur6)"/>
  </g>
 </svg>`}
 // Tap: eyes close into a content smile and the orb flares for a moment.
