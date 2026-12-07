@@ -9,3 +9,13 @@ document.getElementById('open-demo-menu').addEventListener('click',()=>demoMenu.
 demoMenuLinks.addEventListener('click',event=>{
   if(event.target.closest('.jump')) demoMenu.close();
 });
+
+// On a phone the app fills the screen with no prototype bar; open the screen list with #screens.
+function openFromHash(){
+  if(location.hash==='#screens'&&!demoMenu.open){
+    demoMenu.showModal();
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+}
+window.addEventListener('hashchange',openFromHash);
+openFromHash();

@@ -494,3 +494,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .scr:has(#member-frame),#view:has(#member-frame){overflow:clip}
 #view>.fade>#member-frame{display:block;width:100%;border:0;flex:1 1 0;min-height:0;background:white}
 #view:has(#member-frame) .detail-title{font-size:clamp(17px,5vw,22px);line-height:1.15;overflow-wrap:anywhere}
+
+/* Smooth motion pass: screens settle in, bars read as glass, tappable cards answer the press.
+   Ease-out only, nothing bounces on data, and every effect drops out under reduced motion. */
+@keyframes screen-enter{from{opacity:0}to{opacity:1}}
+@keyframes screen-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.screen-enter{animation:screen-enter 220ms cubic-bezier(.22,.8,.28,1)}
+.screen-enter>*{animation:screen-rise 340ms cubic-bezier(.22,.8,.28,1) both}
+.screen-enter>:nth-child(2){animation-delay:35ms}
+.screen-enter>:nth-child(3){animation-delay:70ms}
+.screen-enter>:nth-child(4){animation-delay:105ms}
+.screen-enter>:nth-child(5){animation-delay:140ms}
+.screen-enter>:nth-child(n+6){animation-delay:175ms}
+.tabbar{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+.sheetbg{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+button.card{transition:transform 160ms cubic-bezier(.22,.8,.28,1)}
+button.card:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){
+ .screen-enter,.screen-enter>*{animation:none}
+ button.card{transition:none}
+ button.card:active{transform:none}
+}
+
+/* iPhone: the app is the whole screen. No prototype bar, content clears the notch and home indicator. */
+@media(max-width:760px){
+  html,body{background:var(--bg);overscroll-behavior:none}
+  .mobile-demo{display:none}
+  .phone{height:100vh;height:100dvh}
+  .tabbar{bottom:max(12px,env(safe-area-inset-bottom))}
+  #view.tabs{bottom:calc(74px + max(12px,env(safe-area-inset-bottom)))}
+  .sheet{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+}
