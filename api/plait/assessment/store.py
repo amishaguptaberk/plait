@@ -56,6 +56,7 @@ def submit(conn: psycopg.Connection, member_id: UUID, sub: dict, kind: str,
                 (member_id, response_id, key, Jsonb(week[key])),
             )
     return {
+        "response_id": str(response_id),
         "version": version, "kind": kind, "submitted_at": submitted_at.isoformat(),
         "scores": scores | {"version": version, "computed_at": computed_at.isoformat()},
         "pain": pain,

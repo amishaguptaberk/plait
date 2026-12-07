@@ -2,7 +2,7 @@ import { PMARK, WORD, I, PIL, PK, ptag } from '../lib/icons.js';
 import { S, fresh } from '../lib/state.js';
 import { esc, go, rerender, tbar, toast, view } from '../lib/core.js';
 import { ring, strandMeter } from '../lib/visuals.js';
-import { assessmentQuestions, questionSet, goalOptions, goalOption, emptyWeek, fieldError, submitAssessment } from '../lib/assessment.js';
+import { assessmentQuestions, questionSet, goalOptions, goalOption, emptyWeek, fieldError, submitAssessment, HEARD_CATEGORY, HEARD_FIELD } from '../lib/assessment.js';
 import { SCR } from './registry.js';
 import { demo, loadMaya } from '../lib/demo.js';
 import { dateField } from '../lib/calendar.js';
@@ -132,10 +132,28 @@ SCR.week=()=>{const W=S.week||(S.week=emptyWeek()),spec=questionSet()?.your_week
  <div class="lbl" style="margin:18px 0 10px">How you like support</div>${chips('preferred_support',false)}
  <div class="card list" style="padding:4px 16px;margin-top:18px"><div class="it"><div class="grow"><b style="font:700 15px var(--display)">Track my cycle</b><div class="xs muted">Stored as yes or no. Never used by your plan.</div></div><button class="fluid-switch" role="switch" aria-label="Track my cycle" aria-checked="${!!W.cycle_tracking}" onclick="S.week.cycle_tracking=this.getAttribute('aria-checked')!=='true';this.setAttribute('aria-checked',S.week.cycle_tracking)"><i></i></button></div></div>
  <label class="field" style="margin-top:18px"><span>Tell me more (optional)</span><textarea rows="4" maxlength="${spec.tell_me_more.max_length}" style="height:auto;padding:12px 14px;line-height:1.45;resize:none" placeholder="Anything else about your week: travel, kids' schedules, shift work…" oninput="S.week.tell_me_more=this.value">${esc(W.tell_me_more||'')}</textarea></label>${fieldError('your_week.tell_me_more')}
- <button class="btn" style="margin:20px 0 24px" onclick="go('connect')">Next</button></div>`};
+ ${S.assessMsg?`<p class="sm" role="status" style="margin:16px 0 0">${esc(S.assessMsg)}</p>`:''}
+ <button class="btn" style="margin:20px 0 0" ${S.submitting?'disabled':''} onclick="submitAssessment()">Save my answers</button>
+ <p class="xs dim" style="text-align:center;margin:12px 0 24px">Your answers are saved once, when you tap Save my answers.</p></div>`};
 export function weekStep(key,d){const r=questionSet().your_week[key];S.week[key]=Math.min(r.max,Math.max(r.min,S.week[key]+d));rerender()}
 export function weekPick(key,v,multi){const W=S.week;if(multi){const i=W[key].indexOf(v);if(i>-1)W[key].splice(i,1);else{if(key==='home_equipment'&&v==='none')W[key].length=0;else if(key==='home_equipment'){const j=W[key].indexOf('none');if(j>-1)W[key].splice(j,1)}W[key].push(v)}}else W[key]=v;if(S.formErr?.field==='your_week.'+key)S.formErr=null;rerender()}
-SCR.connect=()=>`${tbar('Diagnostics',"go('week')")}<div class="pad">
+SCR.heard=()=>{const h=S.heard||{},items=S.heardItems||[],free=h.free_text||{};
+ const card=it=>{const editing=S.heardEditing===it.id,saved=it.status==='confirmed';
+  return `<div class="card" style="margin-bottom:12px"><div class="between"><span class="pill">${esc(HEARD_CATEGORY[it.category]||it.category)}</span><span class="xs ${saved?'cy':'dim'}">${saved?'Saved':'Not saved yet'}</span></div>
+  ${editing?`<label class="field" style="margin-top:12px"><span>Statement</span><input id="heard-edit" maxlength="200" value="${esc(it.statement)}"></label>${fieldError('statement')}`:`<p style="margin:12px 0 6px;font:700 15px var(--display)">${esc(it.statement)}</p>`}
+  <p class="sm muted" style="margin:6px 0 0">You said: “${esc(it.quote)}”<span class="xs dim"> · ${esc(HEARD_FIELD[it.source_field]||'')}</span></p>
+  <div class="row" style="gap:8px;margin-top:12px">${editing
+   ?`<button class="btn sm" onclick="heardSave('${it.id}',document.getElementById('heard-edit').value)">Save</button><button class="btn sm ghost" onclick="heardEdit(null)">Cancel</button>`
+   :`${saved?'':`<button class="btn sm" onclick="heardConfirm('${it.id}')">Confirm</button>`}<button class="btn sm ghost" onclick="heardEdit('${it.id}')">Edit</button><button class="btn sm ghost" onclick="heardRemove('${it.id}')">Remove</button>`}</div></div>`};
+ return `${tbar("Here's what we heard","go('week')")}<div class="pad">
+ <p class="h1" style="margin:8px 0 8px">Here's what we heard.</p>
+ ${h.available===false
+  ?`<p class="muted" role="status" style="margin:0 0 18px">${esc(h.reason)}</p>${Object.entries(free).map(([f,t])=>`<div class="card" style="margin-bottom:12px"><div class="lbl" style="margin-bottom:8px">${esc(HEARD_FIELD[f]||f)}</div><p class="sm" style="margin:0;white-space:pre-wrap">${esc(t)}</p></div>`).join('')}`
+  :items.length?`<p class="muted" style="margin:0 0 18px">From your own words. Confirm what's right, edit or remove the rest. Only what you confirm is saved to your profile.</p>${items.map(card).join('')}`
+  :`<p class="muted" style="margin:0 0 18px">We didn't pick out any preferences from what you wrote. Your words are saved as you wrote them.</p>`}
+ ${S.assessMsg?`<p class="sm" role="status" style="margin:16px 0 0">${esc(S.assessMsg)}</p>`:''}
+ <button class="btn" style="margin:20px 0 24px" onclick="afterHeard()">Continue</button></div>`};
+SCR.connect=()=>`${tbar('Diagnostics',"go(S.heard&&Object.keys(S.heard.free_text||{}).length?'heard':'week')")}<div class="pad">
  <p class="h1" style="margin:8px 0 8px">See the whole picture.</p><p class="muted" style="margin:0 0 18px">Your DEXA scan and PNOE metabolic test are included when you join and at every renewal. Results flow straight into the app.</p>
  <div class="stack">
  ${[['dexa','DEXA body composition','Body fat, lean mass, bone density, visceral fat','chart'],['pnoe','PNOE metabolic test','Fuel use, resting metabolic rate, HRV, biological age','heart']].map(([id,t,d,ic])=>`<div class="card"><div class="row"><div class="ic" style="color:var(--cy)">${I(ic,20)}</div><div class="grow"><b class="h3" style="font-size:15px">${t}</b><div class="xs muted">${d}</div></div></div>
@@ -145,8 +163,7 @@ SCR.connect=()=>`${tbar('Diagnostics',"go('week')")}<div class="pad">
  <div class="card list" style="padding:4px 16px">${[['whoop','Whoop'],['garmin','Garmin'],['apple','Apple Health']].map(([id,t])=>`<div class="it"><div class="grow"><b style="font:700 15px var(--display)">${t}</b></div>${switchControl(t,S.wear[id],id)}</div>`).join('')}</div>
  </div>
  ${S.assessMsg?`<p class="sm" role="status" style="margin:16px 0 0">${esc(S.assessMsg)}</p>`:''}
- <button class="btn" style="margin-top:20px" ${S.submitting?'disabled':''} onclick="submitAssessment()">See my results</button>
- <p class="xs dim" style="text-align:center;margin:12px 0 24px">Your answers are saved once, when you tap See my results.</p></div>`;
+ <button class="btn" style="margin:20px 0 24px" onclick="seeResults()">See my results</button></div>`;
 SCR.analyzing=()=>`<div class="fill" style="display:grid;place-items:center;text-align:center;padding:40px"><div>${ring(72,140,'var(--progress-ink)',`<img class="brand-ink" src="${PMARK}" style="height:44px" alt="">`)}<p class="h2" style="margin-top:26px">Weaving your profile</p><p class="muted sm">Scoring your answers</p></div></div>`;
 const fmtDate=iso=>new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 SCR.results=()=>{const s=S.selfScores;
@@ -159,14 +176,27 @@ SCR.results=()=>{const s=S.selfScores;
  ${PK.map(k=>{const v=s.strands[k];return `<div class="strand-score">${v==null?`<span class="strand-meter" style="--meter-fill:${PIL[k].c};--meter-value:0%"><span class="strand-meter-label">${I(k)}<span>${PIL[k].name}</span></span><span class="strand-meter-value">Not answered</span></span>`:strandMeter(k,v,{label:`${v} / 100`})}<div class="strand-score-details xs muted"><span>${PIL[k].sub}</span></div></div>`}).join('')}
  <div class="card row" style="margin-top:4px"><div class="ic">${I('social',20,'var(--tx2)')}</div><div class="grow"><b style="font:700 14px var(--display)">Connection ${s.connection??'· Not answered'}</b><div class="xs muted">Self-reported. It also counts toward Maintain.</div></div></div>
  <p class="xs dim" style="margin:14px 0 0">Calculated only from what you reported. Uploads, your plan and AI never change it; it updates when you retake the assessment or do a check-in.</p>
- <button class="btn" style="margin-top:18px" onclick="go('confirmGoals')">Confirm my goals</button><div style="height:28px"></div></div>`};
+ <button class="btn" style="margin-top:18px" onclick="openConfirmGoals()">Confirm my goals</button><div style="height:28px"></div></div>`};
 SCR.confirmGoals=()=>{return `${tbar('Confirm goals',"go('results')")}<div class="pad">
  <p class="h1" style="margin:8px 0 8px">Lock in your focus.</p><p class="muted" style="margin:0 0 18px">Here's how your goals line up with your results. Reorder or swap anything before we build your plan.</p>
+ ${focusSection()}
+ <div class="lbl" style="margin:22px 0 10px">Your goals</div>
  <div class="goal-list" role="list" aria-label="Your goals in priority order. Drag to reorder.">${S.goals.map((g,i)=>{const G=goalOption(g)||{label:g,strand:null};const label=g==='other'&&S.goalOther?S.goalOther:G.label;return `<div class="card row goal-card" role="listitem" data-i="${i}" onpointerdown="goalDragStart(event,this)"><span class="goal-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><div class="av" style="background:var(--cyd);color:var(--cy)">${i+1}</div><div class="grow"><b style="font:700 15px var(--display)">${esc(label)}</b><div class="row" style="gap:6px;margin-top:4px">${G.strand?ptag(G.strand):''}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},-1)" aria-label="Move ${esc(label)} up">${I('back',14).replace('<svg','<svg style="transform:rotate(90deg)"')}</button><button class="iconbtn" style="width:30px;height:26px" onclick="mvGoal(${i},1)" aria-label="Move ${esc(label)} down">${I('back',14).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button></div></div>`}).join('')}</div>
  <button class="link" style="margin:6px 0 0" onclick="go('goals')">+ Change goals</button>
  ${whyCard(true)}
  <div class="card" style="margin-top:18px"><div class="row">${I('info',18,'var(--cy)')}<span class="sm muted">Your plan is drafted from these goals, your scores and PNOE's recommendations, then reviewed by your Weaver, Coach Chad.</span></div></div>
- <button class="btn" style="margin-top:18px" onclick="go('planBuilt')">Build my plan</button><div style="height:28px"></div></div>`};
+ <button class="btn" style="margin-top:18px" onclick="buildPlan()">Build my plan</button><div style="height:28px"></div></div>`};
+function focusSection(){const F=S.focus;if(!F)return '';
+ const reason=r=>`Score ${r.score} · target ${r.target}${r.goal?` · linked to ${esc(r.goal.label)}`:''}`;
+ const same=F.confirmed&&F.confirmed.length===F.pick.length&&F.pick.every(k=>F.confirmed.includes(k));
+ return `<div class="lbl" style="margin:4px 0 10px">Suggested focus</div>
+ ${F.suggested.length?F.suggested.map(r=>`<div class="card row" style="margin-bottom:10px">${ptag(r.strand)}<span class="sm muted grow">${reason(r)}</span></div>`).join('')
+  :'<p class="sm muted">No suggestion yet: answer at least one question in a strand to get one.</p>'}
+ <p class="xs dim" style="margin:6px 0 10px">The two strands furthest below their target. Pick different ones if you like.</p>
+ <div class="chips">${PK.map(k=>{const on=F.pick.includes(k);return `<button class="chip ${on?'on':''}" aria-pressed="${on}" onclick="focusToggle('${k}')">${on?I('check',14,'currentColor',2.6):''}${PIL[k].name}</button>`}).join('')}</div>
+ <button class="btn sm ${same?'ghost':''}" style="margin-top:12px" ${F.pick.length?'':'disabled'} onclick="confirmFocus(S.focus.pick)">${same?'Focus confirmed':'Confirm this focus'}</button>
+ <div class="lbl" style="margin:22px 0 10px">Your strand priorities</div>
+ <div class="card list" style="padding:4px 16px">${F.priorities.map((k,i)=>`<div class="it"><b class="num" style="width:22px">${i+1}</b><div class="grow">${ptag(k)}</div><button class="iconbtn" style="width:30px;height:26px" onclick="movePriority(${i},-1)" aria-label="Move ${PIL[k].name} up">${I('back',14).replace('<svg','<svg style="transform:rotate(90deg)"')}</button><button class="iconbtn" style="width:30px;height:26px" onclick="movePriority(${i},1)" aria-label="Move ${PIL[k].name} down">${I('back',14).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button></div>`).join('')}</div>`}
 /* Drag to reorder goals: pointer events so it works with touch, pen and mouse. The arrow buttons stay for keyboards. */
 let goalDrag=null;
 export function goalDragStart(e,card){

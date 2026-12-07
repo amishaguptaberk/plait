@@ -1,5 +1,5 @@
 import { PMARK, WORD, I, PIL, ptag } from '../lib/icons.js';
-import { S, target } from '../lib/state.js';
+import { S } from '../lib/state.js';
 import { closeSheet, esc, go, openSheet, rerender, tbar, toast } from '../lib/core.js';
 import { SCR } from './registry.js';
 import { switchControl, whyCard } from './onboarding.js';

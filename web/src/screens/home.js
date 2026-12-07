@@ -1,6 +1,6 @@
 import { I, PIL, PK } from '../lib/icons.js';
 import { DAYN, WOD, dayDate } from '../lib/data.js';
-import { S, fresh, target } from '../lib/state.js';
+import { S, fresh } from '../lib/state.js';
 import { brandTop, closeSheet, esc, go, openSheet, toast } from '../lib/core.js';
 import { ring, strandMeter } from '../lib/visuals.js';
 import { SCR } from './registry.js';
