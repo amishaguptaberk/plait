@@ -19,11 +19,12 @@ import * as assessment from './lib/assessment.js';
 import * as calendar from './lib/calendar.js';
 import * as catalog from './lib/catalog.js';
 import * as week from './lib/week.js';
+import * as today from './lib/today.js';
 import './lib/demo-menu.js';
 
 // Screens render HTML strings with inline handlers (onclick="go('plan')"),
 // which run in global scope. Expose every module export on window for them.
-for (const mod of [icons, data, state, core, visuals, registry, onboarding, home, plan, book, train, profile, weaver, live, demo, calendar, assessment, catalog, week]) {
+for (const mod of [icons, data, state, core, visuals, registry, onboarding, home, plan, book, train, profile, weaver, live, demo, calendar, assessment, catalog, week, today]) {
   for (const [name, value] of Object.entries(mod)) {
     if (name !== 'S') window[name] = value;
   }

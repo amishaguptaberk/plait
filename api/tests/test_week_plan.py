@@ -51,7 +51,8 @@ def test_dianes_week_is_the_three_activities_worked_out_by_hand(diane_client):
     assert body["status"] == "ok" and body["shortfall"] is None
     assert sorted(i["activity_id"] for i in body["proposed"]) == ["engine_class", "habit_sleep", "sauna_cold"]
     assert all(i["status"] == "proposed" and i["method"] == "deterministic_ranker" for i in body["proposed"])
-    assert body["accepted"] == [] and body["labels"] == {"proposed": "Proposed", "accepted": "Commitments"}
+    assert body["accepted"] == [] and body["labels"] == {
+        "proposed": "Proposed", "accepted": "Commitments", "finished": "Done or skipped"}
     assert body["week_start"] == WEEK and body["week_end"] == "2026-12-13"
 
 

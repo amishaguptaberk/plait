@@ -1,8 +1,11 @@
-import { I, PIL, PK } from '../lib/icons.js';
+import { I, PIL, PK, ptag } from '../lib/icons.js';
 import { DAYN, WOD, dayDate } from '../lib/data.js';
 import { S, fresh } from '../lib/state.js';
 import { brandTop, closeSheet, esc, go, openSheet, toast } from '../lib/core.js';
 import { ring, strandMeter } from '../lib/visuals.js';
+import { needToday } from '../lib/today.js';
+import { dayLabel, needWeek } from '../lib/week.js';
+import { WHERE_LABEL } from '../lib/catalog.js';
 import { SCR } from './registry.js';
 
 /* --- Home --- */
@@ -56,14 +59,13 @@ document.addEventListener('keydown',e=>{
   (document.activeElement===first?last:first).focus();
  }
 });
-SCR.home=()=>{const s=S.scores;const next=S.booked[0];const wk=S.weekPlan;
+SCR.home=()=>{const s=S.scores;const wk=S.weekPlan;
  return `${brandTop()}
  <div class="pad between" style="padding-top:12px;padding-bottom:18px"><div><div class="lbl">Thursday, Nov 12</div><p class="h1" style="font-size:21px;margin-top:4px">Let's go, ${esc(S.user.first)}</p></div></div>
  <div class="week">${[-4,-3,-2,-1,0,1,2].map(o=>{const d=dayDate(o);return `<div class="d ${o===0?'on':''}">${DAYN[d.getDay()]}<b>${d.getDate()}</b><i class="${o<0&&o!==-2?'y':''}"></i></div>`}).join('')}</div>
- <div class="sec"><button class="card glow" style="width:100%;text-align:left" onclick="go('plan')"><div class="lbl cy">Your week</div><p class="h3" style="margin:6px 0 4px">${wk?`${wk.accepted.length} commitment${wk.accepted.length===1?'':'s'} · ${wk.proposed.length} suggested`:'See your week'}</p><div class="xs muted">${wk&&(wk.accepted.length||wk.proposed.length)?'Accept, swap or edit anything in My plan':'Get three suggestions built from your answers'}</div></button></div>
+ ${todayCard()}
+ ${weekCard(wk)}
  ${!S.checkinDone?`<div class="sec" style="margin-top:12px"><button class="card row" style="width:100%;text-align:left" onclick="go('checkin')"><div class="ic" style="color:var(--cy)">${I('target',20)}</div><div class="grow"><b style="font:700 15px var(--display)">Week 8 check-in · Thu, Nov 19</b><div class="xs muted">3 minutes · updates your PLAIT score</div></div>${I('chev',18,'var(--tx3)')}</button></div>`:''}
- <div class="sec"><div class="between" style="margin-bottom:10px"><span class="lbl">Up next</span><button class="link" onclick="go('book')">Book</button></div>
- ${next?upRow(next):`<div class="card row"><div class="ic" style="background:var(--move)">${I('move',20,PIL.move.c)}</div><div class="grow"><b style="font:700 15px var(--display)">Engine · 12:00 PM</b><div class="xs muted">Today · Jess Park · then compression at 1:00 PM</div></div><span class="pill" style="color:var(--good)">Booked</span></div>`}</div>
  <div class="sec"><div class="between" style="margin-bottom:10px"><span class="lbl">Workout of the day</span><button class="link" onclick="go('train')">Log score</button></div>
  <button class="hero ph strand-surface" style="--accent:var(--move);width:100%;text-align:left" onclick="go('train')"><span class="pill" style="align-self:flex-start;background:var(--move);color:var(--tx)">Strength track</span><p class="h1" style="margin:10px 0 4px">${WOD.strength.title}</p><p class="sm muted" style="margin:0">Back squat 5 × 5 · RDL · finisher</p></button></div>
  <div class="sec"><div class="between" style="margin-bottom:10px"><span class="lbl">Milestones</span><button class="link" onclick="go('history')">All</button></div></div>
@@ -76,5 +78,24 @@ SCR.home=()=>{const s=S.scores;const next=S.booked[0];const wk=S.weekPlan;
    <footer><span>${time} read</span><span class="read-topic">${topic}</span></footer>
  </article>`).join('')}</div>`};
 SCR.home.after=null;
-export function upRow(b){const p=b.p;return `<div class="card row"><div class="ic" style="background:${PIL[p].c}">${I(p,20,PIL[p].c,2.1)}</div><div class="grow"><b style="font:700 15px var(--display)">${b.name} · ${b.time}</b><div class="xs muted">${b.when} · ${b.where}</div></div><span class="pill" style="color:var(--good)">Booked</span></div>`}
+
+/* B6: the next accepted session with its instructions, and today's habit check-offs. */
+export function todayCard(){
+ if(!needToday())return `<div class="sec"><div class="lbl" style="margin-bottom:10px">Today</div><p class="sm muted" role="status">${esc(S.todayMsg||'Loading today…')}</p></div>`;
+ const t=S.today,x=t.item;
+ const habits=t.habits.map(h=>`<div class="it" style="padding:10px 0"><div class="grow"><div class="sm">${esc(h.activity_name)}</div><div class="xs dim">${h.done} of ${h.target} days this week</div></div>${h.checked_today?`<span class="pill" style="color:var(--good)">Done today</span>`:`<button class="btn sm" onclick="completeItem('${h.id}',true)">Check off</button>`}</div>`).join('');
+ const session=x?`<div class="card" id="today-item"><div class="between">${ptag(x.strand)}<span class="xs ${x.overdue?'':'dim'}" ${x.overdue?'style="color:var(--warn,#b45309)"':''}>${x.missed?'Missed':x.overdue?'Overdue':dayLabel(x.suggested_day)}</span></div>
+  <p class="h3" style="margin:10px 0 2px">${esc(x.activity_name)}</p>
+  <div class="xs muted">${WHERE_LABEL[x.where]}${x.duration_minutes?` · ${x.duration_minutes} min`:''}${x.equipment.length?` · ${esc(x.equipment.join(', ').replaceAll('_',' '))}`:''}${x.easier_alternative_name?` · Easier: ${esc(x.easier_alternative_name)}`:''}</div>
+  ${x.instructions.length?`<ol class="sm" style="margin:10px 0 0;padding-left:20px;line-height:1.55">${x.instructions.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`:''}
+  <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn sm" onclick="completeItem('${x.id}')">Complete</button><button class="btn sm ghost" onclick="openReschedule('${x.id}','${x.suggested_day}')">Reschedule</button><button class="btn sm ghost" onclick="swapItem('${x.id}')">Swap</button><button class="btn sm ghost" onclick="skipItem('${x.id}')">Skip</button></div></div>`
+  :`<div class="card"><p class="sm muted" style="margin:0">${esc(t.message||'No sessions waiting. Your habits are below.')}</p><button class="link" style="margin-top:8px" onclick="go('plan')">Open My plan</button></div>`;
+ return `<div class="sec"><div class="between" style="margin-bottom:10px"><span class="lbl">Today</span><button class="link" onclick="go('activity')">History</button></div>${session}${habits?`<div class="card list" style="margin-top:10px;padding:2px 16px">${habits}</div>`:''}</div>`}
+
+/* "Your week" with Plan completion from the API: never a health score, never the self-reported score. */
+export function weekCard(wk){
+ if(!wk&&needWeek())wk=S.weekPlan;
+ const pc=S.weekReview?.plan_completion;
+ const pct=pc&&pc.overall!=null?pc.overall:null;
+ return `<div class="sec"><button class="card glow row" style="width:100%;text-align:left;gap:14px" onclick="go('plan')">${pct!=null?ring(pct,64,'var(--progress-ink)',`<b class="num" style="font-size:15px">${pct}%</b>`):''}<div class="grow"><div class="lbl cy">${pct!=null?esc(pc.label):'Your week'}</div><p class="h3" style="margin:6px 0 4px">${wk?`${wk.accepted.length} to do · ${(wk.finished||[]).length} done or skipped · ${wk.proposed.length} suggested`:'See your week'}</p><div class="xs muted">${wk&&(wk.accepted.length||wk.proposed.length)?'Accept, swap or edit anything in My plan':'Get three suggestions built from your answers'}</div></div></button></div>`}
 export function milestoneCards(){return [['6','Run Club runs','4 to your singlet',PIL.move.c,'move'],['4','friends brought','Jess is on a trial','var(--cy)','social'],['85%','best week','Week 6 of 12',PIL.mind.c,'flame'],['1,240','min recovery','Sauna, cold, compression',PIL.mend.c,'mend']].map(([v,u,d,c,ic])=>`<div class="card ${PIL[ic]?"strand-surface":""}" style="min-width:150px;--accent:${c}"><div>${I(ic,18)}</div><div style="font:700 26px/1 var(--display);margin-top:10px">${v}</div><div class="sm" style="font-weight:600">${u}</div><div class="xs dim" style="margin-top:2px">${d}</div></div>`).join('')}

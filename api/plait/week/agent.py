@@ -216,8 +216,9 @@ class Run:
 
 
 def recent_feedback(conn: psycopg.Connection, member_id: UUID) -> list[dict]:
-    """Her recent feedback (B6 records it). Empty until there is any."""
-    return []
+    """Her recent feedback on completed activities, newest first (recorded by B6)."""
+    from plait.week import activity
+    return activity.recent_feedback(conn, member_id)
 
 
 def run(conn: psycopg.Connection, model: ModelClient, model_id: str, member_id: UUID, start: date,

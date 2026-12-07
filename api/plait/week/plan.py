@@ -6,6 +6,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from plait import clock
 from plait.assessment import focus
 from plait.catalog import catalog, eligibility
 
@@ -13,7 +14,9 @@ from plait.model_client import ModelClient
 
 from . import agent, ranker
 
-LIVE = ("proposed", "accepted")
+LIVE = ("proposed", "accepted", "completed", "skipped")  # everything still in her week
+SELECT = ("select p.*, (select count(*) from activity_logs l where l.plan_item_id = p.id"
+          " and l.kind = 'completed')::int as done from plan_items p")
 SHORTFALL_FEW = "Only {n} {things} fit what you told us this week."
 SHORTFALL_SESSIONS = "Your {s} sessions a week leave room for {n} {things}."
 WEAVER = "Your Weaver will build your first week with you."
@@ -24,19 +27,25 @@ def _things(n: int) -> str:
 
 
 def item_json(row: dict) -> dict:
+    """An item as the API returns it. `overdue` and `missed` are computed for display; time never
+    changes an item's status."""
+    overdue = row["status"] == "accepted" and row["suggested_day"] < clock.today()
     return {
         "id": str(row["id"]), "activity_id": row["activity_id"], "status": row["status"], "where": row["where"],
         "times_per_week": row["times_per_week"], "suggested_day": row["suggested_day"].isoformat(),
         "suggested_time": row["suggested_time"], "availability_label": row["availability_label"],
         "goals": row["goals"], "reason": row["reason"], "cited_inputs": row["cited_inputs"], "method": row["method"],
         "note": row["note"], "week_start": row["week_start"].isoformat(),
+        "completed_at": row["completed_at"] and row["completed_at"].isoformat(),
+        "day_history": row["day_history"], "done": row.get("done", 0), "target": row["times_per_week"],
+        "overdue": overdue, "missed": overdue and row["where"] == "at_plait",
     }
 
 
 def items(conn: psycopg.Connection, member_id: UUID, start: date, statuses=LIVE) -> list[dict]:
     return conn.cursor(row_factory=dict_row).execute(
-        "select * from plan_items where member_id = %s and week_start = %s and status = any(%s)"
-        " order by suggested_day, created_at, id",
+        SELECT + " where p.member_id = %s and p.week_start = %s and p.status = any(%s)"
+        " order by p.suggested_day, p.created_at, p.id",
         (member_id, start, list(statuses)),
     ).fetchall()
 
@@ -53,7 +62,8 @@ def summary(conn: psycopg.Connection, member_id: UUID, start: date) -> dict:
         "week_start": start.isoformat(), "week_end": (start + timedelta(days=6)).isoformat(),
         "proposed": [out(r) for r in rows if r["status"] == "proposed"],
         "accepted": [out(r) for r in rows if r["status"] == "accepted"],
-        "labels": {"proposed": "Proposed", "accepted": "Commitments"},
+        "finished": [out(r) for r in rows if r["status"] in ("completed", "skipped")],
+        "labels": {"proposed": "Proposed", "accepted": "Commitments", "finished": "Done or skipped"},
     }
 
 
@@ -113,7 +123,7 @@ def generate(conn: psycopg.Connection, member_id: UUID, start: date,
         message = WEAVER if result["status"] == "weaver_required" else "Finish your assessment first."
         return ({"status": result["status"], "message": message, "shortfall": None, "generation": None}
                 | summary(conn, member_id, start))
-    accepted = items(conn, member_id, start, ("accepted",))
+    accepted = items(conn, member_id, start, ("accepted", "completed", "skipped"))
     ctx["live"] = accepted
     conn.commit()  # nothing stays locked while the model works
     if model is not None and model.has_credential:
@@ -146,14 +156,13 @@ def _strand(conn, activity_id: str) -> str:
 
 def find(conn: psycopg.Connection, member_id: UUID, item_id: UUID) -> dict | None:
     return conn.cursor(row_factory=dict_row).execute(
-        "select * from plan_items where id = %s and member_id = %s", (item_id, member_id)).fetchone()
+        SELECT + " where p.id = %s and p.member_id = %s", (item_id, member_id)).fetchone()
 
 
 def update(conn: psycopg.Connection, item_id: UUID, **fields) -> dict:
     sets = ", ".join(f"{k} = %s" for k in fields)
-    return conn.cursor(row_factory=dict_row).execute(
-        f"update plan_items set {sets}, updated_at = now() where id = %s returning *",
-        (*fields.values(), item_id)).fetchone()
+    conn.execute(f"update plan_items set {sets}, updated_at = now() where id = %s", (*fields.values(), item_id))
+    return conn.cursor(row_factory=dict_row).execute(SELECT + " where p.id = %s", (item_id,)).fetchone()
 
 
 def replace(conn: psycopg.Connection, member_id: UUID, row: dict) -> dict:

@@ -6,12 +6,13 @@ import psycopg
 from fastapi import Body, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 
+from plait import clock
 from plait.access import can_access_member
 from plait.app import Caller, current_caller, get_conn, get_model, get_settings, member_data
 from plait.catalog import catalog
 from plait.model_client import ModelClient
 
-from . import plan, ranker
+from . import activity, plan, ranker
 
 
 def _readable(conn, caller: Caller, member_id: UUID) -> None:
@@ -32,7 +33,7 @@ def _invalid(field: str, message: str) -> JSONResponse:
 
 def _week(value: str | None) -> date:
     """The ISO week (Monday) containing the given date; default this week (UTC)."""
-    day = date.fromisoformat(value) if value else datetime.now(timezone.utc).date()
+    day = date.fromisoformat(value) if value else clock.today()
     return ranker.week_start(day)
 
 
@@ -146,3 +147,68 @@ def remove(member_id: UUID, item_id: UUID, caller: Caller = Depends(current_call
            conn: psycopg.Connection = Depends(get_conn)) -> dict:
     row = _item(conn, caller, member_id, item_id)
     return plan.item_json(plan.update(conn, row["id"], status="removed"))
+
+
+# ---------- B6 (#14): Today, her actions on accepted items, feedback, history and the weekly review ----------
+def _run(fn, *args, status_code: int = 200):
+    try:
+        out = fn(*args)
+    except activity.Conflict as exc:
+        raise HTTPException(409, str(exc))
+    except activity.Invalid as exc:
+        return _invalid(exc.field, str(exc))
+    return JSONResponse(status_code=status_code, content=out, headers={"X-Plait-Demo-Data": "synthetic"})
+
+
+@member_data.get("/members/{member_id}/today")
+def today(member_id: UUID, caller: Caller = Depends(current_caller), conn: psycopg.Connection = Depends(get_conn)):
+    _readable(conn, caller, member_id)
+    return activity.today_view(conn, member_id)
+
+
+@member_data.get("/members/{member_id}/activity-history")
+def activity_history(member_id: UUID, caller: Caller = Depends(current_caller),
+                     conn: psycopg.Connection = Depends(get_conn)) -> dict:
+    _readable(conn, caller, member_id)
+    return {"logs": activity.history(conn, member_id)}
+
+
+@member_data.get("/members/{member_id}/review")
+def week_review(member_id: UUID, week: str | None = Query(None), caller: Caller = Depends(current_caller),
+                conn: psycopg.Connection = Depends(get_conn)):
+    _readable(conn, caller, member_id)
+    start, error = _parse_week(week)
+    return error or activity.review(conn, member_id, start)
+
+
+@member_data.post("/members/{member_id}/plan-items/{item_id}/complete")
+def complete(member_id: UUID, item_id: UUID, body: dict = Body(default={}), caller: Caller = Depends(current_caller),
+             conn: psycopg.Connection = Depends(get_conn)):
+    row = _item(conn, caller, member_id, item_id)
+    return _run(activity.complete, conn, member_id, row, (body or {}).get("day"))
+
+
+@member_data.post("/members/{member_id}/plan-items/{item_id}/skip")
+def skip(member_id: UUID, item_id: UUID, caller: Caller = Depends(current_caller),
+         conn: psycopg.Connection = Depends(get_conn)):
+    return _run(activity.skip, conn, member_id, _item(conn, caller, member_id, item_id))
+
+
+@member_data.post("/members/{member_id}/plan-items/{item_id}/reschedule")
+def reschedule(member_id: UUID, item_id: UUID, body: dict = Body(default={}),
+               caller: Caller = Depends(current_caller), conn: psycopg.Connection = Depends(get_conn)):
+    row = _item(conn, caller, member_id, item_id)
+    return _run(activity.reschedule, conn, member_id, row, (body or {}).get("day"))
+
+
+@member_data.post("/members/{member_id}/plan-items/{item_id}/swap")
+def swap(member_id: UUID, item_id: UUID, caller: Caller = Depends(current_caller),
+         conn: psycopg.Connection = Depends(get_conn)):
+    return _run(activity.swap, conn, member_id, _item(conn, caller, member_id, item_id))
+
+
+@member_data.post("/members/{member_id}/plan-items/{item_id}/feedback")
+def give_feedback(member_id: UUID, item_id: UUID, body: dict = Body(default={}),
+                  caller: Caller = Depends(current_caller), conn: psycopg.Connection = Depends(get_conn)):
+    row = _item(conn, caller, member_id, item_id)
+    return _run(activity.feedback, conn, member_id, row, body or {}, status_code=201)
