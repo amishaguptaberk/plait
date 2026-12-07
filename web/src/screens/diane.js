@@ -17,6 +17,7 @@ import { MAIN, closeSheet, esc, go, openSheet, render, rerender, tbar, toast, br
 import { MAYA_TODAY, setToday } from '../lib/data.js';
 import { loadMaya } from '../lib/demo.js';
 import { SCR } from './registry.js';
+import { normalize, storyStep } from '../lib/story.js';
 
 /* ---------- icons this demo needs that the app set lacks ---------- */
 const P = {
@@ -454,7 +455,8 @@ function nextLine() {
     if (d.done.sleep && !d.done.docask && !d.done.nodoc) return 'docask';
     if (d.appt?.status === 'offered' && !d.done.nodoc) return 'docyes';
   }
-  if (!d.done.checkin && d.hero !== 'pending' && (heroMoved() || heroExpired())) return 'checkin';
+  // Check-ins already on (however they were turned on) means there's nothing to set up.
+  if (!d.done.checkin && !d.checkin && d.hero !== 'pending' && (heroMoved() || heroExpired())) return 'checkin';
   if (d.phase === 'fri' && heroMoved() && !d.done.effort) return 'effort';
   if (d.done.howFriday && !d.done.reply) return 'reply';
   if (d.elenaReq && d.elenaReq.status !== 'sending' && !d.done.resource && d.phase !== 'w8') return 'listen';
@@ -634,7 +636,11 @@ export function dnSend() {
   if (!text || d.pending || d.busy) return;
   d.draft = ''; d_follow = true;
   const key = nextLine();
-  if (key && text === lineText(key)) { say(key, 'text'); return; }
+  // Plait's messages since Diane last spoke: an open question there takes her own words.
+  const lastHers = d.msgs.map(m => m.who).lastIndexOf('diane');
+  const askedSinceHer = d.msgs.slice(lastHers + 1).filter(m => m.who === 'plait' && m.text).map(m => m.text);
+  const step = storyStep({ next: key, expected: key && lineText(key), text, askedSinceHer });
+  if (step) { if (normalize(text) === normalize(lineText(step))) say(step, 'text'); else dnSayAs(step, text); return; }
   // Anything else goes to the coordinator agent, which hands it to a specialist (diane-agent.js).
   window.dnCoordinate(text);
 }
