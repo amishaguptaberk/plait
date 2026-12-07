@@ -60,6 +60,7 @@ def observation_json(row: dict[str, Any]) -> dict[str, Any]:
         "extraction_method": row["extraction_method"],
         "model_id": row["model_id"],
         "edited": row["edited"],
+        "simulated": row["simulated"],
         "confirmed_by": str(row["confirmed_by"]),
         "confirmed_at": row["confirmed_at"].astimezone(timezone.utc).isoformat(),
     }
@@ -158,13 +159,13 @@ def build_router() -> APIRouter:
             obs = conn.cursor(row_factory=dict_row).execute(
                 """insert into observations (member_id, candidate_id, metric_id, value, comparator, unit,
                        measurement_date, aggregation, document_label, document_id, page, source_text,
-                       extraction_method, model_id, edited, confirmed_by)
-                   values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                       extraction_method, model_id, edited, confirmed_by, simulated)
+                   values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                    on conflict (candidate_id) do nothing returning *""",
                 (cand["owner_id"], candidate_id, cand["metric_id"], fields["value"], fields["comparator"],
                  fields["unit"], fields["measurement_date"], cand["aggregation"], cand["document_label"],
                  cand["document_id"], cand["page"], cand["source_text"], cand["extraction_method"],
-                 cand["model_id"], edits is not None, caller.id),
+                 cand["model_id"], edits is not None, caller.id, cand["simulated"]),
             ).fetchone()
             if obs is None:  # unreachable while the candidate row is locked; kept as a safety net
                 obs = conn.cursor(row_factory=dict_row).execute(
