@@ -32,6 +32,32 @@ each point. After Friday, the Plait thread suggests a question about Diane's rec
 step can use a live model (one try per visitor per day) and otherwise falls back to a scripted
 answer.
 
+## Agentic features
+
+Plait's assistant acts on a member's behalf in one consistent loop: it reads the relevant
+records, proposes an action, waits for approval, carries it out once, and shows a receipt
+backed by the updated record. Approving twice never acts twice.
+
+- **Moving a session on a call.** On **Call**, Plait checks Elena's schedule, offers the open
+  times, reads the chosen time back, and moves the booking only after Diane says yes. Home, Plan
+  and Book all show the new time. Turn on **Friday 2:30 taken** in Presenter controls to see it
+  handle a slot that's gone.
+- **Reading health records.** After Friday, the Plait thread suggests *"When should I redo my
+  bone scan?"* Plait looks up Diane's records with tools, quotes her (fictional) clinician's
+  note, and offers a reminder card with **Set reminder** and **Not now**. Nothing is set until
+  she approves. This step can call a live model (one try per visitor per day); with no model, or
+  with **Use scripted path, not the live model** switched on, a scripted planner calls the same
+  tools in the same order. Only that member's records are reachable, and the app validates
+  every tool call before running it.
+- **Booking a provider visit.** Later in the call, Plait checks Diane's Monday calendar against
+  Dr. Patel's openings, books the visit, and saves a private visit note. The provider scheduler
+  is simulated; Presenter controls can make the slot fill up, the scheduler go down, or the
+  office respond.
+- **Helping the coach.** Switch **View** to **Weaver** and tap **Ask Plait**. Elena can ask for a
+  brief before her next session. Once Diane has sent her a request, Plait drafts a reply that
+  Elena sends with **Send to Diane**. Elena sees bookings and the messages Diane sends her, not Diane's health
+  records.
+
 ## Run locally
 
 The live site runs a newer build of Diane's demo than this branch, so use the link above for the
