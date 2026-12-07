@@ -15,8 +15,8 @@ const agentDev = () => ({
       let body = '';
       req.on('data', c => { body += c; });
       req.on('end', async () => {
-        let msgs; try { msgs = JSON.parse(body || '{}').messages; } catch { msgs = null; }
-        const { status, json } = await agentCall(msgs, env);
+        let b; try { b = JSON.parse(body || '{}'); } catch { b = {}; }
+        const { status, json } = await agentCall(b.messages, env, b.agent || 'records');
         res.statusCode = status; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(json));
       });
     });

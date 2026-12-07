@@ -13,6 +13,7 @@ import { closeSheet, esc, go, openSheet, rerender, toast, view } from '../lib/co
 import { qrSvg } from '../lib/qr.js';
 import { SCR } from './registry.js';
 import { HERO, clock, codeState, plaitMark, renderControls, save } from './diane.js';
+import { liveAgent, registerTools, runTool } from './diane-agent.js';
 
 const TUE = { id: 'strength-w5-1', at: new Date(2026, 9, 27, 14, 0), mins: 30, room: 'Plait strength room' };
 const tueEnd = () => new Date(+TUE.at + TUE.mins * 60e3);
@@ -156,7 +157,7 @@ function weaverAsk() {
   return `<div class="dn-chat">
    <header class="topbar detail-header dn-head"><button class="iconbtn" onclick="go('dweaver')" aria-label="Back">${I('back', 20)}</button>
     <div class="dn-who">${plaitMark(32)}<div><b>Plait</b><span>For Weavers · bookings and member messages</span></div></div><span style="width:40px"></span></header>
-   <div class="dn-thread" role="log" aria-label="Ask Plait">${log.map(row).join('') || '<p class="xs muted" style="text-align:center;margin:24px">Ask about your next session.</p>'}</div>
+   <div class="dn-thread" role="log" aria-label="Ask Plait">${log.map(row).join('') || '<p class="xs muted" style="text-align:center;margin:24px">Ask about your next session.</p>'}${d.wbusy ? '<p class="xs muted" role="status" style="margin:6px 4px">Checking…</p>' : ''}</div>
    <div class="dn-compose">${next ? `<button class="dn-suggest" onclick="dwAskSay('${next}')"><span>Suggested</span>${ASKS[next]}</button>` : ''}</div></div>`;
 }
 function draftCard() {
@@ -166,23 +167,68 @@ function draftCard() {
 }
 const DRAFT = 'We’ll start with setup on Tuesday.';
 export function dwAsk() { go('dweaverask'); save(); }
-export function dwAskSay(k) {
-  const d = S.dd; d.wask = d.wask || [];
-  if (d.wask.some(x => x.k === k)) return;
-  d.wask.push({ who: 'elena', text: ASKS[k], k });
-  const r = req(), m = reqMsg(), s = sessions().find(x => x.end > clock());
+/* ---------- the coach agent: Elena's own Plait, scoped to what a Weaver may see ---------- */
+// Bookings with Diane and the messages Diane sent Elena. No health records: those tools
+// aren't in this agent's scope (shared/agents.js), so the app refuses them even if asked.
+registerTools('coach', {
+  read_next_session() { const s = sessions().find(x => x.end > clock()); return s ? { id: s.id, member: 'Diane', when: spokenWhen(s.at), minutes: 30, kind: 'Coached strength' } : null; },
+  read_member_requests() {
+    const r = req();
+    return { messages: S.dd.elena.msgs.filter(x => x.who === 'diane').map(x => ({ id: x.id, text: x.text, when: x.at ? spokenWhen(new Date(x.at)) : null })), open_request: r ? { status: r.status, session: r.session, message: r.msg } : null };
+  },
+  propose_reply({ text }) {
+    const t = String(text || '').trim(), r = req();
+    if (!t || t.length > 280) throw new Error('bad_text');
+    if (!r || r.status !== 'sent') throw new Error('no_open_request');
+    return { draft: t };
+  },
+});
+const spokenWhen = t => `${t.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} at ${t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+const used = (r, name) => r?.used?.find(u => u.name === name && u.out.ok)?.out.value;
+// The brief's links follow what the agent read: the session, and Diane's message if there is one.
+function briefLinks(next, reqs) {
+  const o = reqs?.open_request, links = [];
+  if (o && o.message && o.session === next?.id) links.push(['msg', 'Diane’s message', `dwThread(${o.message})`]);
+  if (next) links.push(['cal', 'Session details', `dwBooking('${next.id}')`]);
+  return links;
+}
+function scriptedAsk(k) {
+  const d = S.dd, trace = [], call = (name, input) => { const out = runTool('coach', name, input); trace.push({ name, out }); return out.ok ? out.value : null; };
   if (k === 'brief') {
-    // Weaver-visible records only: the selected booking and what Diane sent Elena.
+    const next = call('read_next_session'), reqs = call('read_member_requests'), s = next && sessions().find(x => x.id === next.id);
     const when = s ? `${s.at.toDateString() === clock().toDateString() ? 'today' : dayName(s.at).split(',')[0]} at ${hhmm(s.at).replace(':00', '').replace(' PM', '').replace(' AM', '')}` : '';
-    const ask = r && m && r.session === s?.id;
+    const ask = reqs?.open_request && reqs.open_request.session === next?.id;
     d.wask.push(!s ? { who: 'plait', text: 'You have no upcoming sessions with Diane.' }
-      : ask ? { who: 'plait', text: `Diane asked to start with equipment setup. You have 30 minutes with her ${when}.`, links: [['msg', 'Diane’s message', `dwThread(${m.id})`], ['cal', 'Session details', `dwBooking('${s.id}')`]] }
-      : { who: 'plait', text: `Nothing new from Diane. You have 30 minutes with her ${when}.`, links: [['cal', 'Session details', `dwBooking('${s.id}')`]] });
+      : { who: 'plait', text: ask ? `Diane asked to start with equipment setup. You have 30 minutes with her ${when}.` : `Nothing new from Diane. You have 30 minutes with her ${when}.`, links: briefLinks(next, reqs) });
   } else if (k === 'draft') {
-    d.wdraftBody = DRAFT; d.wdraft = 'proposed';
+    call('read_member_requests'); const p = call('propose_reply', { text: DRAFT });
+    d.wdraftBody = p?.draft || DRAFT; d.wdraft = 'proposed';
     d.wask.push({ who: 'plait', text: 'Here’s a draft. Review it before it goes.', card: 'draft' });
   }
-  save(); rerender();
+}
+function liveAsk(k, r) {
+  const d = S.dd;
+  if (k === 'brief') { if (!r.text) return false; d.wask.push({ who: 'plait', text: r.text, links: briefLinks(used(r, 'read_next_session'), used(r, 'read_member_requests')) }); return true; }
+  const p = used(r, 'propose_reply'); if (!p) return false;
+  d.wdraftBody = p.draft; d.wdraft = 'proposed';
+  d.wask.push({ who: 'plait', text: r.text || 'Here’s a draft. Review it before it goes.', card: 'draft' });
+  return true;
+}
+export async function dwAskSay(k) {
+  const d = S.dd; d.wask = d.wask || [];
+  if (d.wbusy || d.wask.some(x => x.k === k)) return;
+  d.wask.push({ who: 'elena', text: ASKS[k], k });
+  let r = null;
+  if (!d.forceScripted) {
+    d.wbusy = true; save(); rerender();
+    try { r = await liveAgent('coach', `Coach: ${ASKS[k]}`, `w-${Date.now().toString(36)}`); } catch { r = null; }
+    d.wbusy = false;
+  }
+  let live = false;
+  try { live = !!r && liveAsk(k, r); if (!live) scriptedAsk(k); }
+  catch { d.wbusy = false; d.wask.push({ who: 'plait', text: 'Sorry, I couldn’t finish that. Try asking again.' }); }
+  d.lastAgent = `Coach agent · ${live ? 'live model' : 'scripted path'}`;
+  save(); rerender(); renderControls();
   const t = document.querySelector('.dn-thread'); if (t) t.scrollTop = t.scrollHeight;
 }
 export function dwDraftSend() {

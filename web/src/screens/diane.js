@@ -635,13 +635,20 @@ export function dnSend() {
   d.draft = ''; d_follow = true;
   const key = nextLine();
   if (key && text === lineText(key)) { say(key, 'text'); return; }
-  push({ t: 'msg', who: 'diane', text });
-  d.busy = true; typing(''); refresh();
-  later(700, () => {
-    dropTyping();
-    push({ t: 'msg', who: 'plait', text: 'Got it. Try one of the suggested replies to keep going.', scripted: true });
-    d.busy = false; refresh();
-  });
+  // Anything else goes to the coordinator agent, which hands it to a specialist (diane-agent.js).
+  window.dnCoordinate(text);
+}
+/* ---------- what the schedule agent may read and start ---------- */
+// The step the story can take next, so an agent can only start a change that's actually open.
+export function dnNextStep() { return nextLine(); }
+// Run one open step as if Diane had asked in the thread; her message is already there.
+export function dnRunStep(key) { const d = S.dd; if (d.pending || d.done[key] || nextLine() !== key) return false; d_follow = true; respond(key); return true; }
+// Real openings: Elena's for the session Diane needs to move, Dr. Patel's that fit her calendar.
+export function dnOpenings(who) {
+  const d = S.dd;
+  if (who === 'doctor') return schedulerOpenings().map(t => ({ at: t.toISOString(), when: dayTime(t), with: PROVIDER.name, format: PROVIDER.format, minutes: PROVIDER.minutes }));
+  if (heroMoved()) return [];
+  return [['1430', d.taken], ['1530', d.taken2]].filter(([, gone]) => !gone).map(([slot]) => { const t = at(addDays(HERO.from, 1), +slot.slice(0, 2), +slot.slice(2)); return { at: t.toISOString(), when: dayTime(t), with: 'Elena', minutes: 30, replaces: `Strength with Elena, ${dayTime(HERO.from)}` }; });
 }
 export function dnBookVisit() {
   const d = S.dd;

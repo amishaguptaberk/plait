@@ -34,44 +34,65 @@ answer.
 
 ## AI features
 
-- **Texting.** Diane talks to Plait in one thread under **Talk to Plait**. She can type, send a
-  voice note, or tap a suggested reply, and answers that rely on a record or booking link to it.
+- **Texting.** Diane talks to Plait in one thread under **Talk to Plait**. She can type anything,
+  send a voice note, or tap a suggested reply. Answers that rely on a record or booking link to it.
 - **Calling.** **Call** opens a voice call with live captions, **Mute** and **Type instead**.
   The call writes into the same thread, so hanging up mid-task finishes it there. In the demo the
   dialogue is scripted and spoken with the browser's built-in speech synthesis; the presenter
   supplies Diane's replies.
-- **One assistant, two roles.** Members and coaches each get their own Plait. Diane's sees her
-  plan, bookings and health records. Elena's (**Ask Plait** in Weaver view) sees only bookings
-  and the messages Diane sends her.
-- **Tools, not free text.** For records, the model can only call three tools:
-  `find_health_records`, `read_record` and `propose_action`. The key, model and prompt stay on
-  the server (`web/api/agent.js`), and the app validates each call before running it.
+- **Multiple agents.** A coordinator reads each typed message and hands it to a specialist.
+  Each agent has its own prompt, tools and data scope, described below.
+
+## Multi-agent architecture
+
+```
+Diane types ─► Coordinator ─┬─► Records agent    health records → reminder or saved question
+                            └─► Schedule agent   sessions, openings → move or visit, after her yes
+Elena asks  ─► Coach agent                       bookings, Diane's messages → brief or draft reply
+```
+
+| Agent | Can use | Can't reach |
+| --- | --- | --- |
+| Coordinator | `route_to` (records or schedule), or a short reply of its own | Any member data |
+| Records | `find_health_records`, `read_record`, `propose_action` | Bookings, coach messages |
+| Schedule | `list_sessions`, `check_openings`, `request_change` | Health records |
+| Coach | `read_next_session`, `read_member_requests`, `propose_reply` | Health records, booking changes |
+
+- **One definition.** Prompts, tools and scopes live in `web/shared/agents.js`. The server
+  (`web/api/agent.js`) sends each agent only its own prompt and tools. The app runs a tool only
+  if it's in the calling agent's scope, so the coach agent asking for a health record gets
+  `not_allowed`.
+- **Agents propose, people approve.** No agent changes a record directly. The schedule agent's
+  `request_change` starts the app's own move or booking step, which shows real openings and waits
+  for Diane's yes. Records proposals become a reminder card she approves. Elena reviews a drafted
+  reply and sends it herself.
+- **Works without a model.** With no model key, after the demo's one live try per visitor per day,
+  or with **Use scripted path, not the live model** on, each agent runs a scripted planner that
+  calls the same tools. Presenter controls show which agents answered last, for example
+  *Coordinator → Schedule agent · live model*.
+
+Try it: in **Talk to Plait**, type "Something came up Thursday, can we move my session?" or
+"What did my bloodwork show?". In Weaver view, tap **Ask Plait**.
 
 ## Agentic features
 
-Plait's assistant acts on a member's behalf in one consistent loop: it reads the relevant
-records, proposes an action, waits for approval, carries it out once, and shows a receipt
-backed by the updated record. Approving twice never acts twice.
+Each action follows the same loop: read the relevant records, propose an action, wait for
+approval, carry it out once, and show a receipt backed by the updated record. Approving twice
+never acts twice.
 
-- **Moving a session on a call.** On **Call**, Plait checks Elena's schedule, offers the open
-  times, reads the chosen time back, and moves the booking only after Diane says yes. Home, Plan
-  and Book all show the new time. Turn on **Friday 2:30 taken** in Presenter controls to see it
-  handle a slot that's gone.
-- **Reading health records.** After Friday, the Plait thread suggests *"When should I redo my
-  bone scan?"* Plait looks up Diane's records with tools, quotes her (fictional) clinician's
-  note, and offers a reminder card with **Set reminder** and **Not now**. Nothing is set until
-  she approves. This step can call a live model (one try per visitor per day); with no model, or
-  with **Use scripted path, not the live model** switched on, a scripted planner calls the same
-  tools in the same order. Only that member's records are reachable, and the app validates
-  every tool call before running it.
-- **Booking a provider visit.** Later in the call, Plait checks Diane's Monday calendar against
-  Dr. Patel's openings, books the visit, and saves a private visit note. The provider scheduler
-  is simulated; Presenter controls can make the slot fill up, the scheduler go down, or the
-  office respond.
-- **Helping the coach.** Switch **View** to **Weaver** and tap **Ask Plait**. Elena can ask for a
-  brief before her next session. Once Diane has sent her a request, Plait drafts a reply that
-  Elena sends with **Send to Diane**. Elena sees bookings and the messages Diane sends her, not Diane's health
-  records.
+- **Moving a session.** By call or text, Plait checks Elena's schedule, offers the open times,
+  and moves the booking only after Diane says yes. Home, Plan and Book all show the new time.
+  Turn on **Friday 2:30 taken** in Presenter controls to see it handle a slot that's gone.
+- **Reading health records.** After Friday, the thread suggests *"When should I redo my bone
+  scan?"* The records agent quotes Diane's (fictional) clinician's note and offers a reminder
+  card with **Set reminder** and **Not now**. Nothing is set until she approves.
+- **Booking a provider visit.** Plait checks Diane's Monday calendar against Dr. Patel's
+  openings, books the visit after her yes, and saves a private visit note. The provider
+  scheduler is simulated; Presenter controls can make the slot fill up, the scheduler go down,
+  or the office respond.
+- **Helping the coach.** Switch **View** to **Weaver** and tap **Ask Plait** for a brief before
+  the next session. Once Diane has sent a request, the coach agent drafts a reply that Elena
+  sends with **Send to Diane**.
 
 ## Run locally
 
@@ -87,11 +108,12 @@ npm install
 npm run dev       # Vite dev server
 npm run build     # static build in web/dist
 npm run preview   # serve the build
+npm test          # agent scopes, routing and the model endpoint
 ```
 
-The demo runs on sample data and does not need the backend. The live model step reads
-`PLAIT_LLM_AUTH_TOKEN` and `PLAIT_MODEL` from `.env.local` at the repo root; without them it uses
-the scripted path. On Vercel the same step runs as the function in `web/api/agent.js` with those
+The demo runs on sample data and does not need the backend. In dev, the agents use a live model
+when `PLAIT_LLM_AUTH_TOKEN` and `PLAIT_MODEL` are set in `.env.local` at the repo root, and their
+scripted planners otherwise. On Vercel they call the function in `web/api/agent.js`, with those
 variables set on the project. Other `/api` requests are proxied to `PLAIT_API_PROXY_TARGET`
 (default `http://localhost:8000`) for when the API below is running.
 
