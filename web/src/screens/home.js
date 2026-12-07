@@ -40,8 +40,10 @@ export const teamArticles=[
 ];
 export var readingTrigger;
 export function restoreReadingFocus(){if(readingTrigger){readingTrigger.focus({preventScroll:true});readingTrigger=null}}
-export function readArticle(index,trigger){
- const {key,topic,title,time,body}=teamArticles[index];
+export function readArticle(index,trigger){openArticle(teamArticles[index],trigger)}
+// Opens any article in the reading sheet (Maya's team cards, Diane's featured card).
+export function openArticle(article,trigger){
+ const {key,topic,title,time,body}=article;
  readingTrigger=trigger;
  openSheet(`<article class="reading" role="dialog" aria-modal="true" aria-labelledby="read-heading" style="--topic:var(--${key})">
  <header><span class="read-topic">${topic}</span><span>${time} read</span><button aria-label="Close article" onclick="closeSheet()">${I('x')}</button></header>

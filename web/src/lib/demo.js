@@ -13,7 +13,11 @@ export function loadMaya(){S.persona=true;S.user.first='Maya';S.user.last='';Obj
  S.charges=[['Nov 10','Recovery shake + guest smoothie',22,'fuel'],['Nov 4','20-credit pack',190,'credit'],['Nov 3','Cold brew',6,'fuel'],['Nov 1','Plait Run Club hat',28,'shop']];S.onboarded=true}
 export function seedMember(){if(!S.persona)loadMaya()}
 export function demo(where){closeSheet();
- if(where==='new'){resetState();go('welcome');playSplash();return}
+ // Diane is the only member: every entry point lands in her state.
+ if(where==='new'||where==='diane'){window.startDiane();return}
+ if(!S.dd){window.startDiane()}
+ if(where==='member'){go('home');return}
+ go(where);return;
  seedMember();
  if(where==='results'){go('results');return}
  if(where==='member'){go('home');return}

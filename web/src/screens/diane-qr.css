@@ -1,0 +1,63 @@
+/* ---------- Diane demo: QR check-in ---------- */
+:root{--dq-lavender:#efe4fd;--dq-lavender-2:#d6a1fa}
+
+/* Scanner: the frame never moves; only the corners tighten when a code is read. */
+.dq-scan{padding-bottom:4px}
+.dq-view{position:relative;width:220px;height:220px;margin:18px auto 12px;border-radius:18px;background:var(--s2);overflow:hidden;display:grid;place-items:center}
+.dq-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dq-view.live .dq-aim{display:none}
+.dq-aim{color:var(--tx3);opacity:.5}
+.dq-aim .ui-icon{width:28px;height:28px}
+.dq-corner{position:absolute;width:30px;height:30px;border:3px solid var(--tx);transition:transform 160ms cubic-bezier(.22,.8,.28,1),border-color 160ms ease-out}
+.dq-corner.tl{top:22px;left:22px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.dq-corner.tr{top:22px;right:22px;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.dq-corner.bl{bottom:22px;left:22px;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.dq-corner.br{bottom:22px;right:22px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.dq-view.locked .dq-corner.tl{transform:translate(10px,10px)}
+.dq-view.locked .dq-corner.tr{transform:translate(-10px,10px)}
+.dq-view.locked .dq-corner.bl{transform:translate(10px,-10px)}
+.dq-view.locked .dq-corner.br{transform:translate(-10px,-10px)}
+.dq-view.bad .dq-corner{border-color:var(--tx3)}
+.dq-status{min-height:42px;margin:0 8px 12px;text-align:center;font-size:14px;color:var(--tx2)}
+
+/* Repeat scan */
+.dq-already{text-align:center;padding:10px 0 4px}
+.dq-tick{width:48px;height:48px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:var(--tx);color:#fff}
+
+/* Success: the four pieces of the Plait mark come together over a lavender accent. */
+.dq-success{position:absolute;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px 28px;text-align:center;animation:dq-fade 200ms ease-out both}
+.dq-success.out{animation:dq-out 160ms ease-in both}
+.dq-stage{position:relative;width:200px;height:200px;display:grid;place-items:center}
+.dq-disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--dq-lavender) 0 55%,rgba(214,161,250,.28) 75%,rgba(214,161,250,0) 100%);animation:dq-disc 300ms cubic-bezier(.22,1,.36,1) both}
+.dq-mark{position:relative;width:88px;height:119px}
+.dq-mark img{position:absolute;inset:0;width:100%;height:100%;filter:brightness(0);animation:dq-piece 520ms cubic-bezier(.22,1,.36,1) var(--delay,0ms) both}
+.dq-copy{animation:dq-rise 240ms cubic-bezier(.22,1,.36,1) 560ms both;width:100%;max-width:300px}
+.dq-copy .h2{margin:0}
+.dq-copy p{margin:6px 0 24px}
+@keyframes dq-fade{from{opacity:0}}
+@keyframes dq-out{to{opacity:0}}
+@keyframes dq-disc{from{opacity:0;transform:scale(.9)}}
+@keyframes dq-piece{from{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+@keyframes dq-rise{from{opacity:0;transform:translateY(6px)}}
+
+/* Elena's coach view (presenter panel) */
+.dq-coach{margin:10px 0 4px;text-align:center}
+.dq-coach .qr-svg{display:block;margin:0 auto 6px;border-radius:10px}
+.dq-coach.off .qr-svg{opacity:.3}
+.dq-tests{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.dq-tests button{font-size:12px;padding:4px 8px;border-radius:999px;border:1px dashed var(--line);color:var(--tx2)}
+
+/* 3D beat: the canvas builds the mark from the scanned code, then the crisp mark and copy take over. */
+.dq-voxels{position:absolute;left:50%;top:50%;width:280px;height:280px;margin:-140px 0 0 -140px;pointer-events:none}
+.dq-success.v3d .dq-mark img{animation:none;opacity:0;transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
+.dq-success.v3d.settle .dq-mark img{opacity:1}
+.dq-success.v3d .dq-copy{animation:none;opacity:0;transform:translateY(6px);transition:opacity 240ms cubic-bezier(.23,1,.32,1) 120ms,transform 240ms cubic-bezier(.23,1,.32,1) 120ms}
+.dq-success.v3d.settle .dq-copy{opacity:1;transform:none}
+.dq-success.v3d .dq-stage{overflow:visible}
+
+@media (prefers-reduced-motion:reduce){
+  .dq-corner{transition:none}
+  .dq-disc,.dq-mark img,.dq-copy{animation:none}
+  .dq-success{animation:dq-fade 120ms linear both}
+  .dq-success.out{animation:none}
+}

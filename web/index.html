@@ -16,25 +16,24 @@
   <aside class="guide" aria-label="Prototype screens">
     <div class="lock"><img src="/src/assets/plait-mark.png" alt=""><img src="/src/assets/plait-wordmark.png" alt="PLAIT" style="height:20px"></div>
     <h1>Member app prototype</h1>
-    <p>Choose a flow or jump to a screen. This demo uses sample data.</p>
-    <div class="live-signin"></div>
-    <div class="grp">Start a flow</div>
-    <button class="jump" data-demo-screen="welcome" onclick="demo('new')">New member onboarding <span>~3 min</span></button>
-    <button class="jump" data-demo-screen="home" onclick="demo('member')">Member, 4 weeks in <span>Home</span></button>
+    <p>Diane’s demo. All people, records and prices are illustrative.</p>
+    <div class="grp">Diane’s demo</div>
+    <button class="jump" data-demo-screen="home" onclick="demo('diane')">Start from the beginning <span>Wed, Oct 21</span></button>
     <div class="grp">Jump to a screen</div>
-    <button class="jump" data-demo-screen="results" onclick="demo('results')">PLAIT Profile results <span>Assessment</span></button>
-    <button class="jump" data-demo-screen="plan" onclick="demo('plan')">Personalized plan <span>Weekly / monthly</span></button>
-    <button class="jump" data-demo-screen="review" onclick="demo('review')">End-of-week review <span>Plan score</span></button>
-    <button class="jump" data-demo-screen="book" onclick="demo('book')">Club schedule &amp; booking <span>Classes / Mend</span></button>
-    <button class="jump" data-demo-screen="train" onclick="demo('train')">Log a workout <span>WOD + leaderboard</span></button>
-    <button class="jump" data-demo-screen="diag" onclick="demo('diag')">Diagnostics <span>DEXA · PNOE · labs</span></button>
-    <button class="jump" data-demo-screen="wallet" onclick="demo('wallet')">Wallet &amp; fuel bar <span>Charge to account</span></button>
-    <button class="jump" data-demo-screen="weaver" onclick="go('weaver')">Weaver view <span>Live API</span></button>
-    <button class="jump" data-demo-screen="checkin" onclick="demo('checkin')">Monthly check-in <span>Pulse</span></button>
-    <button class="jump" data-demo-screen="connectors" onclick="demo('connectors')">Connectors <span>AI · calendars · docs</span></button>
+    <button class="jump" data-demo-screen="home" onclick="demo('home')">Home <span>Call · Text · week</span></button>
+    <button class="jump" data-demo-screen="book" onclick="demo('book')">Book <span>Club schedule</span></button>
+    <button class="jump" data-demo-screen="plan" onclick="demo('plan')">My plan <span>By strand · By day</span></button>
+    <button class="jump" data-demo-screen="train" onclick="demo('train')">Log <span>Your sessions</span></button>
+    <button class="jump" data-demo-screen="progress" onclick="demo('progress')">Progress <span>Strength · confidence</span></button>
+    <button class="jump" data-demo-screen="diag" onclick="demo('diag')">Health context <span>Baseline DXA</span></button>
+    <button class="jump" data-demo-screen="dsummary" onclick="demo('dsummary')">Visit summary <span>Private</span></button>
+    <button class="jump" data-demo-screen="dassist" onclick="demo('dassist')">My Plait assistant <span>Check-ins</span></button>
+    <button class="jump" data-demo-screen="dlib" onclick="demo('dlib')">Your Library <span>Saved</span></button>
+    <button class="jump" data-demo-screen="wallet" onclick="demo('wallet')">Wallet <span>Payments</span></button>
     <div class="grp">Other views</div>
     <a class="jump" style="text-decoration:none" href="https://claude.ai/artifact/KLzqZ5UnhxXFUPgTqfm1YZ" target="_blank" rel="noopener">Staff dashboard <span>Open ↗</span></a>
     <a class="jump" style="text-decoration:none" href="https://claude.ai/artifact/S9evVHp1XBWTzAmBxfFXfQ" target="_blank" rel="noopener">Admin &amp; KPI dashboard <span>Open ↗</span></a>
+    <div class="diane-controls" hidden></div>
     <div class="note">Hours, class schedule, tiers and credit pricing come from the PLAIT menu and training-rooms schedule. Member data is sample. Intake questions are a starter set for the Plait coaching team to review.</div>
   </aside>
   <div class="mobile-demo">
@@ -44,7 +43,7 @@
   <dialog id="demo-menu" aria-labelledby="demo-menu-title">
     <header><h2 id="demo-menu-title">Prototype screens</h2>
     <form method="dialog"><button class="btn ghost" type="submit">Close</button></form></header>
-    <div class="live-signin"></div>
+    <div class="diane-controls" hidden></div>
     <div id="demo-menu-links"></div>
   </dialog>
   <dialog id="plait-calendar" aria-labelledby="calendar-title">
