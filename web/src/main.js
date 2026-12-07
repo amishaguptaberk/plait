@@ -50,10 +50,10 @@ Object.defineProperty(window, 'S', {
   configurable: true,
 });
 
-// Diane's stage demo survives a reload; otherwise start as before.
-// Diane is the only member in this demo: restore her saved state, or start her fresh on Home.
-// A fresh browser (or Reset demo) opens the same baseline: the start screen, Mon, Sep 28.
-if (!diane.restoreDiane()) diane.startDiane({ entry: true });
+// The standalone onboarding preview leaves the saved presentation intact.
+if (new URLSearchParams(location.search).get('onboarding') === '1') {
+  dianeOnboard.dnOnbStart();
+} else if (!diane.restoreDiane()) diane.startDiane({ entry: true });
 live.renderSignin();
 live.restoreLive();
 

@@ -144,7 +144,9 @@ const apptAt = () => new Date(S.dd.appt.at);
 
 /* ---------- state ---------- */
 let timers = [];
-const STORE = 'plait-diane-demo-v2';
+// A presenter can restart onboarding without clearing the main demo's saved progress.
+const STORE = new URLSearchParams(location.search).get('onboarding') === '1'
+  ? 'plait-onboarding-preview' : 'plait-diane-demo-v2';
 export const dnSync = () => syncToday();
 export const dnFresh = () => fresh();
 function fresh() {
@@ -1473,15 +1475,26 @@ function eventRow(it) {
 }
 function home() {
   const d = S.dd, now = clock(), sel = d.hsel ?? 0, selDay = dayAt(sel), unread = d.elena.unread || 0;
-  return `${brandTop()}
-  <div class="pad" style="padding-top:12px"><div class="lbl">${DOW[now.getDay()]}, ${MON[now.getMonth()]} ${now.getDate()}</div><p class="h1 dn-greet">Hi, ${esc(S.user.first)}</p></div>
-  <button class="dn-talkrow" onclick="dnTalk()" aria-label="Talk to Plait${unread ? `, ${unread} new from Elena in Messages` : ''}">${window.plaitMarkColor ? window.plaitMarkColor(30) : plaitMark(30)}<b>Talk to Plait</b>${unread ? '<i class="dn-dot" aria-hidden="true"></i>' : ''}${I('chev', 18, 'var(--tx3)')}</button>
-  <div class="dn-daysec">
-   <div class="week dn-weekc">${[-4, -3, -2, -1, 0, 1, 2].map(o => { const dt = dayAt(o), has = itemsOn(dt).length; return `<button data-choice="hday" class="d ${o === sel ? 'on' : ''}" aria-pressed="${o === sel}" aria-label="${DOW[dt.getDay()]}, ${MON[dt.getMonth()]} ${dt.getDate()}${has ? ', has plans' : ''}" onclick="dnHomeDay(${o})">${DAYN3[dt.getDay()]}<b>${dt.getDate()}</b><i class="${has ? 'y' : ''}"></i></button>`; }).join('')}</div>
-   ${dayAgenda(sel, selDay)}</div>
-  ${featured()}
+  const week = Math.min(weekOf(now), SEED.weeks.length);
+  let streak = 0;
+  for (let w = week; w > 0; w--) {
+    if (strengthFor(w).some(x => status(x) === 'Attended')) streak++;
+    else if (w !== week || now >= weekEnd(w)) break;
+  }
+  const days = Math.max(0, Math.ceil((weekEnd(SEED.weeks.length) - now) / 864e5));
+  return `${brandTop(streak)}
+  <div class="pad between member-greeting">
+    <div><div class="lbl">${DOW[now.getDay()]}, ${MON[now.getMonth()]} ${now.getDate()}</div><p class="h1">Let’s go, ${esc(S.user.first)}</p></div>
+    <div class="member-count"><div class="num">${days ? days + (days === 1 ? ' day' : ' days') : 'Today'}</div><div class="xs dim">to plan review</div></div>
+  </div>
+  <div class="dn-daysec member-days">
+   <div class="week member-week">${Array.from({length:7}, (_, i) => i - now.getDay()).map(o => { const dt = dayAt(o), has = itemsOn(dt).length; return `<button data-choice="hday" class="d ${o === sel ? 'on' : ''}" aria-pressed="${o === sel}" aria-label="${DOW[dt.getDay()]}, ${MON[dt.getMonth()]} ${dt.getDate()}${has ? ', has plans' : ''}" onclick="dnHomeDay(${o})">${DAYN3[dt.getDay()]}<b>${dt.getDate()}</b><i class="${has ? 'y' : ''}"></i></button>`; }).join('')}</div>
+   ${d.hsel != null ? dayAgenda(sel, selDay) : ''}</div>
   ${planScoreCard()}
   ${nextAction()}
+  <button class="dn-talkrow" onclick="dnTalk()" aria-label="Talk to Plait${unread ? `, ${unread} new from Elena in Messages` : ''}">${window.plaitMarkColor ? window.plaitMarkColor(30) : plaitMark(30)}<b>Talk to Plait</b>${unread ? '<i class="dn-dot" aria-hidden="true"></i>' : ''}${I('chev', 18, 'var(--tx3)')}</button>
+  ${featured()}
+  ${d.hsel == null ? `<div class="pad">${dayAgenda(sel, selDay)}</div>` : ''}
   <div class="sec dn-hsec"><h2 class="dn-h">From the Plait team</h2></div>
   ${teamShelf()}
   ${healthSection()}
@@ -1495,7 +1508,7 @@ export function dnTalk() {
 }
 // Plan Score for this week: a ring for the plan, then one bar per strand. A strand with no
 // record says so; nothing is estimated.
-function planScoreCard() {
+function weeklyProgress() {
   const sc = homeScores(), t = sc.tracked, oura = window.ouraOn?.() ? S.dd.oura : null;
   const nights = oura ? Math.min(7, (window.OURA || []).filter(n => new Date(n.date + 'T12:00:00') <= clock()).length) : 0;
   const rows = [
@@ -1504,11 +1517,20 @@ function planScoreCard() {
     ['mind', t.mind ? (t.mind.upcoming ? { pct: 0, label: 'Check-in due Sun', up: true } : { pct: t.mind.pct, label: `${t.mind.label} check-in` }) : null],
     ['maint', null]];
   const vals = rows.map(r => r[1]).filter(v => v && !v.up), ps = vals.length ? Math.round(vals.reduce((n, v) => n + v.pct, 0) / vals.length) : 0;
-  return `<div class="sec dn-hsec"><h2 class="dn-h">Your week</h2><button class="card dn-pscard" onclick="dnGo('dscore')" aria-label="Plan Score this week, ${ps} percent. Open Plan Score">
-   <div class="dn-pstop"><div class="dn-psring">${ring(ps, 64, 'var(--progress-ink)', `<b style="font:700 16px/1 var(--display)">${ps}%</b>`)}</div>
-    <div class="grow"><b class="dn-t">Plan Score · ${ps >= 80 ? 'on track' : vals.length ? 'building' : 'nothing tracked yet'}</b><span class="xs muted" style="display:block">Week ${Math.min(sc.cw, SEED.weeks.length)} of ${SEED.weeks.length}</span></div>${I('chev', 16, 'var(--tx3)')}</div>
-   <div class="grow" style="width:100%">
-    <div class="dn-psbars">${rows.map(([k, v]) => `<div class="dn-psbar ${v ? '' : 'none'}" style="--c:${PIL[k].c}"><span>${PIL[k].name}</span><i><b style="width:${v ? v.pct : 0}%"></b></i><em>${v ? v.label : '—'}</em></div>`).join('')}</div></div></button></div>`;
+  return { rows, ps, att: sc.att, agreed: sc.agreed, week: Math.min(sc.cw, SEED.weeks.length), tracked: vals.length > 0 };
+}
+function planScoreCard() {
+  const { rows, ps, week, tracked, att, agreed } = weeklyProgress();
+  const upcoming = strengthFor(weekOf(clock())).filter(x => x.at > clock()).length;
+  const pace = rows[0][1] && upcoming && rows.filter(([, v]) => v && !v.up).length === 1
+    ? Math.round((att + upcoming) / agreed * 100) : null;
+  return `<div class="sec"><button class="card dn-pscard" onclick="dnGo('dscore')">
+    <div class="row" style="gap:18px">
+      ${ring(ps,96,'var(--progress-ink)',`<div><div class="member-score">${tracked ? ps+'%' : '—'}</div><div class="lbl">This week</div></div>`)}
+      <div class="grow"><div class="lbl cy">Plan score</div><p class="h3" style="margin:4px 0 6px">Week ${week} of ${SEED.weeks.length}${pace == null ? '' : ' · on pace for '+pace+'%'}</p></div>
+    </div>
+    <div class="strand-meter-list home-strand-meters">${rows.map(([k,v]) => v && !v.up ? strandMeter(k, v.pct) : `<span class="untracked">${strandMeter(k, 0, { label: v?.up ? 'Due Sun' : 'Not tracked' })}</span>`).join('')}</div>
+  </button></div>`;
 }
 // The original booked-workout card, reading Diane's actual next coached session.
 function featured() {
@@ -1542,8 +1564,7 @@ function nextAction() {
   let a = null;
   if (d.elenaReq?.status === 'ack') a = ['mind', 'Elena replied', 'View conversation', `dnElena(${d.elenaReq.reply})`];
   else if (heroSt === 'Attended' && !(d.effort || {})[HERO.id] && clock().toDateString() !== heroTo().toDateString()) a = ['move', 'How did strength feel?', 'Rate Friday’s session', `dnBooking('${HERO.id}')`];
-  // Before strength, the featured card already links What to expect, so nothing repeats it here.
-  if (!a) return '';
+  if (!a) return `<div class="sec" style="margin-top:12px"><button class="card row member-win" onclick="dnReflect()"><span class="ic" style="background:var(--mind)">${I('mind',20)}</span><span class="grow"><span class="xs muted">Mind · Daily reflection</span><b>Write down one win</b></span>${I('chev')}</button></div>`;
   return `<div class="sec"><button class="card row" style="width:100%;text-align:left" onclick="${a[3]}"><div class="ic" style="background:${PIL[a[0]].c}">${I(a[0], 20)}</div><div class="grow"><b style="font:700 15px var(--display)">${a[1]}</b><div class="xs muted">${a[2]}</div></div>${I('chev', 18, 'var(--tx3)')}</button></div>`;
 }
 function checkinRow() {
@@ -2421,23 +2442,6 @@ function percentile(score, list) {
   const below = list.filter(v => v < score).length, tied = list.filter(v => v === score).length;
   return { higher: Math.round(below / list.length * 100), tied: Math.round(tied / list.length * 100) };
 }
-function curvePath(list, W, H) {
-  const bw = 13, xs = Array.from({ length: 51 }, (_, i) => i * 2); // wide enough to read as a shape, not as steps
-  const ys = xs.map(x => list.reduce((n, v) => n + Math.exp(-((x - v) ** 2) / (2 * bw * bw)), 0));
-  const max = Math.max(...ys) || 1, X = v => v / 100 * W, Y = v => H - 2 - v / max * (H - 6);
-  return { line: xs.map((x, i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(ys[i]).toFixed(1)}`).join(' '), area: `M0 ${H} ` + xs.map((x, i) => `L${X(x).toFixed(1)} ${Y(ys[i]).toFixed(1)}`).join(' ') + ` L${W} ${H} Z`, X };
-}
-function strandRow(k, sc) {
-  const name = PIL[k].name, list = COHORT_SCORES[k];
-  if (!sc || list.length < 10) return `<div class="dn-srow empty"><span class="dn-srow-name">${I(k)}<b>${name}</b></span><span class="xs muted">Not enough data yet</span></div>`;
-  const W = 220, H = 40, cp = curvePath(list, W, H), pc = percentile(sc.score, list), x = cp.X(sc.score);
-  return `<button class="dn-srow" style="--strand:${PIL[k].c}" onclick="dnWhatWent('${k}')" aria-label="${name}: score ${sc.score} of 100, higher than ${pc.higher}% of the comparison group">
-   <span class="dn-srow-name">${I(k)}<b>${name}</b></span>
-   <svg class="dn-scurve" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${cp.area}" fill="var(--strand)" opacity=".45"/><path d="${cp.line}" fill="none" stroke="var(--tx)" stroke-opacity=".35" stroke-width="1"/>
-    <g class="dn-smark"><line x1="${x}" x2="${x}" y1="2" y2="${H}" stroke="var(--tx)" stroke-width="1.5"/><circle cx="${x}" cy="6" r="3.5" fill="var(--tx)"/></g></svg>
-   <span class="dn-sval"><b>${ordinal(pc.higher)}</b><span>percentile</span><span class="dn-sraw">Score ${sc.score}/100</span></span></button>`;
-}
-const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
 export function dnWhatWent(k) {
   const sc = strandScores()[k], now = clock(), pc = percentile(sc.score, COHORT_SCORES[k]);
   const rows = k === 'move' ? Array.from({ length: weekOf(now) }, (_, i) => strengthFor(i + 1)).flat().filter(x => x.at <= now).map(x => [`${short(x.at)} · ${time(x.at)}`, status(x), x.hero && S.dd.att ? SOURCE[S.dd.att.source] : status(x) === 'Attended' ? 'Club check-in' : '—'])
@@ -2447,25 +2451,29 @@ export function dnWhatWent(k) {
    <div class="card dn-list">${rows.map(([a, b, src]) => `<div class="dn-set"><span><b style="display:block;color:var(--tx);font-weight:600">${a}</b>${src}</span><b>${b}</b></div>`).join('') || '<p class="sm muted" style="margin:12px 0">Nothing yet.</p>'}</div>
    <p class="xs muted" style="margin:10px 2px 0">Not included: your DXA results and private visit notes.</p>`);
 }
-export function dnStrandPick(k) { S.dd.strand = k; rerender(); }
 function strandsScreen() {
-  const sc = strandScores(), sel = S.dd.strand || 'move', W = 320, H = 120;
-  const ks = ['move', 'mend', 'mind', 'maint'];
-  const curves = ks.filter(k => sc[k] && COHORT_SCORES[k].length >= 10).map(k => ({ k, cp: curvePath(COHORT_SCORES[k], W, H) }));
-  const s0 = sc[sel], cur = curves.find(c => c.k === sel), pc = s0 && cur ? percentile(s0.score, COHORT_SCORES[sel]) : null;
-  const x = cur && s0 ? cur.cp.X(s0.score) : 0;
+  const sc = strandScores(), { ps, rows, tracked, week } = weeklyProgress();
+  const cards = rows.map(([k]) => {
+    const value = sc[k], tag = value ? 'button' : 'div';
+    const action = value ? `onclick="dnWhatWent('${k}')"` : '';
+    return `<${tag} class="dn-score-tile" style="--c:${PIL[k].c}" ${action}>
+      <span>${I(k, 17)}${PIL[k].name}${value ? I('chev', 14) : ''}</span>
+      ${value ? `<strong>${value.score}<small> / 100</small></strong>
+        <i aria-hidden="true"><b style="width:${value.score}%"></b></i>`
+        : '<small>Not tracked yet</small>'}
+    </${tag}>`;
+  }).join('');
   return `${tbar('Plan score', "dnRet('dscore','home')", askBtn('dscore'))}<div class="pad">
-   <span class="lbl">Your four strands</span>
-   <p class="xs muted" style="margin:4px 0 12px">Raw scores 0–100 for the comparison group. Tap a strand below.</p>
-   <div class="card dn-overlay"><svg viewBox="0 0 ${W} ${H + 18}" width="100%" role="img" aria-label="${s0 && pc ? `${PIL[sel].name}: score ${s0.score} of 100, ${ordinal(pc.higher)} percentile` : `${PIL[sel].name}: not enough data yet`}">
-     ${curves.map(c => `<path d="${c.cp.area}" fill="${PIL[c.k].c}" opacity="${c.k === sel ? .55 : .14}"/><path d="${c.cp.line}" fill="none" stroke="${c.k === sel ? 'var(--tx)' : PIL[c.k].c}" stroke-opacity="${c.k === sel ? .5 : .6}" stroke-width="${c.k === sel ? 1.5 : 1}"/>`).join('')}
-     ${cur && s0 ? `<g class="dn-smark"><line x1="${x}" x2="${x}" y1="4" y2="${H}" stroke="var(--tx)" stroke-width="1.5"/><circle cx="${x}" cy="8" r="4" fill="var(--tx)"/></g>` : ''}
-     <line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--s3)"/>${[0, 50, 100].map(v => `<text x="${v / 100 * W}" y="${H + 14}" font-size="10" fill="var(--tx2)" text-anchor="${v === 0 ? 'start' : v === 100 ? 'end' : 'middle'}">${v}</text>`).join('')}</svg>
-    <div class="dn-sel">${s0 && pc ? `<span class="dn-sel-name">${I(sel)}<b>${PIL[sel].name}</b></span><span><b class="num">${s0.score}</b><span class="xs muted">/100 your score</span></span><span><b class="num">${ordinal(pc.higher)}</b><span class="xs muted"> percentile</span></span>` : `<span class="dn-sel-name">${I(sel)}<b>${PIL[sel].name}</b></span><span class="xs muted">Not enough data yet</span>`}</div>
-    ${s0 && pc ? `<button class="link" style="font-size:13px" onclick="dnWhatWent('${sel}')">What went into this?</button>` : ''}</div>
-   <div class="dn-slegend" role="group" aria-label="Choose a strand">${ks.map(k => { const ok = sc[k] && COHORT_SCORES[k].length >= 10; const q = ok ? percentile(sc[k].score, COHORT_SCORES[k]) : null; return `<button class="${k === sel ? 'on' : ''}" aria-pressed="${k === sel}" style="--strand:${PIL[k].c}" onclick="dnStrandPick('${k}')">${I(k)}<span>${PIL[k].name}</span><b>${q ? ordinal(q.higher) : '—'}</b></button>`; }).join('')}</div>
-   ${more(`${COHORT.label} · ${COHORT.period}. Every strand uses the same method: the share of that strand’s planned sessions or check-ins completed in weeks 1–4, from 0 to 100. Your score is that share; your percentile is the share of the group who scored lower. DXA results and private visit notes are never ranked. This isn’t your overall Plan Score.`, 'About this comparison')}
-   <div style="height:28px"></div></div>`;
+    <div class="card dn-week-detail">
+      <div class="between"><span class="lbl">This week · Week ${week}</span><strong>${tracked ? ps + '%' : '—'}</strong></div>
+      ${rows.filter(([, v]) => v).map(([k,v]) => `<div class="between sm"><b>${PIL[k].name}</b><span>${v.label}</span></div>`).join('')}
+      <p class="xs muted">${tracked ? 'Your score averages the strands tracked this week. Upcoming check-ins don’t count yet.' : 'Your score will appear when you start tracking this week.'}</p>
+    </div>
+    <h2 class="dn-h">Your four strands</h2>
+    <p class="sm muted">Plan progress to date. Tap a score to see what counted and how you compare.</p>
+    <div class="dn-score-grid">${cards}</div>
+    ${more(`${COHORT.label} · ${COHORT.period}. This sample group uses weeks 1–4. Your strand scores reflect completed sessions or check-ins. Private notes and DXA results are excluded.`, 'About this comparison')}
+  </div>`;
 }
 
 /* ---------- Diane-only versions of screens that used to carry Maya's data ---------- */
@@ -2509,7 +2517,7 @@ function dProfile() {
    ${group('My care', row(I('heart', 19), 'My care', `Dr. Patel${d.appt?.status === 'booked' ? ' · visit confirmed' : ''}${(d.providers || []).length ? ` · ${(d.providers || []).length} added` : ''}`, "dnCare()"))}
    ${group('Things you saved', row(ic('book', 19), 'Your Library', 'Starting strength · Midlife & menopause', "dnGo('dlib')") + row(ic('doc', 19), 'Visit prep', `Private · ${d.notes.length} saved · visit summary`, "dnGo('dvisit')"))}
    ${group('Your numbers', row(I('chart', 19), 'Progress', 'Strength consistency · confidence · visit summary', "dnGo('progress')") + row(I('target', 19), 'Goals & health', 'Goals · four strands · baseline DXA', "dnGo('dgh')"))}
-   ${group('Your assistant', row(I('msg', 19), 'My Plait assistant', d.checkin ? `Check-in ${d.paused ? 'paused' : `Sundays at ${d.remindAt.replace(':00', '')}`} · saved preferences` : 'Reminders and saved preferences', "dnGo('dassist')") + row(I('plan', 19), 'Plan updates', 'What changed, and why', "dnGo('changes')") + row(I('link', 19), 'Connected apps', 'No wearable connected', "dnGo('integr')") + row(I('msg', 19), 'Connectors', 'Assistants, calendars, docs', "dnGo('connectors')"))}
+   ${group('Your assistant', row(I('msg', 19), 'My Plait assistant', d.checkin ? `Check-in ${d.paused ? 'paused' : `Sundays at ${d.remindAt.replace(':00', '')}`} · saved preferences` : 'Reminders and saved preferences', "dnGo('dassist')") + row(I('plan', 19), 'Plan updates', 'What changed, and why', "dnGo('changes')") + row(I('link', 19), 'Connected apps', `${sampleApps.filter(([id]) => appAccess(id)).length} sample connections`, "dnGo('integr')") + row(I('msg', 19), 'Connectors', 'Assistants, calendars, docs', "dnGo('connectors')"))}
    ${group('Settings', row(I('info', 19), 'Show tips again', d.guide?.tour === 'skipped' ? 'The Home tour and first-time tips are off' : 'Replay the Home tour and first-time tips', 'guideReplay()'))}
    ${group('Membership', row(I('star', 19), 'Membership', 'Strength bundle · $120 / month', "dnGo('membership')") + row(I('card', 19), 'Wallet & payments', 'Charges this month', "dnGo('wallet')"))}
    <button class="link" style="display:block;margin:20px auto 30px;color:var(--tx3)" onclick="startDiane({entry:true})">Restart Diane’s demo</button></div>`;
@@ -2658,9 +2666,80 @@ function dWallet() {
    <span class="lbl dn-gaplbl">Charges</span><div class="card list" style="padding:2px 16px"><div class="it"><div class="grow"><b style="font:700 14px var(--display)">Strength bundle</b><div class="xs dim">Oct 1 · up to 8 coached sessions</div></div><span class="num sm">$${b.demo_bundle_monthly_usd}</span></div></div>
    <div style="height:28px"></div></div>`;
 }
+// Fictional, read-only samples. Oura shares the demo's existing import state.
+const sampleApps = [
+  ['whoop', 'WHOOP', 'mend', ['Sleep duration: 7 h 26 min', 'Heart rate variability (HRV): 47 ms', 'Recovery score: 78%', 'Strain: 12.4']],
+  ['pnoe', 'PNOE', 'maint', ['Resting metabolic rate: 1,610 kcal/day', 'VO₂ max: 41 mL/kg/min', 'Resting fuel mix: 58% fat']],
+  ['dexa', 'DEXA (BodySpec)', 'maint', ['Body fat percentage: 26%', 'Lean mass: 42 kg', 'Bone density: 1.04 g/cm²']],
+  ['oura', 'Oura Ring', 'mend', ['Sleep duration: 5 h 54 min', 'Sleep history: Oct 19–21']],
+  ['apple', 'Apple Health', 'move', ['Steps: 6,482', 'Active minutes: 32']],
+  ['garmin', 'Garmin', 'move', ['Walking distance: 2.8 mi', 'Workouts: 3']],
+  ['strava', 'Strava', 'move', ['Run distance: 3.1 mi', 'Moving time: 32 min']],
+  ['calm', 'Calm', 'mind', ['Meditation: 10 min', 'Breathing sessions: 2']],
+  ['headspace', 'Headspace', 'mind', ['Mindful minutes: 15', 'Meditation streak: 4 days']],
+  ['mfp', 'MyFitnessPal', 'maint', ['Protein: 78 g', 'Fiber: 23 g']],
+];
+function appAccess(id) {
+  if (id === 'oura') return !!window.ouraOn?.();
+  return S.dd.sampleApps?.[id] ?? ['whoop','pnoe','dexa'].includes(id);
+}
+function appResults() {
+  const filter = S.appFilter || 'All', q = (S.appSearch || '').trim().toLowerCase();
+  return sampleApps.map(([id,name,k,metrics]) => {
+    const on = appAccess(id);
+    if (filter !== 'All' && !(filter === 'Connected' ? on : filter === PIL[k].name)) return '';
+    if (![name,...metrics.map(m => m.split(':')[0])].join(' ').toLowerCase().includes(q)) return '';
+    return `<div class="card row dn-app">
+      <span class="ic" style="background:${PIL[k].c}">${I(k,20)}</span>
+      <div class="grow"><b>${name}</b><div class="xs muted">${on ? 'Connected · Sample values' : 'Not connected'}</div>
+      <div class="xs muted">${metrics.map(m => on ? m : m.split(':')[0]).join(' · ')}</div></div>
+      <button class="btn sm ghost" onclick="dnAppSheet('${id}')" aria-label="${on ? 'Manage' : 'Connect'} ${name}">${on ? 'Manage' : 'Connect'}</button>
+    </div>`;
+  }).join('') || '<p class="sm muted">No matches. Try another app, metric or filter.</p>';
+}
+export function dnAppSearch(value) {
+  S.appSearch = value;
+  document.getElementById('dn-app-results').innerHTML = appResults();
+}
+export function dnAppFilter(filter) {
+  S.appFilter = filter;
+  document.querySelectorAll('.dn-filters button').forEach(b => {
+    b.classList.toggle('on', b.textContent === filter);
+    b.setAttribute('aria-pressed', String(b.textContent === filter));
+  });
+  dnAppSearch(S.appSearch || '');
+}
+export function dnAppSheet(id) {
+  const [,name,k,metrics] = sampleApps.find(a => a[0] === id), on = appAccess(id);
+  openSheet(`${ptag(k)}<h2 class="h2" style="margin:12px 0 6px">${name}</h2>
+    <p class="sm muted">Read-only sample data. No external account is accessed.</p>
+    <div class="card">${metrics.map(m => `<p class="sm">${on ? m : m.split(':')[0]}</p>`).join('')}</div>
+    ${id === 'oura' && on ? '<button class="btn ghost" onclick="dnOuraSheet()">View sleep history</button>' : ''}
+    <button class="btn" style="margin-top:14px" onclick="dnSetApp('${id}',${!on})">${on ? 'Disconnect' : 'Connect sample data'}</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
+}
+export function dnSetApp(id,on) {
+  if (id === 'oura') {
+    S.dd.oura = on ? { status:'connected', use:false, sel:null, at:new Date().toISOString() } : { status:'skipped', use:false };
+  } else {
+    S.dd.sampleApps ??= {};
+    S.dd.sampleApps[id] = on;
+  }
+  save(); closeSheet(); rerender();
+  toast(on ? 'Sample data connected' : 'Disconnected');
+}
 function dIntegr() {
-  return `${tbar('Connected apps', "dnRet('integr','profile')")}<div class="pad"><div class="card list" style="padding:2px 16px">${[['Apple Health', 'Sleep, steps, workouts', null], ['Oura', window.ouraOn?.() ? 'Sample sleep history imported · Oct 19–21' : S.dd.intake?.profile?.wear === 'Oura Ring' ? 'You said you wear one · not connected yet' : 'Sleep and readiness', window.ouraOn?.() ? 'Connected in demo' : null], ['DXA report', 'Uploaded · values you confirmed', 'Added']].map(([a, b, st]) => `<div class="it"><div class="grow"><b style="font:700 15px var(--display)">${a}</b><div class="xs muted">${b}</div></div><span class="statusline" style="color:${st ? 'var(--good)' : 'var(--tx3)'}">${st ? I('check', 14) + ' ' + st : 'Not connected'}</span></div>`).join('')}</div>
-   <p class="xs dim" style="margin:12px 2px 28px">Plait shows wearable data only after you connect an app and agree to share it.</p></div>`;
+  return `${tbar('Connected apps', "dnRet('integr','profile')")}<div class="pad dn-apps">
+    <p class="sm muted">Sample connections · Explore read-only metrics using fictional values.</p>
+    <label class="field"><span class="lbl">Search by app or metric</span>
+      <input type="search" value="${esc(S.appSearch || '')}" oninput="dnAppSearch(this.value)"></label>
+    <div class="chips dn-filters">${['All','Connected','Mind','Move','Mend','Maintain'].map(f => {
+      const on = (S.appFilter || 'All') === f;
+      return `<button class="chip ${on ? 'on' : ''}" aria-pressed="${on}" onclick="dnAppFilter('${f}')">${f}</button>`;
+    }).join('')}</div>
+    <div id="dn-app-results">${appResults()}</div>
+    <button class="card row member-win" onclick="dnGo('connectors')"><b class="grow">Assistants, calendars and docs</b>${I('chev')}</button>
+  </div>`;
 }
 // The bell: Diane's own notifications, generic on the lock screen.
 export function dnInbox() {
