@@ -1,7 +1,7 @@
 import * as api from '../api/client.js';
 import { S } from './state.js';
 import { go, rerender, toast } from './core.js';
-import { live, handleAuthError } from './live.js';
+import { live, handleAuthError, signInQuietly } from './live.js';
 
 /* ---------- B1: the assessment comes from the API; the frontend never scores it ---------- */
 let qset = null; // GET /assessment/questions
@@ -22,7 +22,14 @@ export function loadQuestionSet() {
 /** Signed-in member id, or null (Weavers and signed-out visitors can't submit). */
 const memberId = () => (live.me && live.me.role === 'member' ? live.me.id : null);
 
-const SIGN_IN_MSG = 'Sign in first: choose Diane under "Signed in as" in the side panel, then try again.';
+/** The app's own login has no API account yet, so use the demo member when nobody is signed in. */
+async function ensureSignedIn() {
+  if (live.me) return true;
+  if (!live.devTokens) return false;
+  try { await signInQuietly(); return true; } catch { return false; }
+}
+
+const SIGN_IN_MSG = 'Could not sign in to load the assessment. Check the API is running, then try again.';
 
 function failed(err) {
   if (handleAuthError(err)) { S.assessMsg = SIGN_IN_MSG; rerender(); return; }
@@ -33,7 +40,7 @@ function failed(err) {
 /** Open the first question, loading the question set first. */
 export async function startAssessment(kind = 'intake') {
   S.assessKind = kind;
-  if (!live.me) { S.assessMsg = SIGN_IN_MSG; rerender(); return; }
+  if (!(await ensureSignedIn())) { S.assessMsg = SIGN_IN_MSG; rerender(); return; }
   S.assessMsg = '';
   S.formErr = null;
   try { await loadQuestionSet(); } catch (err) { failed(err); return; }
@@ -57,7 +64,7 @@ function applySubmission(sub) {
 
 /** Demo: fill the form from Diane's persona fixture, served by the API. */
 export async function fillSample() {
-  if (!live.me) { S.assessMsg = SIGN_IN_MSG; rerender(); return; }
+  if (!(await ensureSignedIn())) { S.assessMsg = SIGN_IN_MSG; rerender(); return; }
   try {
     const [sample] = await Promise.all([api.get('/assessment/sample'), loadQuestionSet()]);
     applySubmission(sample);
@@ -70,6 +77,7 @@ export async function fillSample() {
 
 /** Check-in: the same questions, starting from the latest answers, goals and week. */
 export async function startCheckin() {
+  await ensureSignedIn();
   const id = memberId();
   if (!id) { S.assessMsg = 'Sign in as a member to do your check-in.'; rerender(); return; }
   try {
@@ -121,8 +129,9 @@ function screenFor(field) {
 
 /** Submit once. 201 shows the API's scores; 422 returns to the question it names. */
 export async function submitAssessment() {
+  await ensureSignedIn();
   const id = memberId();
-  if (!id) { toast('Sign in as Diane to save your answers'); S.assessMsg = 'Sign in as a member in the guide panel to save your answers.'; rerender(); return; }
+  if (!id) { toast('Only a member can save an assessment'); S.assessMsg = 'Signed in as a Weaver: switch to a member account to save these answers.'; rerender(); return; }
   if (S.submitting) return;
   S.submitting = true;
   S.formErr = null;

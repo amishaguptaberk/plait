@@ -41,6 +41,17 @@ export function handleAuthError(err) {
   return false;
 }
 
+/** Sign in without leaving the current screen (the app's own login flow uses the demo member). */
+export async function signInQuietly(account = 'diane') {
+  const { token } = await api.post('/dev/token', { account }).then(r => r.data);
+  api.setToken(token);
+  live.me = await api.get('/me');
+  live.account = account;
+  live.message = '';
+  renderSignin();
+  return live.me;
+}
+
 export async function signInAs(account) {
   live.message = 'Signing in…';
   renderSignin();
