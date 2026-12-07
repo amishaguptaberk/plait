@@ -12,4 +12,7 @@ __pycache__/
 # Private uploaded documents (local storage adapter)
 storage/
 
+# Generated eval reports
+api/eval-reports/
+
 .DS_Store
