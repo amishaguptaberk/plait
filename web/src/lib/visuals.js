@@ -72,46 +72,82 @@ export function strandBars(sc,showTarget=true){
 let buddyCount=0;
 export function buddyLevel(s){const v=PK.map(k=>Number(s?.[k])||0);return Math.max(1,Math.round(v.reduce((a,b)=>a+b,0)/v.length/10))}
 export function buddy(s,size=150){
- const id='bd'+(++buddyCount),W=200,H=230,ox=100,oy=146,R=30;
+ const id='bd'+(++buddyCount),W=200,H=240,ox=100,oy=152,R=29;
  const raw=PK.map(k=>Math.max(8,Number(s?.[k])||50)),tot=raw.reduce((a,b)=>a+b,0);
- // Each strand is a soft blob in the orb; a higher score means a bigger share of the blend.
- const spots=[[-.42,-.38],[.44,-.3],[.36,.42],[-.4,.4]];
- // Richer versions of the strand hues so the blend reads as light, not chalk.
  const ORB={move:'#B07CF5',mend:'#38D6C3',mind:'#FF7FB2',maint:'#FFC83D'};
- const blobs=PK.map((k,i)=>{const share=raw[i]/tot,r=R*(.5+share*2.1);return `<circle cx="${ox+spots[i][0]*R}" cy="${oy+spots[i][1]*R}" r="${r.toFixed(1)}" fill="${ORB[k]}"/>`}).join('');
- const sparks=[[-14,-18,1.6],[16,-8,1.2],[-6,14,1.1],[20,16,1.4],[2,-26,1]].map(([dx,dy,r])=>`<circle cx="${ox+dx}" cy="${oy+dy}" r="${r}" fill="#fff" opacity=".85"/>`).join('');
+ const lead=ORB[PK[raw.indexOf(Math.max(...raw))]];
+ // Each strand is a blurred light blob inside the glass; a higher score means a bigger share.
+ const spots=[[-.45,-.35],[.45,-.3],[.35,.45],[-.42,.4]];
+ const blobs=PK.map((k,i)=>{const r=R*(.45+raw[i]/tot*2.1);return `<circle cx="${ox+spots[i][0]*R}" cy="${oy+spots[i][1]*R}" r="${r.toFixed(1)}" fill="${ORB[k]}"/>`}).join('');
+ // Lightning veins, one per strand, jagged from the core outward.
+ const bolt=(ang,len,seed)=>{let x=ox,y=oy,d=`M${x} ${y}`;for(let j=1;j<=5;j++){const t=len*j/5,w=((seed*j*37)%11-5)*.9;x=ox+Math.cos(ang)*t-Math.sin(ang)*w;y=oy+Math.sin(ang)*t+Math.cos(ang)*w;d+=` L${x.toFixed(1)} ${y.toFixed(1)}`}return d};
+ const bolts=PK.map((k,i)=>{const d=bolt(-2.3+i*1.55,R*.92,i+3);return `<path class="b${i}" d="${d}" stroke="${ORB[k]}" stroke-width="3" opacity=".9"/><path class="b${i}" d="${d}" stroke="#fff" stroke-width="1"/>`}).join('');
  const label=`Plait buddy, level ${buddyLevel(s)}. Its orb blends ${PK.map((k,i)=>`${PIL[k].name} ${Math.round(raw[i]/tot*100)}%`).join(', ')}.`;
+ const plush=`filter="url(#${id}puff)"`;
  return `<svg class="buddy" onclick="buddyCheer(this)" width="${size}" height="${size*H/W}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
  <defs>
-  <filter id="${id}fur" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
-  <filter id="${id}mix" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
-  <filter id="${id}glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
-  <radialGradient id="${id}body" cx="45%" cy="35%" r="75%"><stop offset="0" stop-color="#F4ECE2"/><stop offset=".7" stop-color="#E6D9C8"/><stop offset="1" stop-color="#D6C6B2"/></radialGradient>
-  <radialGradient id="${id}face" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#FBF3EA"/><stop offset="1" stop-color="#F1E2D2"/></radialGradient>
-  <radialGradient id="${id}shine" cx="35%" cy="30%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <filter id="${id}puff" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+   <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="noise"/>
+   <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G" result="fur"/>
+   <feGaussianBlur in="fur" stdDeviation="9" result="soft"/>
+   <feDiffuseLighting in="soft" surfaceScale="7" diffuseConstant="1.02" lighting-color="#fff" result="shade"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+   <feSpecularLighting in="soft" surfaceScale="7" specularConstant=".3" specularExponent="26" lighting-color="#fff" result="gloss"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting>
+   <feComposite in="fur" in2="shade" operator="arithmetic" k1="1" result="lit"/>
+   <feComposite in="gloss" in2="fur" operator="in" result="glossIn"/>
+   <feComposite in="lit" in2="glossIn" operator="arithmetic" k2="1" k3=".45" result="mix"/>
+   <feTurbulence type="fractalNoise" baseFrequency="2.6" numOctaves="1" seed="11" result="grain"/>
+   <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .92  0 0 0 .3 -.12" result="flecks"/>
+   <feComposite in="flecks" in2="fur" operator="in" result="fleckIn"/>
+   <feMerge><feMergeNode in="mix"/><feMergeNode in="fleckIn"/></feMerge>
+  </filter>
+  <filter id="${id}blur6" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="${id}glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="${id}bolt" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="${id}face" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#FCF3E9"/><stop offset=".75" stop-color="#F2E1CF"/><stop offset="1" stop-color="#E4CDB6"/></radialGradient>
+  <radialGradient id="${id}eye" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".5" stop-color="#151515"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <radialGradient id="${id}core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#E9E3FF" stop-opacity=".55"/><stop offset="1" stop-color="#2B1F6E" stop-opacity="0"/></radialGradient>
+  <radialGradient id="${id}glass" cx="50%" cy="50%" r="50%"><stop offset=".7" stop-color="#1B1240" stop-opacity="0"/><stop offset="1" stop-color="#1B1240" stop-opacity=".45"/></radialGradient>
+  <radialGradient id="${id}spill" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${lead}" stop-opacity=".55"/><stop offset="1" stop-color="${lead}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${id}spec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <clipPath id="${id}orb"><circle cx="${ox}" cy="${oy}" r="${R}"/></clipPath>
+  <clipPath id="${id}bodyclip"><rect x="30" y="20" width="140" height="206" rx="70"/></clipPath>
  </defs>
- <ellipse cx="100" cy="222" rx="54" ry="6" fill="#171717" opacity=".07"/>
+ <ellipse cx="100" cy="232" rx="58" ry="7" fill="#171717" opacity=".12" filter="url(#${id}blur6)"/>
  <g class="buddy-body">
-  <g filter="url(#${id}fur)">
-   <rect x="34" y="14" width="132" height="206" rx="66" fill="url(#${id}body)"/>
-   <rect x="58" y="196" width="30" height="26" rx="13" fill="#DCCDBB"/><rect x="112" y="196" width="30" height="26" rx="13" fill="#DCCDBB"/>
+  <g ${plush}>
+   <path d="M76 26 q-6 -14 4 -20 q8 -4 10 6 q2 -10 10 -6 q8 6 -2 20 z" fill="#DCC7AD"/>
+   <path d="M114 26 q-4 -12 6 -18 q8 -3 9 7 q3 -9 10 -4 q6 6 -5 18 z" fill="#DCC7AD"/>
+   <rect x="30" y="20" width="140" height="206" rx="70" fill="#DFCBB2"/>
+   <rect x="54" y="204" width="34" height="30" rx="15" fill="#D6C1A7"/><rect x="112" y="204" width="34" height="30" rx="15" fill="#D6C1A7"/>
   </g>
-  <ellipse cx="100" cy="78" rx="46" ry="40" fill="url(#${id}face)"/>
-  <ellipse cx="72" cy="90" rx="9" ry="5.5" fill="#F7B3B8" opacity=".55"/><ellipse cx="128" cy="90" rx="9" ry="5.5" fill="#F7B3B8" opacity=".55"/>
-  <g class="buddy-eyes"><circle cx="82" cy="76" r="5.2" fill="#1B1B1B"/><circle cx="118" cy="76" r="5.2" fill="#1B1B1B"/><circle cx="83.6" cy="74.2" r="1.6" fill="#fff"/><circle cx="119.6" cy="74.2" r="1.6" fill="#fff"/></g>
-  <g class="buddy-calm" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round"><path d="M75 77 q7 5 14 0"/><path d="M111 77 q7 5 14 0"/></g>
-  <path class="buddy-mouth" d="M96 89 q4 3 8 0" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round"/>
-  <path class="buddy-smile" d="M93 88 q7 6 14 0" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round"/>
-  <circle class="buddy-glow" cx="${ox}" cy="${oy}" r="${R+8}" fill="${ORB[PK[raw.indexOf(Math.max(...raw))]]}" filter="url(#${id}glow)" opacity=".55"/>
-  <g clip-path="url(#${id}orb)"><circle cx="${ox}" cy="${oy}" r="${R}" fill="#8F7BE8"/><g class="buddy-swirl" style="transform-origin:${ox}px ${oy}px"><g filter="url(#${id}mix)">${blobs}</g></g><circle cx="${ox}" cy="${oy}" r="${R}" fill="url(#${id}shine)"/>${sparks}<g class="buddy-arcs" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="1.1">
-    <path d="M${ox-22} ${oy-6} l7 -5 l5 6 l8 -9 l6 5 l9 -4"/><path class="a2" d="M${ox-18} ${oy+12} l6 3 l7 -6 l6 7 l9 -5 l6 2"/><path class="a3" d="M${ox-4} ${oy-24} l3 8 l-5 6 l6 8 l-3 9"/></g></g>
-  <circle cx="${ox}" cy="${oy}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
-  <g class="buddy-motes" fill="#fff">${[[-40,-10,1.4,0],[38,-22,1.1,1],[-30,26,1,2],[42,18,1.3,3],[4,-42,1,4]].map(([dx,dy,r,i])=>`<circle cx="${ox+dx}" cy="${oy+dy}" r="${r}" style="animation-delay:${i*.6}s"/>`).join('')}</g>
-  <g filter="url(#${id}fur)">
-   <path d="M40 132 q-4 44 34 50 q14 2 18 -8 q3 -10 -10 -13 q-18 -4 -20 -30 z" fill="#E3D5C3"/>
-   <path d="M160 118 q8 26 -14 34 q-12 4 -16 -5 q-3 -9 8 -13 q10 -4 10 -20 z" fill="#E3D5C3"/>
+  <ellipse cx="100" cy="84" rx="50" ry="44" fill="#BFA68B" opacity=".55" filter="url(#${id}blur6)"/>
+  <ellipse cx="100" cy="84" rx="46" ry="40" fill="url(#${id}face)"/>
+  <ellipse cx="88" cy="64" rx="18" ry="9" fill="#fff" opacity=".35" filter="url(#${id}blur6)"/>
+  <ellipse cx="71" cy="97" rx="10" ry="6" fill="#F59CA6" opacity=".45" filter="url(#${id}blur6)"/><ellipse cx="129" cy="97" rx="10" ry="6" fill="#F59CA6" opacity=".45" filter="url(#${id}blur6)"/>
+  <g class="buddy-eyes"><circle cx="82" cy="82" r="5.6" fill="url(#${id}eye)"/><circle cx="118" cy="82" r="5.6" fill="url(#${id}eye)"/><circle cx="83.8" cy="80" r="1.8" fill="#fff"/><circle cx="119.8" cy="80" r="1.8" fill="#fff"/></g>
+  <g class="buddy-calm" fill="none" stroke="#1B1B1B" stroke-width="1.9" stroke-linecap="round"><path d="M75 83 q7 5 14 0"/><path d="M111 83 q7 5 14 0"/></g>
+  <circle cx="100" cy="92" r="1.2" fill="#1B1B1B"/>
+  <path class="buddy-mouth" d="M97 97 q3 2.4 6 0" fill="none" stroke="#1B1B1B" stroke-width="1.6" stroke-linecap="round"/>
+  <path class="buddy-smile" d="M93 96 q7 6 14 0" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round"/>
+  <g clip-path="url(#${id}bodyclip)"><circle class="buddy-spill" cx="${ox}" cy="${oy}" r="62" fill="url(#${id}spill)"/></g>
+  <circle class="buddy-glow" cx="${ox}" cy="${oy}" r="${R+10}" fill="${lead}" filter="url(#${id}glow)" opacity=".6"/>
+  <g clip-path="url(#${id}orb)">
+   <circle cx="${ox}" cy="${oy}" r="${R}" fill="#3A2A8C"/>
+   <g class="buddy-swirl" style="transform-origin:${ox}px ${oy}px"><g filter="url(#${id}blur6)" opacity=".95">${blobs}</g></g>
+   <circle cx="${ox}" cy="${oy}" r="${R}" fill="url(#${id}core)"/>
+   <g class="buddy-arcs" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${id}bolt)">${bolts}</g>
+   <circle cx="${ox}" cy="${oy}" r="${R}" fill="url(#${id}glass)"/>
+   <ellipse cx="${ox-9}" cy="${oy-15}" rx="13" ry="7" fill="url(#${id}spec)" transform="rotate(-25 ${ox-9} ${oy-15})"/>
+   <circle cx="${ox+13}" cy="${oy+14}" r="2.2" fill="#fff" opacity=".7"/>
   </g>
+  <circle cx="${ox}" cy="${oy}" r="${R-.5}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+  <g class="buddy-motes" fill="#fff">${[[-42,-12,1.5,0],[40,-24,1.2,1],[-32,28,1.1,2],[44,16,1.4,3],[6,-44,1.1,4]].map(([dx,dy,r,i])=>`<circle cx="${ox+dx}" cy="${oy+dy}" r="${r}" style="animation-delay:${i*.6}s"/>`).join('')}</g>
+  <g ${plush}>
+   <path d="M36 120 q8 -26 40 -22 q16 2 14 14 q-2 10 -16 10 q-14 0 -22 10 q-10 10 -16 -12 z" fill="#DCC7AD"/>
+   <path d="M164 150 q4 30 -26 36 q-14 3 -16 -7 q-2 -10 12 -13 q14 -3 14 -18 q4 -8 16 2 z" fill="#DCC7AD"/>
+  </g>
+  <ellipse cx="78" cy="122" rx="12" ry="5" fill="${lead}" opacity=".35" filter="url(#${id}blur6)"/>
+  <ellipse cx="136" cy="176" rx="11" ry="5" fill="${lead}" opacity=".3" filter="url(#${id}blur6)"/>
  </g>
 </svg>`}
 // Tap: eyes close into a content smile and the orb flares for a moment.
@@ -119,6 +155,13 @@ export function buddyCheer(svg){
  svg.classList.remove('cheer');void svg.getBoundingClientRect();svg.classList.add('cheer');
  clearTimeout(svg._cheer);svg._cheer=setTimeout(()=>svg.classList.remove('cheer'),1800);
 }
+// Tilt the buddy toward the pointer so it reads as a 3D object.
+export function buddyTilt(e,stage){
+ const svg=stage.querySelector('svg');if(!svg)return;
+ if(!e||matchMedia('(prefers-reduced-motion: reduce)').matches){svg.style.transform='';return}
+ const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ svg.style.transform=`rotateY(${(x*16).toFixed(1)}deg) rotateX(${(-y*12).toFixed(1)}deg)`;
+}
 export function buddyCard(s){
  const lv=buddyLevel(s);
- return `<div class="buddy-card">${buddy(s,150)}<div class="buddy-meta"><span class="pill buddy-lv">Level ${lv}</span><p class="xs muted" style="margin:6px 0 0">Your orb blends Move, Mend, Mind and Maintain. Each color grows with its score.</p></div></div>`}
+ return `<div class="buddy-card"><div class="buddy-stage" onpointermove="buddyTilt(event,this)" onpointerleave="buddyTilt(null,this)">${buddy(s,160)}</div><div class="buddy-meta"><span class="pill buddy-lv">Level ${lv}</span><p class="xs muted" style="margin:6px 0 0">Your orb blends Move, Mend, Mind and Maintain. Each color grows with its score.</p></div></div>`}
